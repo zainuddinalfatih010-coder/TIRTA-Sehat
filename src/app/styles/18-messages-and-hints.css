@@ -1,0 +1,81 @@
+/*
+ * One quiet "needs attention" voice for every message that points at a problem.
+ * TIRTA is a calm water-blue product; scattered crimson text, pink toasts and red-outlined buttons
+ * read as alarms and clashed with it. Problems now use a warm ochre with a small mark, and severity
+ * is carried by the wording ("tidak boleh negatif", "perlu diperiksa"), not by a louder colour.
+ * Loaded last so it settles older per-screen rules.
+ */
+:root {
+  --attention-ink:#6b4a00;
+  --attention-mark:#b7791f;
+  --attention-bg:#fff8eb;
+  --attention-line:#ecd7ad;
+  --attention-field:#c99a3e;
+  --neutral-action:#46667a;
+  --neutral-line:#c7d9e3;
+  --attention-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.25' fill='%23b7791f'/%3E%3Crect x='7.1' y='3.6' width='1.8' height='5.6' rx='.9' fill='white'/%3E%3Ccircle cx='8' cy='11.6' r='1.05' fill='white'/%3E%3C/svg%3E");
+}
+
+/* Inline problem text under a field or step. Inline spans stay inline; block messages get the mark. */
+.direction-app .field-error,
+.direction-app.bidang-air #workspace .guided-fields .field-error { color:var(--attention-ink); font-weight:500; }
+.direction-app :is(p,small,div,strong).field-error {
+  display:flex; align-items:flex-start; gap:7px; margin-top:6px;
+  font-size:13px; line-height:1.45;
+}
+.direction-app :is(p,small,div,strong).field-error::before {
+  content:""; flex:0 0 15px; height:15px; margin-top:2px;
+  background:var(--attention-icon) center / 15px 15px no-repeat;
+}
+.direction-app .field-warning {
+  color:var(--attention-ink); background:var(--attention-bg); border:1px solid var(--attention-line);
+  border-left-width:1px; border-radius:10px;
+}
+
+/* A field holding text that cannot be used: same ochre family as its message. */
+.direction-app [aria-invalid=true] { border-color:var(--attention-field) !important; background:#fffcf5 !important; }
+
+/* Toasts that ask for attention. */
+.bidang-air .notice.notice-warning { background:var(--attention-bg); border:1px solid var(--attention-line); color:var(--attention-ink); }
+.bidang-air .notice.notice-warning svg { color:var(--attention-mark); }
+
+/* Leaving without saving is not an error: "Batal" is a plain secondary action. */
+.direction-app .btn-cancel { background:#fff; border-color:var(--neutral-line); color:var(--neutral-action); }
+.direction-app .btn-cancel:hover { background:#f2f8fb; border-color:#9fc1d1; color:#244f63; }
+
+/* Destructive actions stay recognisable (rust outline) without a solid red block. A confirmation
+   already guards each of them. */
+.direction-app .btn-danger { background:#fff; border-color:#dcbcb2; color:#8a3b2b; }
+.direction-app .btn-danger:hover { background:#fbf1ee; border-color:#c99788; color:#6f2c1f; }
+.bidang-air .rain-delete-scenario { color:var(--neutral-action); }
+.bidang-air .rain-delete-scenario:hover { color:#8a3b2b; }
+
+/* Earlier one-off notes join the same voice. */
+.composer-unsaved-note, .rain-plausibility { color:var(--attention-ink); }
+.composer-unsaved-note { background:var(--attention-bg); border-color:var(--attention-line); }
+.direction-app span.field-error::before {
+  content:""; display:inline-block; width:14px; height:14px; margin:0 6px 0 2px; vertical-align:-2px;
+  background:var(--attention-icon) center / 14px 14px no-repeat;
+}
+
+/* Readiness guide ("Perlu satu langkah lagi") and the highlight around the field it points to:
+   the same ochre voice, a plain border instead of a coloured top bar, one clear action button. */
+:root {
+  --correction-ink:var(--attention-ink);
+  --correction-line:#d9b46a;
+  --correction-wash:var(--attention-bg);
+}
+.recovery-lens { background:#d9b46a12; }
+/* The guide is portalled to <body>, outside .bidang-air, so these rules bind to the guide itself. */
+.recovery-popup { border:1px solid var(--attention-line); border-top-width:1px; border-radius:16px; }
+.recovery-popup .recovery-symbol { background:var(--attention-bg); color:var(--attention-mark); border-color:var(--attention-line); }
+.recovery-popup .readiness-primary-action {
+  display:flex; width:100%; align-items:center; justify-content:space-between; gap:12px; margin-top:12px;
+  padding:11px 14px; border:1px solid var(--attention-line); border-radius:12px;
+  background:var(--attention-bg); color:var(--attention-ink); font:inherit; font-weight:600; text-align:left; text-decoration:none;
+}
+.recovery-popup .readiness-primary-action:hover { background:#fff1d4; }
+
+/* "Kenapa?": a short answer beside the question, with the full page one click away. */
+.help-brief-card { position: fixed; z-index: 1000; display: grid; gap: 8px; width: min(320px, calc(100vw - 32px)); padding: 12px 14px; border: 1px solid #c6e1ed; border-radius: 12px; background: #fff; box-shadow: 0 10px 28px rgba(16, 70, 94, .16); color: #173f56; font-size: 14px; font-weight: 400; line-height: 1.5; text-align: left; white-space: normal; letter-spacing: 0; text-transform: none; }
+.help-brief-card .text-button { justify-self: start; min-height: 32px; padding: 0; font-weight: 600; }

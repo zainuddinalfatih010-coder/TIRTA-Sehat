@@ -1,0 +1,58 @@
+/*
+ * Work pages: the watercolour illustration lives only as a band behind the page title and fades out
+ * before the working area. Full-page reference paintings behind cards made the workspace busy.
+ * The landing page keeps its full illustration. Loaded last so it settles the layered reference CSS.
+ */
+@media screen and (min-width:761px) {
+  .direction-app.bidang-air #workspace { background-color:#f4f9fc; }
+  .direction-app.bidang-air #workspace.view-interventions { background-image:none; }
+
+  /* One illustration per page, kept to the header band. */
+  .direction-app.bidang-air #workspace:is(.view-studio,.view-interventions,.view-alternatives,.view-compare,.view-impact)::after,
+  .direction-app.bidang-air #workspace.view-rain::before { display:none; }
+  .direction-app.bidang-air #workspace:is(.view-studio,.view-interventions,.view-alternatives,.view-compare,.view-impact)::before {
+    top:0; bottom:auto; height:300px; max-height:300px; opacity:.7;
+    -webkit-mask-image:linear-gradient(180deg,#000 35%,transparent); mask-image:linear-gradient(180deg,#000 35%,transparent);
+    -webkit-mask-composite:source-over; mask-composite:add;
+  }
+  .direction-app.bidang-air #workspace.view-rain::after {
+    top:0; opacity:.7;
+    -webkit-mask-image:linear-gradient(180deg,#000 35%,transparent); mask-image:linear-gradient(180deg,#000 35%,transparent);
+  }
+  /* Decorations inside working cards compete with data. */
+  .direction-app.bidang-air .analysis-region.scenario-chart::after,
+  .direction-app.bidang-air #workspace.view-rain .rain-equation::after { display:none; }
+}
+
+/* Studio canvas controls shared the canvas row at a fixed 400px offset, so on wide screens (where the
+   parcel fills the canvas height) they sat on the drawing. Place them just below the 460px canvas. */
+@media (min-width:1200px) {
+  .direction-app.bidang-air #workspace.view-studio .studio-layout:not(:has(.parcel-start)) .map-bottomline { margin-top:472px; }
+}
+
+/* Rain: on wide screens the continue button already sits beside the input, so the footer copy would
+   repeat it on the same screen. On narrow screens the footer is where the reader arrives, so keep it. */
+@media (min-width:1000px) { .direction-app.bidang-air #workspace.view-rain .rain-next-footer { display:none; } }
+
+/* Rain: balance the two columns by content instead of stretching anything.
+   Left: the rain input with the parcel sketch stacked under it; right: the flow and the zone
+   contribution at full width. Both columns then end close together on their own content.
+   Below 1200px the wrapper dissolves so tablet and phone keep their order (input, flow, sketch). */
+.direction-app.bidang-air #workspace.view-rain .rain-side { display:contents; }
+@media (min-width: 761px) {
+  .direction-app.bidang-air #workspace.view-rain .rain-top-composition .rain-input { order:1; }
+  .direction-app.bidang-air #workspace.view-rain .rain-top-composition .rain-analysis { order:2; }
+  .direction-app.bidang-air #workspace.view-rain .rain-top-composition .rain-parcel-context { order:3; }
+}
+@media (min-width:1200px) {
+  .direction-app.bidang-air #workspace.view-rain .rain-side { display:flex; flex-direction:column; gap:16px; grid-column:1; grid-row:1 / 3; align-self:start; min-width:0; }
+  .direction-app.bidang-air #workspace.view-rain .rain-side > .rain-parcel-context { margin:0; }
+  .direction-app.bidang-air #workspace.view-rain .rain-atlas .rain-analysis { grid-column:2 / 4; grid-row:1; }
+  .direction-app.bidang-air #workspace.view-rain .rain-atlas .rain-contribution-region { grid-column:2 / 4; grid-row:2; }
+}
+
+/* Rain on very wide screens: the flow diagram grows with width, which made the right column far taller
+   than the left. Keep the page at the width it was composed for and centre it; the band stays full. */
+@media (min-width:1500px) {
+  .direction-app.bidang-air #workspace.view-rain .rain-atlas { max-width:1440px; margin-inline:auto; }
+}

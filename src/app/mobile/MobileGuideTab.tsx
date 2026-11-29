@@ -1,0 +1,241 @@
+import { useState } from "react";
+import {
+  Drop,
+  FirstAidKit,
+  ShieldCheck,
+  WarningCircle,
+} from "@phosphor-icons/react";
+import { SolutionIcon } from "./mobileIcons";
+import { AnimatedCheckIcon, DirectionalPane, TabUnderline, m } from "./mobileMotion";
+
+const QUICK_CHECKS = [
+  {
+    id: "boots",
+    title: "Pakai alas kaki tertutup & sarung tangan",
+    detail: "Saat membersihkan lumpur pasca-hujan agar terhindar dari kuman air kotor (Leptospirosis).",
+  },
+  {
+    id: "drain",
+    title: "Kuras wadah terbuka & alas pot",
+    detail: "Hilangkan air tergenang agar telur nyamuk Aedes tidak menetas dalam siklus 7–10 hari.",
+  },
+  {
+    id: "gutter",
+    title: "Bersihkan daun di talang & mulut resapan",
+    detail: "Memastikan air mengalir masuk ke tanah atau saluran dan surut di bawah 24 jam.",
+  },
+  {
+    id: "lid",
+    title: "Cek tutup tangki & kasa nyamuk",
+    detail: "Pastikan penutup tandon rapat tanpa celah dan kasa halus pada pipa peluap tidak sobek.",
+  },
+] as const;
+
+const SOLUTION_SAFETY = [
+  {
+    title: "Tangki Air (Tampung Atap)",
+    family: "storage" as const,
+    biopori: false,
+    requirement: "Wajib tutup rapat + kasa anti-nyamuk + saringan daun awal",
+    reason: "Menampung air hujan tanpa mengubah tangki menjadi sarang jentik.",
+    tone: "blue",
+  },
+  {
+    title: "Sumur Resapan",
+    family: "infiltration" as const,
+    biopori: false,
+    requirement: "Wajib tutup pengaman kuat + bak kontrol bebas lumpur",
+    reason: "Menyerapkan air atap cepat ke tanah sekaligus aman bagi aktivitas halaman.",
+    tone: "teal",
+  },
+  {
+    title: "Rain Garden (Taman Serap)",
+    family: "rain-garden" as const,
+    biopori: false,
+    requirement: "Media tanah harus meresap tuntas < 24 jam pasca-hujan",
+    reason: "Jika menggenang lebih dari sehari, cek saluran peluap atau gemburkan tanah.",
+    tone: "green",
+  },
+  {
+    title: "Lubang Biopori",
+    family: "infiltration" as const,
+    biopori: true,
+    requirement: "Tutup berlubang rata tanah + kuras kompos berkala",
+    reason: "Menjaga pori resapan tetap aktif dan mencegah tumpukan sampah menyumbat.",
+    tone: "amber",
+  },
+] as const;
+
+export function MobileGuideTab({
+  onGoHome,
+}: {
+  onGoHome: () => void;
+}) {
+  const [subTab, setSubTab] = useState<"siaga" | "dasar">("siaga");
+  const [tabDir, setTabDir] = useState<1 | -1>(1);
+  const [checkedIds, setCheckedIds] = useState<string[]>([]);
+
+  const switchSubTab = (next: "siaga" | "dasar") => {
+    if (next === subTab) return;
+    setTabDir(next === "dasar" ? 1 : -1);
+    setSubTab(next);
+  };
+
+  const toggleCheck = (id: string) => {
+    setCheckedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  return (
+    <div className="tm-screen-body tm-guide-screen">
+      <section className="tm-home-stage tm-hub-stage" aria-label="Ringkasan panduan kesehatan">
+        <div className="tm-brand-pitch tm-hub-pitch">
+          <h1>Siaga Halaman Sehat</h1>
+          <p>
+            Langkah praktis pasca-hujan, syarat aman tiap solusi, dan rujukan resmi yang dipakai TIRTA.
+          </p>
+        </div>
+      </section>
+
+      <div className="tm-home-sheet tm-hub-sheet">
+        <div className="tm-underline-tabs" role="tablist" aria-label="Bagian panduan">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === "siaga"}
+            onClick={() => switchSubTab("siaga")}
+          >
+            Siaga Hujan
+            {subTab === "siaga" && <TabUnderline layoutId="guide-subtab-line" />}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === "dasar"}
+            onClick={() => switchSubTab("dasar")}
+          >
+            Solusi &amp; Dasar
+            {subTab === "dasar" && <TabUnderline layoutId="guide-subtab-line" />}
+          </button>
+        </div>
+
+        <div className="tm-scroll-area">
+          <DirectionalPane paneKey={subTab} direction={tabDir} className="tm-pane-stack">
+            {subTab === "siaga" ? (
+              <div className="tm-pane-stack">
+              <div className="tm-guide-card">
+                <div className="tm-guide-card-head">
+                  <div className="tm-guide-title">
+                    <FirstAidKit size={18} weight="duotone" aria-hidden="true" />
+                    <strong>Checklist 5 Menit Pasca-Hujan</strong>
+                  </div>
+                  <span className={`tm-cycle-count ${checkedIds.length === QUICK_CHECKS.length ? "is-teal" : ""}`}>
+                    {checkedIds.length}/{QUICK_CHECKS.length} selesai
+                  </span>
+                </div>
+
+                <div className="tm-guide-prog-track" aria-hidden="true">
+                  <span
+                    className="tm-guide-prog-fill"
+                    style={{ width: `${(checkedIds.length / QUICK_CHECKS.length) * 100}%` }}
+                  />
+                </div>
+
+                <div className="tm-guide-check-list">
+                  {QUICK_CHECKS.map((item) => {
+                    const checked = checkedIds.includes(item.id);
+                    return (
+                      <m.button
+                        key={item.id}
+                        type="button"
+                        whileTap={{ scale: 0.985 }}
+                        transition={{ duration: 0.12 }}
+                        className={`tm-guide-check-row ${checked ? "is-checked" : ""}`}
+                        aria-pressed={checked}
+                        onClick={() => toggleCheck(item.id)}
+                      >
+                        <span className="tm-guide-checkbox" aria-hidden="true">
+                          {checked && <AnimatedCheckIcon size={12} />}
+                        </span>
+                        <div className="tm-guide-check-text">
+                          <strong>{item.title}</strong>
+                          <small>{item.detail}</small>
+                        </div>
+                      </m.button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="tm-guide-alert-grid" aria-label="Tanda area harus segera ditangani">
+                <div className="tm-guide-alert-card is-danger">
+                  <WarningCircle size={17} weight="duotone" aria-hidden="true" />
+                  <div>
+                    <strong>Genangan &gt; 24 Jam</strong>
+                    <small>Berisiko menjadi tempat berkembang jentik nyamuk DBD.</small>
+                  </div>
+                </div>
+                <div className="tm-guide-alert-card is-warn">
+                  <Drop size={17} weight="duotone" aria-hidden="true" />
+                  <div>
+                    <strong>Jalur Aktivitas Basah</strong>
+                    <small>Genangan di area bermain/teras tingkatkan risiko kontak kuman.</small>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" className="tm-btn-pale tm-btn-block" onClick={onGoHome}>
+                <span>Mulai Rencanakan Lahan di Beranda</span>
+              </button>
+            </div>
+          ) : (
+            <div className="tm-pane-stack">
+              <div className="tm-guide-card">
+                <div className="tm-guide-card-head">
+                  <div className="tm-guide-title">
+                    <ShieldCheck size={18} weight="duotone" aria-hidden="true" />
+                    <strong>Syarat Aman 4 Solusi Air Hujan</strong>
+                  </div>
+                </div>
+                <div className="tm-guide-sol-list">
+                  {SOLUTION_SAFETY.map((sol) => (
+                    <div key={sol.title} className={`tm-guide-sol-row is-${sol.tone}`}>
+                      <span className={`tm-guide-sol-ico is-${sol.tone}`}>
+                        <SolutionIcon family={sol.family} biopori={sol.biopori} size={18} />
+                      </span>
+                      <div className="tm-guide-sol-body">
+                        <strong>{sol.title}</strong>
+                        <span>{sol.requirement}</span>
+                        <small>{sol.reason}</small>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="tm-guide-ref-card">
+                <strong>Dasar Ilmiah &amp; Batasan TIRTA</strong>
+                <ul>
+                  <li>
+                    <b>Kemenkes RI (PSN 3M Plus):</b> siklus hidup nyamuk <i>Aedes aegypti</i> 7–10 hari menjadi dasar jadwal cek mingguan.
+                  </li>
+                  <li>
+                    <b>WHO Rainwater Harvesting Hygiene:</b> pencegahan kontaminasi dengan tutup rapat, kasa, dan pemisah kotoran awal.
+                  </li>
+                  <li>
+                    <b>BMKG &amp; Rasional Hidrologi:</b> perhitungan debit air hujan menggunakan luas permukaan (m²), koefisien limpasan, dan kedalaman hujan (mm).
+                  </li>
+                </ul>
+                <small>
+                  Batasan: TIRTA melakukan skrining pencegahan berbasis kondisi lingkungan, bukan diagnosis medis maupun uji laboratorium kualitas air minum.
+                </small>
+              </div>
+            </div>
+          )}
+          </DirectionalPane>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,69 @@
+.coefficient-entry { position:relative; width:100%; min-width:0; padding-right:34px; box-sizing:border-box; }
+.bidang-air .coefficient-launch { display:flex; align-items:center; gap:12px; width:100%; min-width:0; min-height:64px; padding:12px 14px; border:1px solid #a9d8e8; border-radius:12px; color:#095879; background:#edf9ff; text-align:left; }
+.coefficient-launch > svg { flex-shrink:0; }
+.coefficient-launch > span { flex:1; min-width:0; display:grid; gap:4px; }
+.coefficient-launch strong { font-size:15px; font-weight:650; }
+.coefficient-launch small { color:#486b80; font-size:13px; overflow-wrap:anywhere; }
+.coefficient-entry > .help-entry { position:absolute; top:0; right:0; min-width:28px; padding:0; }
+.coefficient-required { display:block; margin-top:9px; font-size:13px; line-height:1.45; color:#8c5314; }
+
+/* Picker: one flat dialog surface. Reference rows and custom fields sit directly
+   on it; only the active reference row and the chosen value are emphasized. */
+.bidang-air .context-dialog.coefficient-picker { width:640px; max-width:calc(100vw - 24px); padding:20px; border:1px solid #bfdfed; border-radius:16px; color:#143c54; background:#f7fcff; box-shadow:0 20px 56px rgba(18,70,94,.18); }
+.bidang-air .coefficient-picker > header { border:0; margin-bottom:0; padding-bottom:0; }
+.coefficient-picker > header h2 { font-size:22px; letter-spacing:-.2px; }
+.bidang-air .coefficient-picker form { gap:12px; }
+.coefficient-picker .coefficient-zone { display:inline-flex; width:fit-content; max-width:100%; margin:0; padding:4px 10px; border:1px solid #c5e3ef; border-radius:999px; background:#edf9fe; color:#315d72; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }
+.coefficient-modes { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:10px; background:#e8f6fc; }
+.coefficient-modes button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:40px; border:0; border-radius:8px; background:transparent; color:#4a6675; font-size:14px; font-weight:650; transition:background .16s ease, color .16s ease, box-shadow .16s ease; }
+.coefficient-modes button[aria-pressed=true] { background:#fff; color:#006b98; box-shadow:0 2px 8px rgba(26,93,121,.10); }
+.coefficient-reference-list { display:grid; gap:6px; }
+.coefficient-reference-row { overflow:hidden; border:1px solid #c7e1ec; border-radius:12px; background:#fff; transition:border-color .18s ease, background .18s ease; }
+.coefficient-reference-row.is-active { border-color:#6abddd; background:#f0faff; }
+.coefficient-range-select { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; min-height:48px; padding:10px 12px; border:0; color:inherit; background:transparent; text-align:left; }
+.coefficient-range-select .coefficient-radio { display:none; }
+.coefficient-range-select strong { font-size:14px; font-weight:650; line-height:1.4; overflow-wrap:anywhere; text-wrap:balance; }
+.coefficient-range-badge { font-size:13px; font-weight:600; padding:3px 8px; border:1px solid #b8dae8; border-radius:999px; background:#edf8fc; color:#315f74; white-space:nowrap; }
+.coefficient-reference-row.is-active .coefficient-range-badge { background:#d7f0fb; border-color:#82c7e2; color:#006a94; }
+.coefficient-value-options:not([hidden]) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:0 10px 10px; }
+.coefficient-value-options button { display:grid; gap:2px; min-height:52px; padding:6px; border:1px solid #a3ccdf; border-radius:10px; background:#fbfdff; color:#234d64; font-size:14px; transition:border-color .15s ease, background .15s ease; }
+.coefficient-value-options button:hover { border-color:#5fb3d6; }
+.coefficient-value-options button[aria-pressed=true] { padding:5px; border:2px solid #008fc8; background:#dff5ff; color:#00638a; }
+.coefficient-value-options button span { font-size:12px; color:#48697a; }
+.coefficient-value-options b { font-size:16px; font-weight:600; color:#143f55; }
+.coefficient-reference-confirmation { display:flex; gap:7px; align-items:start; margin:2px 0 0; padding:8px 10px; border-radius:10px; background:#edf8f3; color:#376552; font-size:13px; line-height:1.45; }
+.coefficient-reference-confirmation svg { flex-shrink:0; }
+.coefficient-custom-fields { display:grid; gap:10px; }
+.coefficient-custom-fields label { margin:0; }
+.coefficient-custom-fields small { margin-top:-4px; color:#527083; }
+.coefficient-picker .coefficient-custom-fields input,.coefficient-picker .coefficient-zone-details input,.coefficient-picker .coefficient-zone-details select { border-color:#a9cfe4; border-radius:10px; }
+.coefficient-source-detail { padding:2px 0 6px; border-bottom:1px solid #d6e8ef; }
+.coefficient-picker .coefficient-source-detail > summary { display:flex; align-items:center; gap:10px; list-style:none; }
+.coefficient-source-detail > summary::-webkit-details-marker { display:none; }
+.coefficient-source-detail > summary > svg:last-child { margin-left:auto; }
+.coefficient-source-detail[open] > summary > svg:last-child { rotate:90deg; }
+.coefficient-source-detail p,.coefficient-source-detail a { font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
+.coefficient-chosen-source { color:#4d6777; }
+.coefficient-zone-details { font-size:13px; }
+.coefficient-zone-details label { margin-bottom:12px; }
+.coefficient-picker .coefficient-no-reference { display:grid; gap:12px; padding:10px 0; line-height:1.5; }
+.coefficient-picker .context-dialog-footer { position:sticky; bottom:-1px; display:flex; align-items:center; justify-content:space-between; gap:16px; margin:8px -2px -2px; padding:12px 2px 2px; border-color:#badce9; background:linear-gradient(to bottom,rgba(247,252,255,.7),#f7fcff 28%); }
+.coefficient-selection { display:grid; gap:2px; min-width:0; }
+.coefficient-selection small { font-size:13px; color:#527083; }
+.coefficient-selection strong { font-size:20px; overflow-wrap:anywhere; }
+.coefficient-picker .context-dialog-footer .primary { width:auto; min-width:132px; display:flex; align-items:center; justify-content:center; gap:10px; padding:10px 18px; border-radius:12px; }
+@media(max-width:600px) {
+ .bidang-air .context-dialog.coefficient-picker { width:calc(100vw - 18px); padding:16px; }
+ .coefficient-picker > header h2 { font-size:20px; }
+ .coefficient-value-options:not([hidden]) { padding:0 8px 8px; }
+ .coefficient-value-options button { min-height:48px; padding:6px 3px; font-size:13px; }
+ .coefficient-value-options button[aria-pressed=true] { padding:5px 2px; }
+ .coefficient-selection strong { font-size:18px; }
+ .coefficient-picker .context-dialog-footer .primary { padding:10px 14px; }
+}
+@media(max-height:480px) {
+ .bidang-air .context-dialog.coefficient-picker { display:block; overflow-y:auto; }
+ .bidang-air .coefficient-picker > .context-dialog-body { overflow:visible; }
+}
+/* The help mark belongs to the reference card: centre it on the card instead of hanging at its top corner. */
+.coefficient-entry > .help-entry { top:50%; transform:translateY(-50%); }

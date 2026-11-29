@@ -1,0 +1,57 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.playwright-cli/
+tmp/
+.wrangler/
+.design/
+qa/
+*.log
+.env*
+!.env.example
+
+# Generated Android / Gradle / Capacitor build outputs & signing files
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+.idea/
+*.iml
+
+# Keep only minimal test fixtures from docs/ and evidence/
+docs/*
+!docs/scientific-revision/
+docs/scientific-revision/*
+!docs/scientific-revision/baseline-fixture.json
+
+evidence/*
+!evidence/uiux-candidate/
+evidence/uiux-candidate/*
+!evidence/uiux-candidate/fixtures/
+evidence/uiux-candidate/fixtures/*
+!evidence/uiux-candidate/fixtures/density-unknown.tirta.json
+
+# Keep only the active mobile E2E test suite
+e2e/*
+!e2e/mobile-shell-audit.spec.ts
+
+# Python / ML research artifacts
+ml/surface-assist/.venv/
+ml/surface-assist/data/
+ml/surface-assist/runs/
+ml/surface-assist/checkpoints/
+ml/surface-assist/__pycache__/
+ml/surface-assist/tests/__pycache__/
+*.py[cod]
+e2e/visual-guard.spec.ts-snapshots/

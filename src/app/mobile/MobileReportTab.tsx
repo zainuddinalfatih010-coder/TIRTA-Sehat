@@ -37,6 +37,7 @@ import {
 import { evidenceLabel } from "../6-plan/decisionFeedback";
 import { rainDepthMm } from "./mobileHelpers";
 import { SegPill, SlidingNumber, TabUnderline } from "./mobileMotion";
+import { numberLocale, t } from "../../i18n";
 
 export function MobileReportTab({
   project,
@@ -97,10 +98,10 @@ export function MobileReportTab({
         <div className="tm-scroll-area">
           <div className="tm-empty-box">
             <FileText size={28} weight="duotone" aria-hidden="true" />
-            <strong>Belum ada paket dipilih</strong>
-            <p>Pilih satu paket di tab Paket untuk membuat laporan dan checklist lapangan.</p>
+            <strong>{t("Belum ada paket dipilih")}</strong>
+            <p>{t("Pilih satu paket di tab Paket untuk membuat laporan dan checklist lapangan.")}</p>
             <button type="button" className="tm-btn-primary" onClick={onGoPackages}>
-              <span>Buka Paket</span>
+              <span>{t("Buka Paket")}</span>
             </button>
           </div>
         </div>
@@ -147,12 +148,7 @@ export function MobileReportTab({
         : "Ditemukan genangan atau bagian saluran/tutup perlu dibersihkan.",
       simReminderOpen,
     );
-    onUpdateProject(
-      next,
-      status === "safe"
-        ? "Cek mingguan tercatat aman."
-        : "Catatan masalah tersimpan — ikuti langkah aman di bawah.",
-    );
+    onUpdateProject(next, status === "safe" ? t("Cek mingguan tercatat aman.") : t("Catatan masalah tersimpan — ikuti langkah aman di bawah."));
     setSimReminderOpen(false);
   };
 
@@ -211,10 +207,10 @@ export function MobileReportTab({
 
   return (
     <div className="tm-tab-pane">
-      <section className="tm-pale-hero" aria-label="Ringkasan keputusan terpilih">
+      <section className="tm-pale-hero" aria-label={t("Ringkasan keputusan terpilih")}>
         <div className="tm-hero-top">
-          <h2 className="tm-report-headline">{planTitle}</h2>
-          <div className="tm-seg tm-seg-pale" role="group" aria-label="Uji hujan laporan">
+          <h2 className="tm-report-headline">{t(planTitle)}</h2>
+          <div className="tm-seg tm-seg-pale" role="group" aria-label={t("Uji hujan laporan")}>
             {project.scenarios.map((s) => {
               const mm = rainDepthMm(project, s.id);
               return (
@@ -225,7 +221,7 @@ export function MobileReportTab({
                   onClick={() => onSelectScenario(s.id)}
                 >
                   {s.id === scenario && <SegPill layoutId="report-rain-pill" />}
-                  <span className="tm-seg-label">{mm !== null ? `${fmt(mm)} mm` : s.name}</span>
+                  <span className="tm-seg-label">{mm !== null ? `${fmt(mm)} mm` : t(s.name)}</span>
                 </button>
               );
             })}
@@ -242,43 +238,43 @@ export function MobileReportTab({
               "—"
             )}
           </strong>
-          <span className="tm-hero-sub">tertangani</span>
+          <span className="tm-hero-sub">{t("tertangani")}</span>
           {isStale ? (
             <button type="button" className="tm-badge is-warn" onClick={onGoPackages}>
-              <ArrowsClockwise size={12} weight="bold" aria-hidden="true" /> Perbarui
+              <ArrowsClockwise size={12} weight="bold" aria-hidden="true" />{" "}{t("Perbarui")}
             </button>
           ) : (
             <span className="tm-badge is-teal">
-              <Check size={12} weight="bold" aria-hidden="true" /> Terbaru
+              <Check size={12} weight="bold" aria-hidden="true" />{" "}{t("Terbaru")}
             </span>
           )}
         </div>
 
         <div className="tm-fate-trio">
           <div className="tm-fate-tile">
-            <span>Sisa meluap</span>
+            <span>{t("Sisa meluap")}</span>
             <strong>{residualM3 !== null ? `${fmt(residualM3)} m³` : "—"}</strong>
           </div>
           <div className="tm-fate-tile">
-            <span>Biaya</span>
-            <strong>{costDisplay}</strong>
+            <span>{t("Biaya")}</span>
+            <strong>{t(costDisplay)}</strong>
           </div>
           <div className="tm-fate-tile">
-            <span>Lahan solusi</span>
-            <strong>{areaDisplay}</strong>
+            <span>{t("Lahan solusi")}</span>
+            <strong>{t(areaDisplay)}</strong>
           </div>
         </div>
       </section>
 
       <div className="tm-sheet-pane">
-        <div className="tm-underline-tabs is-3" role="tablist" aria-label="Bagian laporan">
+        <div className="tm-underline-tabs is-3" role="tablist" aria-label={t("Bagian laporan")}>
           <button
             type="button"
             role="tab"
             aria-selected={subTab === "summary"}
             onClick={() => setSubTab("summary")}
           >
-            Ringkasan
+            {t("Ringkasan")}
             {subTab === "summary" && <TabUnderline layoutId="report-subtab-line" />}
           </button>
           <button
@@ -287,7 +283,7 @@ export function MobileReportTab({
             aria-selected={subTab === "checks"}
             onClick={() => setSubTab("checks")}
           >
-            Cek ({totalCheckCount})
+            {t("Cek (")}{totalCheckCount})
             {subTab === "checks" && <TabUnderline layoutId="report-subtab-line" />}
           </button>
           <button
@@ -296,7 +292,7 @@ export function MobileReportTab({
             aria-selected={subTab === "proof"}
             onClick={() => setSubTab("proof")}
           >
-            Sumber
+            {t("Sumber")}
             {subTab === "proof" && <TabUnderline layoutId="report-subtab-line" />}
           </button>
         </div>
@@ -307,12 +303,10 @@ export function MobileReportTab({
               <div className="tm-rec-spotlight">
                 <div className="tm-rec-head">
                   <SealCheck size={20} weight="duotone" aria-hidden="true" />
-                  <strong>Rekomendasi Utama</strong>
+                  <strong>{t("Rekomendasi Utama")}</strong>
                 </div>
                 <p>
-                  {handledPct !== null && handledM3 !== null
-                    ? `Menangani ${pct(handledPct)}% luapan (${fmt(handledM3)} m³) dengan anggaran ${costDisplay} dan kebutuhan lahan ${areaDisplay}.`
-                    : "Keputusan terpilih tersimpan dan siap diekspor ke laporan."}
+                  {handledPct !== null && handledM3 !== null ? t("Menangani {0}% luapan ({1} m³) dengan anggaran {2} dan kebutuhan lahan {3}.", pct(handledPct), fmt(handledM3), t(costDisplay), t(areaDisplay)) : t("Keputusan terpilih tersimpan dan siap diekspor ke laporan.")}
                 </p>
                 <div className="tm-split-bar tm-sim-bar" aria-hidden="true">
                   <span className="tm-bar-store" style={{ width: `${storeShare}%` }} />
@@ -320,9 +314,9 @@ export function MobileReportTab({
                   <span className="tm-bar-rem" style={{ width: `${remShare}%` }} />
                 </div>
                 <div className="tm-sim-legend">
-                  <span><i className="dot-store" />{fmt(stored)} tampung</span>
-                  <span><i className="dot-infil" />{fmt(infiltrated)} resap</span>
-                  <span><i className="dot-rem" />{residualM3 !== null ? `${fmt(residualM3)} sisa` : "—"}</span>
+                  <span><i className="dot-store" />{fmt(stored)}{" "}{t("tampung")}</span>
+                  <span><i className="dot-infil" />{fmt(infiltrated)}{" "}{t("resap")}</span>
+                  <span><i className="dot-rem" />{residualM3 !== null ? t("{0} sisa", fmt(residualM3)) : "—"}</span>
                 </div>
               </div>
 
@@ -331,30 +325,30 @@ export function MobileReportTab({
                   <div className="tm-health-head">
                     <div className="tm-rec-head">
                       <ShieldCheck size={19} weight="duotone" aria-hidden="true" />
-                      <strong>Kesehatan Lingkungan</strong>
+                      <strong>{t("Kesehatan Lingkungan")}</strong>
                     </div>
-                    <span className={`tm-badge is-${health.tone}`}>{health.statusLabel}</span>
+                    <span className={`tm-badge is-${health.tone}`}>{t(health.statusLabel)}</span>
                   </div>
                   {health.beforeLabel && (
                     <div className="tm-health-progress">
-                      <span>{health.beforeLabel}</span>
+                      <span>{t(health.beforeLabel)}</span>
                       <span aria-hidden="true">→</span>
-                      <b>Sesudah solusi: {health.statusLabel}</b>
+                      <b>{t("Sesudah solusi: {0}", t(health.statusLabel))}</b>
                     </div>
                   )}
-                  <p>{health.summary}</p>
+                  <p>{t(health.summary)}</p>
                   <div className="tm-health-pills">
-                    <span>Jentik (DBD): <b>{health.mosquitoLabel}</b></span>
-                    <span>Genangan Kontak: <b>{health.contactLabel}</b></span>
+                    <span>{t("Jentik (DBD):")}{" "}<b>{t(health.mosquitoLabel)}</b></span>
+                    <span>{t("Genangan Kontak:")}{" "}<b>{t(health.contactLabel)}</b></span>
                   </div>
                   {health.actionSteps.length > 0 && (
                     <ul className="tm-health-list">
                       {health.actionSteps.map((step) => (
-                        <li key={step}>{step}</li>
+                        <li key={step}>{t(step)}</li>
                       ))}
                     </ul>
                   )}
-                  <small className="tm-health-disclaimer">{health.disclaimer}</small>
+                  <small className="tm-health-disclaimer">{t(health.disclaimer)}</small>
                 </div>
               )}
 
@@ -363,10 +357,10 @@ export function MobileReportTab({
                   <div className="tm-health-head">
                     <div className="tm-rec-head">
                       <BellRinging size={18} weight="duotone" aria-hidden="true" />
-                      <strong>Pantau 7 Hari — Bebas Jentik</strong>
+                      <strong>{t("Pantau 7 Hari — Bebas Jentik")}</strong>
                     </div>
                     <span className={`tm-badge ${safeCount > 0 ? "is-teal" : "is-neutral"}`}>
-                      {safeCount > 0 ? `${safeCount}x aman` : "Belum ada cek"}
+                      {safeCount > 0 ? t("{0}x aman", safeCount) : t("Belum ada cek")}
                     </span>
                   </div>
 
@@ -374,35 +368,31 @@ export function MobileReportTab({
                     <div className="tm-monitor-banner" role="status">
                       <WarningCircle size={17} weight="duotone" aria-hidden="true" />
                       <div>
-                        <strong>Pengingat Hari ke-7 ({project.name})</strong>
-                        <small>{health.monitoringPrompts[0]}</small>
+                        <strong>{t("Pengingat Hari ke-7 ({0})", t(project.name))}</strong>
+                        <small>{t(health.monitoringPrompts[0])}</small>
                       </div>
                     </div>
                   )}
 
-                  <p className="tm-monitor-prompt">{health.monitoringPrompts[0]}</p>
+                  <p className="tm-monitor-prompt">{t(health.monitoringPrompts[0])}</p>
 
                   {(() => {
                     const safeInFour = recentFourWeeks.filter((entry) => entry.status === "safe").length;
                     const fillPct = (Math.max(0, Math.min(3, recentFourWeeks.length - 1)) / 3) * 100;
                     return (
-                      <div className="tm-cycle-card" aria-label="Riwayat pantau 4 minggu terakhir">
+                      <div className="tm-cycle-card" aria-label={t("Riwayat pantau 4 minggu terakhir")}>
                         <div className="tm-cycle-head">
                           <div>
-                            <strong>Siklus 4 Minggu</strong>
+                            <strong>{t("Siklus 4 Minggu")}</strong>
                             <small>
-                              {latestMonitor
-                                ? `Terakhir: ${new Date(latestMonitor.at).toLocaleDateString("id-ID", {
+                              {latestMonitor ? t("Terakhir: {0} ({1})", new Date(latestMonitor.at).toLocaleDateString(numberLocale(), {
                                     day: "numeric",
                                     month: "short",
                                     year: "numeric",
-                                  })} (${latestMonitor.status === "safe" ? "Aman" : "Ada genangan"})`
-                                : "Belum ada catatan cek"}
+                                  }), latestMonitor.status === "safe" ? t("Aman") : t("Ada genangan")) : t("Belum ada catatan cek")}
                             </small>
                           </div>
-                          <span className={`tm-cycle-count ${safeInFour > 0 ? "is-teal" : ""}`}>
-                            {safeInFour}/4 aman
-                          </span>
+                          <span className={`tm-cycle-count ${safeInFour > 0 ? "is-teal" : ""}`}>{t("{0}/4 aman", safeInFour)}</span>
                         </div>
                         <div className="tm-cycle-rail">
                           <div className="tm-cycle-line" aria-hidden="true">
@@ -420,7 +410,7 @@ export function MobileReportTab({
                                     "!"
                                   ) : null}
                                 </span>
-                                <small>M{idx + 1}</small>
+                                <small>{t("M{0}", idx + 1)}</small>
                               </div>
                             );
                           })}
@@ -436,23 +426,23 @@ export function MobileReportTab({
                       onClick={() => handleMonitoringAction("safe")}
                     >
                       <CheckCircle size={15} weight="duotone" aria-hidden="true" />
-                      <span>Aman minggu ini</span>
+                      <span>{t("Aman minggu ini")}</span>
                     </button>
                     <button
                       type="button"
                       className="tm-btn-secondary"
                       onClick={() => handleMonitoringAction("issue")}
                     >
-                      <span>Ada genangan</span>
+                      <span>{t("Ada genangan")}</span>
                     </button>
                   </div>
 
                   {latestMonitor?.status === "issue" && (
                     <div className="tm-monitor-emergency">
-                      <strong>Langkah bereskan cepat:</strong>
+                      <strong>{t("Langkah bereskan cepat:")}</strong>
                       <ul className="tm-health-list">
                         {health.emergencySteps.map((step) => (
-                          <li key={step}>{step}</li>
+                          <li key={step}>{t(step)}</li>
                         ))}
                       </ul>
                     </div>
@@ -465,16 +455,16 @@ export function MobileReportTab({
                       onClick={() => void handleActivateNativeNotif()}
                     >
                       <BellRinging size={14} weight="duotone" aria-hidden="true" />
-                      <span>Aktifkan Notif HP</span>
+                      <span>{t("Aktifkan Notif HP")}</span>
                     </button>
                     <button type="button" className="tm-link-btn" onClick={handleSimulateReminder}>
                       <BellRinging size={14} weight="duotone" aria-hidden="true" />
-                      <span>Coba Notif 7 Hari</span>
+                      <span>{t("Coba Notif 7 Hari")}</span>
                     </button>
                   </div>
                   {nativeNotifStatus && (
                     <small className="tm-inline-feedback" role="status">
-                      {nativeNotifStatus}
+                      {t(nativeNotifStatus)}
                     </small>
                   )}
                 </div>
@@ -482,7 +472,7 @@ export function MobileReportTab({
 
               {enabledComponents.length > 0 && (
                 <div>
-                  <span className="tm-list-label">Solusi dalam rencana ({enabledComponents.length})</span>
+                  <span className="tm-list-label">{t("Solusi dalam rencana ({0})", enabledComponents.length)}</span>
                   <div className="tm-list-group">
                     {enabledComponents.map((c) => {
                       const vals = componentEditorValues(
@@ -502,7 +492,7 @@ export function MobileReportTab({
                       return (
                         <div key={c.id} className="tm-list-row is-dense">
                           <div className="tm-row-main">
-                            <strong>{c.name}</strong>
+                            <strong>{t(c.name)}</strong>
                           </div>
                           <b className="tm-val">
                             {vals?.capacity.text ? `${fmt(Number(vals.capacity.text))} m³` : "?"}
@@ -517,20 +507,16 @@ export function MobileReportTab({
 
               <button type="button" className="tm-check-jump-row" onClick={() => setSubTab("checks")}>
                 <div>
-                  <strong>Cek Kesiapan &amp; Kesehatan</strong>
+                  <strong>{t("Cek Kesiapan & Kesehatan")}</strong>
                   <small>
-                    {totalCheckCount > 0
-                      ? `${totalCheckCount} poin perlu dipastikan sebelum & sesudah pasang`
-                      : "Semua pemeriksaan utama sudah lengkap"}
+                    {totalCheckCount > 0 ? t("{0} poin perlu dipastikan sebelum & sesudah pasang", totalCheckCount) : t("Semua pemeriksaan utama sudah lengkap")}
                   </small>
                 </div>
-                <span className="tm-badge is-neutral">Buka Cek</span>
+                <span className="tm-badge is-neutral">{t("Buka Cek")}</span>
               </button>
 
               <div className="tm-note-block">
-                <label className="tm-label" htmlFor="tm-decision-note">
-                  Catatan Alasan Pilihan
-                </label>
+                <label className="tm-label" htmlFor="tm-decision-note">{t("Catatan Alasan Pilihan")}</label>
                 <textarea
                   id="tm-decision-note"
                   rows={3}
@@ -539,9 +525,8 @@ export function MobileReportTab({
                     onUpdateProject({
                       ...project,
                       selectedPlan: { ...selected, decisionNote: e.target.value },
-                    })
-                  }
-                  placeholder="Catatan singkat alasan memilih paket ini (opsional)..."
+                    })}
+                  placeholder={t("Catatan singkat alasan memilih paket ini (opsional)...")}
                 />
               </div>
             </div>
@@ -551,13 +536,13 @@ export function MobileReportTab({
             <div className="tm-pane-stack">
               {health && health.checklistItems.length > 0 && (
                 <div>
-                  <span className="tm-list-label">Cek Kesehatan Lingkungan (Prioritas)</span>
+                  <span className="tm-list-label">{t("Cek Kesehatan Lingkungan (Prioritas)")}</span>
                   <div className="tm-list-group">
                     {health.checklistItems.map((item) => (
                       <div key={item.id} className="tm-list-row">
                         <div className="tm-row-main">
-                          <strong>{item.label}</strong>
-                          <small>{item.message}</small>
+                          <strong>{t(item.label)}</strong>
+                          <small>{t(item.message)}</small>
                         </div>
                         <button
                           type="button"
@@ -571,9 +556,7 @@ export function MobileReportTab({
                               onGoSolutions();
                             }
                           }}
-                        >
-                          Tinjau
-                        </button>
+                        >{t("Tinjau")}</button>
                       </div>
                     ))}
                   </div>
@@ -581,30 +564,28 @@ export function MobileReportTab({
               )}
 
               <div>
-                <span className="tm-list-label">Cek Teknis Utama</span>
+                <span className="tm-list-label">{t("Cek Teknis Utama")}</span>
                 <div className="tm-list-group">
                   {checks.length === 0 ? (
                     <div className="tm-list-row">
                       <div className="tm-row-main">
-                        <strong>Data teknis utama lengkap</strong>
-                        <small>Pastikan ukuran dan kondisi lokasi dicek sebelum pembangunan.</small>
+                        <strong>{t("Data teknis utama lengkap")}</strong>
+                        <small>{t("Pastikan ukuran dan kondisi lokasi dicek sebelum pembangunan.")}</small>
                       </div>
-                      <span className="tm-badge is-teal">Siap</span>
+                      <span className="tm-badge is-teal">{t("Siap")}</span>
                     </div>
                   ) : (
                     checks.slice(0, 2).map((item) => (
                       <div key={item.id} className="tm-list-row">
                         <div className="tm-row-main">
-                          <strong>{item.label}</strong>
-                          <small>{item.message}</small>
+                          <strong>{t(item.label)}</strong>
+                          <small>{t(item.message)}</small>
                         </div>
                         <button
                           type="button"
                           className="tm-pill-action"
                           onClick={() => inspectTechnicalCheck(item.message)}
-                        >
-                          Tinjau
-                        </button>
+                        >{t("Tinjau")}</button>
                       </div>
                     ))
                   )}
@@ -615,7 +596,7 @@ export function MobileReportTab({
                 <details className="tm-more-checks">
                   <summary>
                     <span className="tm-more-checks-left">
-                      <span>Cek teknis lainnya</span>
+                      <span>{t("Cek teknis lainnya")}</span>
                       <span className="tm-badge is-teal">{checks.length - 2}</span>
                     </span>
                     <CaretDown size={15} weight="bold" className="tm-caret" aria-hidden="true" />
@@ -625,12 +606,10 @@ export function MobileReportTab({
                       {checks.slice(2).map((item) => (
                         <div key={item.id} className="tm-list-row">
                           <div className="tm-row-main">
-                            <strong>{item.label}</strong>
-                            <small>{item.message}</small>
+                            <strong>{t(item.label)}</strong>
+                            <small>{t(item.message)}</small>
                           </div>
-                          <button type="button" className="tm-pill-action" onClick={onGoSolutions}>
-                            Tinjau
-                          </button>
+                          <button type="button" className="tm-pill-action" onClick={onGoSolutions}>{t("Tinjau")}</button>
                         </div>
                       ))}
                     </div>
@@ -648,10 +627,10 @@ export function MobileReportTab({
                   return (
                     <div key={s.id} className="tm-list-row">
                       <div className="tm-row-main">
-                        <strong>{s.name}</strong>
-                        <small>{evidenceLabel(mm.evidence)}</small>
+                        <strong>{t(s.name)}</strong>
+                        <small>{t(evidenceLabel(mm.evidence))}</small>
                       </div>
-                      <b className="tm-val">{mm.text ? `${mm.text} mm` : "UNKNOWN"}</b>
+                      <b className="tm-val">{mm.text ? `${mm.text} mm` : t("UNKNOWN")}</b>
                     </div>
                   );
                 })}
@@ -661,9 +640,9 @@ export function MobileReportTab({
                   return (
                     <div key={z.id} className="tm-list-row">
                       <div className="tm-row-main">
-                        <strong>{z.name}</strong>
+                        <strong>{t(z.name)}</strong>
                         <small>
-                          {z.surface ? surfaceLabels[z.surface] : "?"} ({evidenceLabel(coeff?.evidence ?? "UNKNOWN")})
+                          {z.surface ? t(surfaceLabels[z.surface]) : "?"} ({t(evidenceLabel(coeff?.evidence ?? "UNKNOWN"))})
                         </small>
                       </div>
                       <b className="tm-val">
@@ -690,7 +669,7 @@ export function MobileReportTab({
                   return (
                     <div key={c.id} className="tm-list-row">
                       <div className="tm-row-main">
-                        <strong>{c.name}</strong>
+                        <strong>{t(c.name)}</strong>
                         <small>{vals?.cost.text ? money(Number(vals.cost.text)) : "?"} / {vals?.area.text || "?"} m²</small>
                       </div>
                       <b className="tm-val">{vals?.capacity.text || "?"} m³</b>
@@ -698,55 +677,51 @@ export function MobileReportTab({
                   );
                 })}
               </div>
-              <span className="tm-list-label">Rujukan Kesehatan Lingkungan</span>
+              <span className="tm-list-label">{t("Rujukan Kesehatan Lingkungan")}</span>
               <div className="tm-list-group">
                 <div className="tm-list-row is-top">
                   <div className="tm-row-main">
-                    <strong>Kemenkes RI — PSN 3M Plus (DBD)</strong>
-                    <small>Siklus telur hingga nyamuk Aedes aegypti dewasa berlangsung 7–10 hari; kuras &amp; cek wadah air minimal tiap 7 hari serta tutup rapat.</small>
+                    <strong>{t("Kemenkes RI — PSN 3M Plus (DBD)")}</strong>
+                    <small>{t("Siklus telur hingga nyamuk Aedes aegypti dewasa berlangsung 7–10 hari; kuras & cek wadah air minimal tiap 7 hari serta tutup rapat.")}</small>
                   </div>
                 </div>
                 <div className="tm-list-row is-top">
                   <div className="tm-row-main">
-                    <strong>Kemenkes RI — Pencegahan Leptospirosis</strong>
-                    <small>Hindari kontak langsung kulit dengan genangan atau lumpur sisa banjir; gunakan sepatu bot dan sarung tangan karet saat membersihkan saluran.</small>
+                    <strong>{t("Kemenkes RI — Pencegahan Leptospirosis")}</strong>
+                    <small>{t("Hindari kontak langsung kulit dengan genangan atau lumpur sisa banjir; gunakan sepatu bot dan sarung tangan karet saat membersihkan saluran.")}</small>
                   </div>
                 </div>
                 <div className="tm-list-row is-top">
                   <div className="tm-row-main">
-                    <strong>WHO — Rainwater Harvesting Hygiene</strong>
-                    <small>Tangki non-minum wajib memakai tutup rapat, kasa anti-nyamuk ≤ 1 mm, pembuang air hujan pertama (first-flush), dan tanda bukan air minum.</small>
+                    <strong>{t("WHO — Rainwater Harvesting Hygiene")}</strong>
+                    <small>{t("Tangki non-minum wajib memakai tutup rapat, kasa anti-nyamuk ≤ 1 mm, pembuang air hujan pertama (first-flush), dan tanda bukan air minum.")}</small>
                   </div>
                 </div>
               </div>
-              <p className="tm-quiet-footnote">
-                Pra-perencanaan neraca air persil &amp; skrining lingkungan. Bukan diagnosis medis atau uji lab kualitas air; uji tanah lapangan tetap diperlukan sebelum konstruksi.
-              </p>
+              <p className="tm-quiet-footnote">{t("Pra-perencanaan neraca air persil & skrining lingkungan. Bukan diagnosis medis atau uji lab kualitas air; uji tanah lapangan tetap diperlukan sebelum konstruksi.")}</p>
             </div>
           )}
         </div>
 
         {shareStatus && (
           <div className="tm-inline-feedback is-dock" role="status">
-            {shareStatus}
+            {t(shareStatus)}
           </div>
         )}
         <div className="tm-docked-dual">
-          <button type="button" className="tm-btn-secondary" onClick={onGoPackages}>
-            Ganti
-          </button>
+          <button type="button" className="tm-btn-secondary" onClick={onGoPackages}>{t("Ganti")}</button>
           <button
             type="button"
             className="tm-btn-pale"
             onClick={() => void handleShareSummary()}
-            aria-label="Bagikan ringkasan ke WhatsApp"
+            aria-label={t("Bagikan ringkasan ke WhatsApp")}
           >
             <ShareNetwork size={16} weight="duotone" aria-hidden="true" />
-            <span>Bagikan</span>
+            <span>{t("Bagikan")}</span>
           </button>
           <button type="button" className="tm-btn-primary tm-flex-1" onClick={onOpenReportDialog}>
             <DownloadSimple size={17} weight="duotone" aria-hidden="true" />
-            <span>Unduh PDF</span>
+            <span>{t("Unduh PDF")}</span>
           </button>
         </div>
       </div>

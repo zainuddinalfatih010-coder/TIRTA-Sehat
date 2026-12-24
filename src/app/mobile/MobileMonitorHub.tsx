@@ -22,6 +22,7 @@ import { openGoldenPersistence } from "../shared/persistenceBridge";
 import { evaluate, evaluationFromBalance, fmt } from "../shared/productionBridge";
 import { DirectionalPane, m } from "./mobileMotion";
 import { scheduleWeeklyNativeReminder } from "./nativeAlerts";
+import { numberLocale, t } from "../../i18n";
 
 export function MobileMonitorHub({
   projects,
@@ -134,10 +135,7 @@ export function MobileMonitorHub({
     item: (typeof monitorItems)[number],
     status: "safe" | "issue",
   ) => {
-    const note =
-      status === "safe"
-        ? "Cek 7 hari via Pantau: tidak ditemukan jentik dan area bebas genangan berisiko."
-        : "Perlu tindak lanjut: ditemukan genangan / potensi sarang jentik saat cek.";
+    const note = status === "safe" ? t("Cek 7 hari via Pantau: tidak ditemukan jentik dan area bebas genangan berisiko.") : t("Perlu tindak lanjut: ditemukan genangan / potensi sarang jentik saat cek.");
     const updated = projectV2Schema.parse(recordMonitoringCheck(item.project, status, note));
     const msg =
       status === "safe"
@@ -146,7 +144,7 @@ export function MobileMonitorHub({
 
     try {
       if (item.isActive) {
-        onUpdateActiveProject(updated, msg);
+        onUpdateActiveProject(updated, t(msg));
         setLoadedMap((prev) => ({
           ...prev,
           [updated.id]: { project: updated, revision: item.revision },
@@ -160,10 +158,10 @@ export function MobileMonitorHub({
           [saved.id]: { project: saved, revision: saved.revision },
         }));
         await onRefreshProjects();
-        onNotice(msg, status === "safe" ? "success" : "warning");
+        onNotice(t(msg), status === "safe" ? "success" : "warning");
       }
     } catch (err) {
-      onNotice(err instanceof Error ? err.message : "Gagal menyimpan catatan pantau.", "warning");
+      onNotice(err instanceof Error ? t(err.message) : t("Gagal menyimpan catatan pantau."), "warning");
     }
   };
 
@@ -172,30 +170,28 @@ export function MobileMonitorHub({
       item.health.monitoringPrompts[0] ??
       "Periksa talang, tutup tangki, dan area rawan genangan tiap 7 hari.";
     const res = await scheduleWeeklyNativeReminder(item.project.name, prompt);
-    onNotice(res.message, res.ok ? "success" : "info");
+    onNotice(t(res.message), res.ok ? "success" : "info");
   };
 
   return (
     <div className="tm-screen-body tm-monitor-hub">
-      <section className="tm-home-stage tm-hub-stage" aria-label="Ringkasan pemantauan lokasi">
+      <section className="tm-home-stage tm-hub-stage" aria-label={t("Ringkasan pemantauan lokasi")}>
         <div className="tm-brand-pitch tm-hub-pitch">
-          <h1>Pantau Bebas Jentik</h1>
-          <p>
-            Cek rutin tiap 7 hari agar halaman tetap bebas jentik &amp; genangan.
-          </p>
+          <h1>{t("Pantau Bebas Jentik")}</h1>
+          <p>{t("Cek rutin tiap 7 hari agar halaman tetap bebas jentik & genangan.")}</p>
         </div>
 
         <div className="tm-hub-summary-strip" role="status">
           <div className="tm-hub-stat-cell">
-            <span>Dipantau</span>
+            <span>{t("Dipantau")}</span>
             <strong>{monitorItems.length}</strong>
           </div>
           <div className="tm-hub-stat-cell is-teal">
-            <span>Aman</span>
+            <span>{t("Aman")}</span>
             <strong>{safeProjectsCount}</strong>
           </div>
           <div className="tm-hub-stat-cell is-warn">
-            <span>Perlu cek</span>
+            <span>{t("Perlu cek")}</span>
             <strong>{attentionCount}</strong>
           </div>
         </div>
@@ -213,37 +209,33 @@ export function MobileMonitorHub({
               }}
             >
               <ArrowLeft size={15} weight="bold" aria-hidden="true" />
-              <span>Pilih proyek lain</span>
+              <span>{t("Pilih proyek lain")}</span>
             </button>
           </div>
         )}
 
         <div className="tm-scroll-area">
           <DirectionalPane
-            paneKey={
-              activeMonitorItem
+            paneKey={activeMonitorItem
                 ? activeMonitorItem.project.id
                 : monitorItems.length === 0
                   ? "empty"
-                  : "picker"
-            }
+                  : "picker"}
             direction={activeMonitorItem ? 1 : -1}
             className="tm-pane-stack"
           >
           {loading && monitorItems.length === 0 ? (
             <div className="tm-empty-box">
-              <p>Memuat daftar pemantauan proyek…</p>
+              <p>{t("Memuat daftar pemantauan proyek…")}</p>
             </div>
           ) : monitorItems.length === 0 ? (
             <div className="tm-empty-box">
               <BellRinging size={28} weight="duotone" aria-hidden="true" />
-              <strong>Belum ada lokasi yang siap dipantau</strong>
-              <p>
-                Buat proyek dan catat minimal satu area lahan di Beranda, atau buka contoh lahan 200 m².
-              </p>
+              <strong>{t("Belum ada lokasi yang siap dipantau")}</strong>
+              <p>{t("Buat proyek dan catat minimal satu area lahan di Beranda, atau buka contoh lahan 200 m².")}</p>
               <div className="tm-hub-empty-actions">
                 <button type="button" className="tm-btn-primary" onClick={onGoHome}>
-                  <span>Ke Beranda</span>
+                  <span>{t("Ke Beranda")}</span>
                 </button>
                 <button
                   type="button"
@@ -251,17 +243,17 @@ export function MobileMonitorHub({
                   onClick={() => void onLoadDemo(true, false)}
                 >
                   <PlayCircle size={16} weight="duotone" aria-hidden="true" />
-                  <span>Buka Contoh</span>
+                  <span>{t("Buka Contoh")}</span>
                 </button>
               </div>
             </div>
           ) : !activeMonitorItem ? (
             <div className="tm-pane-stack">
               <div className="tm-hub-picker-head">
-                <strong>Pilih proyek untuk dipantau</strong>
-                <small>Ketuk salah satu lokasi untuk cek 7 hari &amp; catatan genangan.</small>
+                <strong>{t("Pilih proyek untuk dipantau")}</strong>
+                <small>{t("Ketuk salah satu lokasi untuk cek 7 hari & catatan genangan.")}</small>
               </div>
-              <div className="tm-hub-picker-list" aria-label="Pilih proyek untuk dipantau">
+              <div className="tm-hub-picker-list" aria-label={t("Pilih proyek untuk dipantau")}>
                 {monitorItems.map((item) => {
                   const { project: proj, health } = item;
                   const logs = proj.health?.monitoring?.logs ?? [];
@@ -276,18 +268,13 @@ export function MobileMonitorHub({
                     >
                       <div className="tm-hub-pick-main">
                         <div className="tm-hub-pick-top">
-                          <strong>{proj.name}</strong>
-                          <span className={`tm-badge is-${health.tone}`}>{health.statusLabel}</span>
+                          <strong>{t(proj.name)}</strong>
+                          <span className={`tm-badge is-${health.tone}`}>{t(health.statusLabel)}</span>
                         </div>
-                        <small>
-                          {proj.zones.length} area · {safeCount}/4 aman
-                          {latest
-                            ? ` · Cek ${new Date(latest.at).toLocaleDateString("id-ID", {
+                        <small>{t("{0} area · {1}/4 aman{2}", proj.zones.length, safeCount, latest ? t(" · Cek {0}", new Date(latest.at).toLocaleDateString(numberLocale(), {
                                 day: "numeric",
                                 month: "short",
-                              })}`
-                            : " · Belum dicek"}
-                        </small>
+                              })) : t(" · Belum dicek"))}</small>
                       </div>
                       <CaretRight size={17} weight="bold" className="tm-hub-pick-chevron" aria-hidden="true" />
                     </button>
@@ -307,52 +294,44 @@ export function MobileMonitorHub({
                   <article key={proj.id} className="tm-monitor-hub-card">
                     <div className="tm-hub-card-head">
                       <div>
-                        <strong>{proj.name}</strong>
-                        <small>
-                          {proj.zones.length} area
-                          {item.residualM3 !== null ? ` · sisa ${fmt(item.residualM3)} m³` : ""}
-                        </small>
+                        <strong>{t(proj.name)}</strong>
+                        <small>{t("{0} area{1}", proj.zones.length, item.residualM3 !== null ? t(" · sisa {0} m³", fmt(item.residualM3)) : "")}</small>
                       </div>
                       <span className={`tm-badge is-${health.tone}`}>
                         <ShieldCheck size={12} weight="duotone" aria-hidden="true" />
-                        <span>{health.statusLabel}</span>
+                        <span>{t(health.statusLabel)}</span>
                       </span>
                     </div>
 
                     {health.beforeLabel && (
                       <div className="tm-health-progress">
-                        <span>{health.beforeLabel}</span>
+                        <span>{t(health.beforeLabel)}</span>
                         <span aria-hidden="true">→</span>
-                        <b>Sesudah solusi: {health.statusLabel}</b>
+                        <b>{t("Sesudah solusi: {0}", t(health.statusLabel))}</b>
                       </div>
                     )}
 
                     <p className="tm-hub-prompt">
-                      {health.monitoringPrompts[0] ??
-                        "Periksa talang, tutup tangki, dan area rawan genangan tiap 7 hari."}
+                      {t(health.monitoringPrompts[0]) ?? t("Periksa talang, tutup tangki, dan area rawan genangan tiap 7 hari.")}
                     </p>
 
                     {(() => {
                       const safeInFour = recentFour.filter((entry) => entry.status === "safe").length;
                       const fillPct = (Math.max(0, Math.min(3, recentFour.length - 1)) / 3) * 100;
                       return (
-                        <div className="tm-cycle-card" aria-label={`Riwayat cek 4 minggu ${proj.name}`}>
+                        <div className="tm-cycle-card" aria-label={t("Riwayat cek 4 minggu {0}", t(proj.name))}>
                           <div className="tm-cycle-head">
                             <div>
-                              <strong>Siklus 4 Minggu</strong>
+                              <strong>{t("Siklus 4 Minggu")}</strong>
                               <small>
-                                {latest
-                                  ? `Terakhir: ${new Date(latest.at).toLocaleDateString("id-ID", {
+                                {latest ? t("Terakhir: {0} ({1})", new Date(latest.at).toLocaleDateString(numberLocale(), {
                                       day: "numeric",
                                       month: "short",
                                       year: "numeric",
-                                    })} (${latest.status === "safe" ? "Aman" : "Ada genangan"})`
-                                  : "Belum ada catatan cek"}
+                                    }), latest.status === "safe" ? t("Aman") : t("Ada genangan")) : t("Belum ada catatan cek")}
                               </small>
                             </div>
-                            <span className={`tm-cycle-count ${safeInFour > 0 ? "is-teal" : ""}`}>
-                              {safeInFour}/4 aman
-                            </span>
+                            <span className={`tm-cycle-count ${safeInFour > 0 ? "is-teal" : ""}`}>{t("{0}/4 aman", safeInFour)}</span>
                           </div>
                           <div className="tm-cycle-rail">
                             <div className="tm-cycle-line" aria-hidden="true">
@@ -381,7 +360,7 @@ export function MobileMonitorHub({
                                   ) : (
                                     <span className="tm-cycle-node" aria-hidden="true" />
                                   )}
-                                  <small>M{idx + 1}</small>
+                                  <small>{t("M{0}", idx + 1)}</small>
                                 </div>
                               );
                             })}
@@ -406,14 +385,14 @@ export function MobileMonitorHub({
                         onClick={() => void handleQuickLog(item, "safe")}
                       >
                         <CheckCircle size={15} weight="duotone" aria-hidden="true" />
-                        <span>Aman · Bebas Jentik</span>
+                        <span>{t("Aman · Bebas Jentik")}</span>
                       </button>
                       <button
                         type="button"
                         className="tm-btn-secondary"
                         onClick={() => void handleQuickLog(item, "issue")}
                       >
-                        <span>Ada Genangan</span>
+                        <span>{t("Ada Genangan")}</span>
                       </button>
                     </div>
 
@@ -424,7 +403,7 @@ export function MobileMonitorHub({
                         onClick={() => void handleNotif(item)}
                       >
                         <BellRinging size={14} weight="duotone" aria-hidden="true" />
-                        <span>Notif 7 Hari</span>
+                        <span>{t("Notif 7 Hari")}</span>
                       </button>
                       <button
                         type="button"
@@ -432,7 +411,7 @@ export function MobileMonitorHub({
                         onClick={() => void onOpenProject(proj.id, "laporan")}
                       >
                         <FileText size={14} weight="duotone" aria-hidden="true" />
-                        <span>Laporan</span>
+                        <span>{t("Laporan")}</span>
                       </button>
                       <button
                         type="button"
@@ -440,7 +419,7 @@ export function MobileMonitorHub({
                         onClick={() => void onOpenProject(proj.id, "lahan")}
                       >
                         <MapTrifold size={14} weight="duotone" aria-hidden="true" />
-                        <span>Lahan</span>
+                        <span>{t("Lahan")}</span>
                       </button>
                     </div>
                   </article>

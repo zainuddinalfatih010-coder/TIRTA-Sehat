@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { AnimatePresence, LazyMotion, MotionConfig, domMax, m } from "motion/react";
 import { CaretDown, Check, X } from "@phosphor-icons/react";
+import { t } from "../../i18n";
 
 export const MOBILE_EASE = [0.22, 1, 0.36, 1] as const;
 export const SPRING_SNAPPY = { type: "spring" as const, stiffness: 520, damping: 34, mass: 0.8 };
@@ -62,7 +63,7 @@ export function MorphText({
   });
 
   return (
-    <span className={className ? `tm-morph-text ${className}` : "tm-morph-text"} aria-label={text}>
+    <span className={className ? `tm-morph-text ${className}` : "tm-morph-text"} aria-label={t(text)}>
       <span className="tm-morph-track" aria-hidden="true">
         <AnimatePresence mode="popLayout" initial={false}>
           {tokens.map(({ id, ch }) => (
@@ -75,7 +76,7 @@ export function MorphText({
               exit={{ opacity: 0, y: -7, scale: 0.84 }}
               transition={{ duration: 0.22, ease: MOBILE_EASE }}
             >
-              {ch === " " ? "\u00A0" : ch}
+              {ch === " " ? "\u00A0" : t(ch)}
             </m.span>
           ))}
         </AnimatePresence>
@@ -126,7 +127,7 @@ export function AnimatedInput({
             key="clear-btn"
             type="button"
             className="tm-input-clear"
-            aria-label="Hapus teks"
+            aria-label={t("Hapus teks")}
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.6 }}
@@ -202,7 +203,7 @@ export function AnimatedDropdown({
       <m.button
         type="button"
         className={triggerClassName}
-        aria-label={triggerAriaLabel}
+        aria-label={t(triggerAriaLabel)}
         aria-expanded={open}
         aria-haspopup="menu"
         whileTap={{ scale: 0.96 }}
@@ -247,8 +248,8 @@ export function AnimatedDropdown({
                 }}
               >
                 <span className="tm-dropdown-item-text">
-                  <strong>{opt.label}</strong>
-                  {opt.sublabel && <small>{opt.sublabel}</small>}
+                  <strong>{t(opt.label)}</strong>
+                  {opt.sublabel && <small>{t(opt.sublabel)}</small>}
                 </span>
                 {opt.active && <Check size={14} weight="bold" className="tm-dropdown-check" aria-hidden="true" />}
               </m.button>
@@ -296,7 +297,7 @@ export function SlidingNumber({ value }: { value: string }) {
         if (!isDigit) {
           return (
             <span key={`sep-${idx}-${ch}`} className="tm-slide-sep">
-              {ch}
+              {t(ch)}
             </span>
           );
         }
@@ -311,7 +312,7 @@ export function SlidingNumber({ value }: { value: string }) {
                 exit={{ y: "-85%", opacity: 0 }}
                 transition={{ duration: 0.22, ease: MOBILE_EASE }}
               >
-                {ch}
+                {t(ch)}
               </m.span>
             </AnimatePresence>
           </span>

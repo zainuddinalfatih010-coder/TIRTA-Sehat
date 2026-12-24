@@ -7,6 +7,7 @@ import {
 } from "@phosphor-icons/react";
 import { SolutionIcon } from "./mobileIcons";
 import { AnimatedCheckIcon, DirectionalPane, TabUnderline, m } from "./mobileMotion";
+import { t } from "../../i18n";
 
 const QUICK_CHECKS = [
   {
@@ -89,24 +90,22 @@ export function MobileGuideTab({
 
   return (
     <div className="tm-screen-body tm-guide-screen">
-      <section className="tm-home-stage tm-hub-stage" aria-label="Ringkasan panduan kesehatan">
+      <section className="tm-home-stage tm-hub-stage" aria-label={t("Ringkasan panduan kesehatan")}>
         <div className="tm-brand-pitch tm-hub-pitch">
-          <h1>Siaga Halaman Sehat</h1>
-          <p>
-            Langkah praktis pasca-hujan, syarat aman tiap solusi, dan rujukan resmi yang dipakai TIRTA.
-          </p>
+          <h1>{t("Siaga Halaman Sehat")}</h1>
+          <p>{t("Langkah praktis pasca-hujan, syarat aman tiap solusi, dan rujukan resmi yang dipakai TIRTA.")}</p>
         </div>
       </section>
 
       <div className="tm-home-sheet tm-hub-sheet">
-        <div className="tm-underline-tabs" role="tablist" aria-label="Bagian panduan">
+        <div className="tm-underline-tabs" role="tablist" aria-label={t("Bagian panduan")}>
           <button
             type="button"
             role="tab"
             aria-selected={subTab === "siaga"}
             onClick={() => switchSubTab("siaga")}
           >
-            Siaga Hujan
+            {t("Siaga Hujan")}
             {subTab === "siaga" && <TabUnderline layoutId="guide-subtab-line" />}
           </button>
           <button
@@ -115,7 +114,7 @@ export function MobileGuideTab({
             aria-selected={subTab === "dasar"}
             onClick={() => switchSubTab("dasar")}
           >
-            Solusi &amp; Dasar
+            {t("Solusi & Dasar")}
             {subTab === "dasar" && <TabUnderline layoutId="guide-subtab-line" />}
           </button>
         </div>
@@ -128,11 +127,9 @@ export function MobileGuideTab({
                 <div className="tm-guide-card-head">
                   <div className="tm-guide-title">
                     <FirstAidKit size={18} weight="duotone" aria-hidden="true" />
-                    <strong>Checklist 5 Menit Pasca-Hujan</strong>
+                    <strong>{t("Checklist 5 Menit Pasca-Hujan")}</strong>
                   </div>
-                  <span className={`tm-cycle-count ${checkedIds.length === QUICK_CHECKS.length ? "is-teal" : ""}`}>
-                    {checkedIds.length}/{QUICK_CHECKS.length} selesai
-                  </span>
+                  <span className={`tm-cycle-count ${checkedIds.length === QUICK_CHECKS.length ? "is-teal" : ""}`}>{t("{0}/{1} selesai", checkedIds.length, QUICK_CHECKS.length)}</span>
                 </div>
 
                 <div className="tm-guide-prog-track" aria-hidden="true">
@@ -159,8 +156,8 @@ export function MobileGuideTab({
                           {checked && <AnimatedCheckIcon size={12} />}
                         </span>
                         <div className="tm-guide-check-text">
-                          <strong>{item.title}</strong>
-                          <small>{item.detail}</small>
+                          <strong>{t(item.title)}</strong>
+                          <small>{t(item.detail)}</small>
                         </div>
                       </m.button>
                     );
@@ -168,25 +165,25 @@ export function MobileGuideTab({
                 </div>
               </div>
 
-              <div className="tm-guide-alert-grid" aria-label="Tanda area harus segera ditangani">
+              <div className="tm-guide-alert-grid" aria-label={t("Tanda area harus segera ditangani")}>
                 <div className="tm-guide-alert-card is-danger">
                   <WarningCircle size={17} weight="duotone" aria-hidden="true" />
                   <div>
-                    <strong>Genangan &gt; 24 Jam</strong>
-                    <small>Berisiko menjadi tempat berkembang jentik nyamuk DBD.</small>
+                    <strong>{t("Genangan > 24 Jam")}</strong>
+                    <small>{t("Berisiko menjadi tempat berkembang jentik nyamuk DBD.")}</small>
                   </div>
                 </div>
                 <div className="tm-guide-alert-card is-warn">
                   <Drop size={17} weight="duotone" aria-hidden="true" />
                   <div>
-                    <strong>Jalur Aktivitas Basah</strong>
-                    <small>Genangan di area bermain/teras tingkatkan risiko kontak kuman.</small>
+                    <strong>{t("Jalur Aktivitas Basah")}</strong>
+                    <small>{t("Genangan di area bermain/teras tingkatkan risiko kontak kuman.")}</small>
                   </div>
                 </div>
               </div>
 
               <button type="button" className="tm-btn-pale tm-btn-block" onClick={onGoHome}>
-                <span>Mulai Rencanakan Lahan di Beranda</span>
+                <span>{t("Mulai Rencanakan Lahan di Beranda")}</span>
               </button>
             </div>
           ) : (
@@ -195,7 +192,7 @@ export function MobileGuideTab({
                 <div className="tm-guide-card-head">
                   <div className="tm-guide-title">
                     <ShieldCheck size={18} weight="duotone" aria-hidden="true" />
-                    <strong>Syarat Aman 4 Solusi Air Hujan</strong>
+                    <strong>{t("Syarat Aman 4 Solusi Air Hujan")}</strong>
                   </div>
                 </div>
                 <div className="tm-guide-sol-list">
@@ -205,9 +202,9 @@ export function MobileGuideTab({
                         <SolutionIcon family={sol.family} biopori={sol.biopori} size={18} />
                       </span>
                       <div className="tm-guide-sol-body">
-                        <strong>{sol.title}</strong>
-                        <span>{sol.requirement}</span>
-                        <small>{sol.reason}</small>
+                        <strong>{t(sol.title)}</strong>
+                        <span>{t(sol.requirement)}</span>
+                        <small>{t(sol.reason)}</small>
                       </div>
                     </div>
                   ))}
@@ -215,21 +212,19 @@ export function MobileGuideTab({
               </div>
 
               <div className="tm-guide-ref-card">
-                <strong>Dasar Ilmiah &amp; Batasan TIRTA</strong>
+                <strong>{t("Dasar Ilmiah & Batasan TIRTA")}</strong>
                 <ul>
                   <li>
-                    <b>Kemenkes RI (PSN 3M Plus):</b> siklus hidup nyamuk <i>Aedes aegypti</i> 7–10 hari menjadi dasar jadwal cek mingguan.
+                    <b>{t("Kemenkes RI (PSN 3M Plus):")}</b>{" "}{t("siklus hidup nyamuk")}{" "}<i>{t("Aedes aegypti")}</i>{" "}{t("7–10 hari menjadi dasar jadwal cek mingguan.")}
                   </li>
                   <li>
-                    <b>WHO Rainwater Harvesting Hygiene:</b> pencegahan kontaminasi dengan tutup rapat, kasa, dan pemisah kotoran awal.
+                    <b>{t("WHO Rainwater Harvesting Hygiene:")}</b>{" "}{t("pencegahan kontaminasi dengan tutup rapat, kasa, dan pemisah kotoran awal.")}
                   </li>
                   <li>
-                    <b>BMKG &amp; Rasional Hidrologi:</b> perhitungan debit air hujan menggunakan luas permukaan (m²), koefisien limpasan, dan kedalaman hujan (mm).
+                    <b>{t("BMKG & Rasional Hidrologi:")}</b>{" "}{t("perhitungan debit air hujan menggunakan luas permukaan (m²), koefisien limpasan, dan kedalaman hujan (mm).")}
                   </li>
                 </ul>
-                <small>
-                  Batasan: TIRTA melakukan skrining pencegahan berbasis kondisi lingkungan, bukan diagnosis medis maupun uji laboratorium kualitas air minum.
-                </small>
+                <small>{t("Batasan: TIRTA melakukan skrining pencegahan berbasis kondisi lingkungan, bukan diagnosis medis maupun uji laboratorium kualitas air minum.")}</small>
               </div>
             </div>
           )}

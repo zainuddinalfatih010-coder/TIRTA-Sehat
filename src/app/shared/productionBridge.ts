@@ -22,15 +22,16 @@ import {
   type PlanBalance,
 } from "../../domain/planningEngine";
 import { productionBaseline } from "../../domain/productionBaseline";
+import { getLanguage, numberLocale } from "../../i18n";
 export const fmt = (value: number) =>
-  new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(value);
+  new Intl.NumberFormat(numberLocale(), { maximumFractionDigits: 2 }).format(value);
 /** Shares of a whole read best with one decimal everywhere ("48,8%", not "40,67%"). */
 export const pct = (value: number) =>
-  new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 }).format(value);
+  new Intl.NumberFormat(numberLocale(), { maximumFractionDigits: 1 }).format(value);
 export const money = (value: number) =>
   value !== 0 && Math.abs(value) < 1_000_000
-    ? `Rp${new Intl.NumberFormat("id-ID", { maximumSignificantDigits: 21 }).format(value)}`
-    : `Rp${fmt(value / 1_000_000)} jt`;
+    ? `Rp${new Intl.NumberFormat(numberLocale(), { maximumSignificantDigits: 21 }).format(value)}`
+    : `Rp${fmt(value / 1_000_000)} ${getLanguage() === "en" ? "M" : "jt"}`;
 export const source =
   "Data demo sintetis untuk eksplorasi; bukan pengukuran sekolah nyata.";
 export { coefficientGuidance } from "../../domain/coefficientGuidance";

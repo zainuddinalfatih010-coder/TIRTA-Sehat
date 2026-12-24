@@ -1,8 +1,0 @@
-/* Presentation only: preserve the canvas viewport, controls and source data. */
-
-
-
-/* Keep the shoreline decoration anchored to the viewport while the pre-parcel
-   Studio workspace is intentionally compact; restore normal absolute behavior
-   automatically once .parcel-start disappears. */
-

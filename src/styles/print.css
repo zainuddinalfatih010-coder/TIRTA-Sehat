@@ -1,0 +1,17 @@
+/* Lembar rencana hanya muncul saat dicetak. Semua bagian layar disembunyikan. */
+
+.print-sheet { display: none; }
+
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body { background: #fff; font-size: 12pt; }
+  .header, .footer, .skip, .storage-off, .split, main > :not(.print-sheet) { display: none !important; }
+  .print-sheet { display: block; }
+  .print-sheet h1 { font-size: 24pt; overflow-wrap: anywhere; }
+  .print-sheet h2 { margin-top: 18pt; font-size: 15pt; }
+  .print-sheet table { width: 100%; margin-top: 16pt; border-collapse: collapse; break-inside: avoid; }
+  .print-sheet th, .print-sheet td { padding: 5pt 0; border-bottom: 1pt solid #8f9cc4; text-align: left; }
+  .print-sheet th + th, .print-sheet th + td, .print-sheet td + td { text-align: right; }
+  .print-sheet ul { margin-top: 6pt; padding-left: 16pt; list-style: square; }
+  .print-sheet .print-left { margin: 18pt 0 6pt; font-size: 16pt; }
+}

@@ -2,9 +2,6 @@
 // order is unchanged: they used to load before every bundled stylesheet.
 import { t } from "../i18n";
 import "./styles/01-page-art-and-panels.css";
-import "./styles/02-panel-alignment.css";
-import "./styles/03-plan-polish.css";
-import "./styles/04-forms-and-landing.css";
 import "./styles/05-soft-background.css";
 import "./styles/06-studio-atmosphere.css";
 import "./5-compare/comparison-workbench.css";
@@ -36,13 +33,8 @@ import { currentDemoProject, setActiveComponents } from "./shared/productionBrid
 import { useGoldenProject } from "./shared/useGoldenProject";
 import { TirtaHelpProvider } from "./shell/TirtaHelp";
 
-// The mobile shell is the only UI now, on every screen size. DesktopApp (the old UI) is kept in the
-// repo but no longer imported, so it is not shipped in the bundle.
+// One shell for every screen size; 20-desktop.css rearranges it on wider screens.
 function App() {
-  return <MobileAppRoot />;
-}
-
-function MobileAppRoot() {
   const store = useGoldenProject();
   const [projectName, setProjectName] = useState("");
   const loadDemo = async (complete: boolean, uncertainty = false) => {

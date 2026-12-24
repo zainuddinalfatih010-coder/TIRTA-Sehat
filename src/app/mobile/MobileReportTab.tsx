@@ -95,7 +95,7 @@ export function MobileReportTab({
   if (!selected) {
     return (
       <div className="tm-tab-pane">
-        <div className="tm-scroll-area">
+        <div className="tm-scroll-area" tabIndex={0}>
           <div className="tm-empty-box">
             <FileText size={28} weight="duotone" aria-hidden="true" />
             <strong>{t("Belum ada paket dipilih")}</strong>
@@ -297,7 +297,7 @@ export function MobileReportTab({
           </button>
         </div>
 
-        <div className="tm-scroll-area">
+        <div className="tm-scroll-area" tabIndex={0}>
           {subTab === "summary" && (
             <div className="tm-pane-stack">
               <div className="tm-rec-spotlight">

@@ -365,7 +365,7 @@ export function MobileSolutionsTab({
     }
     onNext();
   };
-  const searchIssueText = search.issues[0] ?? search.excluded[0]?.reasons[0] ?? null;
+  const searchIssueText = t(search.issues[0] ?? search.excluded[0]?.reasons[0]) ?? null;
   const nextSolutionStep =
     activeComponents.length === 0
       ? {

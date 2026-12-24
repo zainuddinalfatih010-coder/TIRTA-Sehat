@@ -42,9 +42,10 @@ evidence/uiux-candidate/*
 evidence/uiux-candidate/fixtures/*
 !evidence/uiux-candidate/fixtures/density-unknown.tirta.json
 
-# Keep only the active mobile E2E test suite
+# Keep only the active E2E tests
 e2e/*
 !e2e/mobile-shell-audit.spec.ts
+!e2e/desktop-language-delete.spec.ts
 
 # Python / ML research artifacts
 ml/surface-assist/.venv/

@@ -211,11 +211,11 @@ export function MobilePackagesTab({
 
       <div className="tm-sheet-pane">
         {rows.length === 0 ? (
-          <div className="tm-scroll-area">
+          <div className="tm-scroll-area" tabIndex={0}>
             <div className="tm-empty-box is-warn">
               <strong>{t("Belum ada paket siap dibandingkan")}</strong>
               <p>
-                {search.issues[0] ?? t("Lengkapi minimal satu solusi dengan sumber, kapasitas, biaya, dan lahan.")}
+                {t(search.issues[0]) ?? t("Lengkapi minimal satu solusi dengan sumber, kapasitas, biaya, dan lahan.")}
               </p>
               <button type="button" className="tm-btn-primary" onClick={onGoSolutions}>
                 <span>{t("Kembali ke Solusi")}</span>
@@ -224,7 +224,7 @@ export function MobilePackagesTab({
           </div>
         ) : (
           <>
-            <div className="tm-scroll-area">
+            <div className="tm-scroll-area" tabIndex={0}>
               {subView === "card" && activeRow && activeRow.result ? (
                 <div className="tm-pane-stack">
                   {activeHealth && (

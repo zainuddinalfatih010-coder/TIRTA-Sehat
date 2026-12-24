@@ -7,7 +7,7 @@ import { sehatReportHtml, reportFilename, downloadBlob } from '../../report/repo
 import { ContextDialog } from '../shell/ContextDialog';
 import '../../report/report.css';
 import './project-report.css';
-import { t } from "../../i18n";
+import { getLanguage, t } from "../../i18n";
 
 export function ProjectReportDialog({project,scenario,onBackup,onClose}:{project:ProjectV2;scenario:string;onBackup:()=>Promise<string>;onClose:()=>void}) {
   const [includeSources,setIncludeSources]=useState(false);
@@ -69,6 +69,7 @@ export function ProjectReportDialog({project,scenario,onBackup,onClose}:{project
     {error && <p role="alert" className="report-export-error">{t(error)}</p>}
     {statusMsg && <p role="status" className="report-export-note">{t(statusMsg)}</p>}
     {busy && <p role="status" className="sr-only">{t("Menyiapkan berkas di perangkat ini.")}</p>}
+    {getLanguage() === "en" && <p className="tm-report-language-note">{t("Berkas laporan ditulis dalam Bahasa Indonesia.")}</p>}
     <div className="report-export-choice-note" aria-label={t("Isi berkas yang akan dibuat")}>
       <strong>{detail==='summary' ? t("Ringkasan rencana") : t("Laporan rinci")}</strong>
       <span>{t("{0} bagian laporan · {1}", report.sections.length, includeSources ? t("dengan daftar sumber") : t("tanpa daftar sumber"))}</span>

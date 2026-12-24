@@ -63,7 +63,8 @@ export function MorphText({
   });
 
   return (
-    <span className={className ? `tm-morph-text ${className}` : "tm-morph-text"} aria-label={t(text)}>
+    <span className={className ? `tm-morph-text ${className}` : "tm-morph-text"}>
+      <span className="tm-sr-only">{t(text)}</span>
       <span className="tm-morph-track" aria-hidden="true">
         <AnimatePresence mode="popLayout" initial={false}>
           {tokens.map(({ id, ch }) => (

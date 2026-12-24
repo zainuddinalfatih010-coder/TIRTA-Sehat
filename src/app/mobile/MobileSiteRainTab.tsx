@@ -34,6 +34,8 @@ import {
   type MobileZoneDraft,
 } from "./mobileHelpers";
 import { t } from "../../i18n";
+import { useWideLayout } from "../shared/useWideLayout";
+import { EmptyYardStage, YardStage } from "../yard/YardStage";
 
 function zoneToDraft(project: ProjectV2, zoneId: string | null): MobileZoneDraft {
   const parcelArea = parcelAreaValue(project);
@@ -110,6 +112,8 @@ export function MobileSiteRainTab({
   const initialFocusZone =
     focusZoneId && project.zones.some((z) => z.id === focusZoneId) ? focusZoneId : null;
   const [subView, setSubView] = useState<"list" | "map">("list");
+  const wide = useWideLayout();
+  const [hoveredZone, setHoveredZone] = useState<string | null>(null);
   const [zoneSheet, setZoneSheet] = useState<{ open: boolean; zoneId: string | null }>(() => ({
     open: Boolean(initialFocusZone),
     zoneId: initialFocusZone,
@@ -619,6 +623,16 @@ export function MobileSiteRainTab({
             <strong>{t("{0} area", project.zones.length)}</strong>
           </button>
         </div>
+        {wide && project.zones.length === 0 && <EmptyYardStage areaM2={parcelArea} rainMm={activeRainMm ?? 0} />}
+        {wide && project.zones.length > 0 && (
+          <YardStage
+            project={project}
+            scenario={scenario}
+            solutions="none"
+            highlightId={hoveredZone}
+            onZoneClick={(id) => openZoneModal(id)}
+          />
+        )}
       </section>
 
       <div className="tm-sheet-pane">
@@ -777,6 +791,10 @@ export function MobileSiteRainTab({
                         key={z.id}
                         type="button"
                         className="tm-zone-row"
+                        onPointerEnter={() => setHoveredZone(z.id)}
+                        onPointerLeave={() => setHoveredZone(null)}
+                        onFocus={() => setHoveredZone(z.id)}
+                        onBlur={() => setHoveredZone(null)}
                         onClick={() => openZoneModal(z.id)}
                       >
                         <span
@@ -832,6 +850,7 @@ export function MobileSiteRainTab({
           </div>
         ) : (
           <div className="tm-prop-card" aria-label={t("Diagram proporsi luas area")}>
+            {!wide && <YardStage project={project} scenario={scenario} solutions="none" />}
             {project.zones.length === 0 ? (
               <div className="tm-empty-box">
                 <strong>{t("Belum ada pembagian area")}</strong>

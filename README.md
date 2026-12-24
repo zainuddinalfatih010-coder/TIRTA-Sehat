@@ -8,26 +8,27 @@ Karya untuk **IDN IT Fest 2026, Web Design and Development**, tema *Young Innova
 
 ## Kaitan dengan tema
 
-- **Technology (utama):** perhitungan neraca air, perbandingan paket, dan laporan PDF berjalan langsung di browser.
-- **Language (pendukung):** seluruh antarmuka tersedia dalam dua bahasa, jadi istilah air dan kesehatan lingkungan bisa dibaca pengguna Indonesia maupun internasional.
+- **Technology (utama):** halaman 3D yang ikut berubah saat hujan digeser, prakiraan cuaca yang diubah menjadi perkiraan luapan, perbandingan paket, dan laporan PDF. Semua perhitungan berjalan di browser.
+- **Language (pendukung):** seluruh antarmuka tersedia dalam dua bahasa, dan Kamus Air mengajarkan 12 istilah Indonesia-Inggris lengkap dengan pelafalan dan kuis.
 
 ## Fitur
 
 | Halaman | Kegunaan |
 | --- | --- |
-| Beranda | Membuat, membuka, mengimpor, dan menghapus proyek (dengan konfirmasi), serta mencoba simulasi 200 m² |
-| Lahan | Mencatat luas dan jenis permukaan, memilih hujan uji, dan melihat air yang meluap |
+| Beranda | Membuat, membuka, mengimpor, dan menghapus proyek (dengan konfirmasi), serta mencoba halaman 3D dengan hujan 0 sampai 150 mm |
+| Lahan | Mencatat luas dan jenis permukaan, memilih hujan uji, dan melihat genangannya di halaman 3D |
 | Solusi | Mengatur tangki, sumur resapan, taman hujan, dan biopori beserta kapasitas, biaya, dan luasnya |
-| Paket | Membandingkan kombinasi solusi berdasarkan sisa air, biaya, dan lahan |
+| Paket | Membandingkan kombinasi solusi berdasarkan sisa air, biaya, dan lahan, termasuk grafik biaya dan sisa air |
 | Laporan | Melihat rekomendasi, daftar cek, dan sumber, lalu mengunduh PDF atau membagikan ringkasan |
-| Pantau | Mencatat cek jentik dan genangan setiap 7 hari |
-| Panduan | Langkah setelah hujan dan aturan aman tiap solusi |
+| Pantau | Mencatat cek jentik dan genangan setiap 7 hari, dan melihat prakiraan hujan 7 hari untuk 26 kota |
+| Panduan | Langkah setelah hujan, aturan aman tiap solusi, dan Kamus Air dua bahasa |
 
 Selain itu:
 
 - Tampilan menyesuaikan HP, tablet, dan desktop.
 - Data proyek tersimpan di perangkat pengguna, tanpa akun dan tanpa server.
-- Tetap bisa dibuka tanpa internet setelah kunjungan pertama.
+- Tetap bisa dibuka tanpa internet setelah kunjungan pertama. Hanya prakiraan cuaca yang butuh koneksi.
+- Prakiraan baru diminta setelah kota dipilih. Yang dikirim ke Open-Meteo adalah koordinat pusat kota, bukan lokasi pengguna atau data proyek.
 
 ## Teknologi
 
@@ -54,7 +55,7 @@ npm run build       # hasil akhir di folder dist
 npm run test:e2e    # tes di Chrome dan Edge, jalankan setelah build
 ```
 
-Tes browser memeriksa ukuran layar HP sampai desktop, pergantian bahasa, konfirmasi hapus, mode offline, dan aksesibilitas (WCAG 2 A/AA, masalah serius dan kritis). Untuk menambahkan Firefox, jalankan `npx playwright install firefox`, lalu setel variabel `E2E_FIREFOX=1`.
+Tes browser memeriksa ukuran layar HP sampai desktop, pergantian bahasa, konfirmasi hapus, halaman 3D, prakiraan cuaca (termasuk saat gagal), kuis, mode offline, dan aksesibilitas (WCAG 2 A/AA, masalah serius dan kritis). Untuk menambahkan Firefox, jalankan `npx playwright install firefox`, lalu setel variabel `E2E_FIREFOX=1`.
 
 ## Struktur proyek
 
@@ -63,6 +64,9 @@ src/
   domain/        Perhitungan air, perbandingan paket, dan skrining kesehatan (tanpa kode tampilan)
   app/
     mobile/      Kerangka aplikasi dan tujuh halaman utama
+    yard/        Halaman 3D (SVG isometrik) dan penggeser hujan
+    forecast/    Prakiraan hujan 7 hari dari Open-Meteo
+    glossary/    Kamus Air dan kuisnya
     navigator/   Panduan langkah demi langkah
     shared/      Penghubung antara perhitungan dan tampilan
     styles/      Gaya; 19-layering.css untuk HP, 20-desktop.css untuk layar lebar
@@ -98,13 +102,15 @@ cd android
 
 - Hasilnya adalah perkiraan untuk tahap perencanaan, untuk lahan sampai 200 m². Uji tanah dan pemeriksaan tenaga ahli tetap diperlukan sebelum membangun.
 - Skrining kesehatan melihat kondisi lingkungan. Ini bukan diagnosis medis atau uji kualitas air minum.
+- Bentuk dan letak benda di halaman 3D adalah ilustrasi dari luas yang dicatat, bukan hasil ukur.
+- Saat hujan digeser atau diambil dari prakiraan, kapasitas solusi dianggap tetap dan hujan sehari dihitung seolah turun sekaligus.
 - Data contoh "Contoh TIRTA" adalah data simulasi.
 - Berkas laporan PDF dan HTML ditulis dalam Bahasa Indonesia.
 - Pengingat 7 hari otomatis hanya tersedia di aplikasi Android.
 
 ## Rujukan
 
-Kementerian Kesehatan RI (PSN 3M Plus dan pencegahan leptospirosis), WHO (kebersihan pemanenan air hujan), dan SNI 03-2415 (koefisien limpasan). Rinciannya ada di halaman Panduan dan Laporan.
+Kementerian Kesehatan RI (PSN 3M Plus dan pencegahan leptospirosis), WHO (kebersihan pemanenan air hujan), dan SNI 03-2415 (koefisien limpasan). Rinciannya ada di halaman Panduan dan Laporan. Data cuaca dari [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 
 ## Penggunaan AI
 

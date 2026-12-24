@@ -23,6 +23,8 @@ import { evaluate, evaluationFromBalance, fmt } from "../shared/productionBridge
 import { DirectionalPane, m } from "./mobileMotion";
 import { scheduleWeeklyNativeReminder } from "./nativeAlerts";
 import { numberLocale, t } from "../../i18n";
+import { ForecastCard } from "../forecast/ForecastCard";
+import { useWideLayout } from "../shared/useWideLayout";
 
 export function MobileMonitorHub({
   projects,
@@ -49,6 +51,7 @@ export function MobileMonitorHub({
 }) {
   const [loadedMap, setLoadedMap] = useState<Record<string, { project: ProjectV2; revision: number }>>({});
   const [loading, setLoading] = useState(true);
+  const wide = useWideLayout();
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(() => initialFilterId);
 
   const projectIdsKey = useMemo(() => projects.map((p) => `${p.id}:${p.revision}`).join("|"), [projects]);
@@ -173,6 +176,8 @@ export function MobileMonitorHub({
     onNotice(t(res.message), res.ok ? "success" : "info");
   };
 
+  const forecast = <ForecastCard project={(activeMonitorItem ?? monitorItems[0])?.project ?? null} />;
+
   return (
     <div className="tm-screen-body tm-monitor-hub">
       <section className="tm-home-stage tm-hub-stage" aria-label={t("Ringkasan pemantauan lokasi")}>
@@ -195,6 +200,7 @@ export function MobileMonitorHub({
             <strong>{attentionCount}</strong>
           </div>
         </div>
+        {wide && forecast}
       </section>
 
       <div className="tm-home-sheet tm-hub-sheet">
@@ -428,6 +434,7 @@ export function MobileMonitorHub({
             </div>
           )}
           </DirectionalPane>
+          {!wide && forecast}
         </div>
       </div>
     </div>

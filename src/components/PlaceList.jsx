@@ -17,7 +17,6 @@ export function PlaceList({ places, onNew, onExample, onOpen, onRemove }) {
           <p>{t.home.emptyText}</p>
         </div>
         <div className="actions">
-          <button type="button" className="button solid" onClick={onNew}>{t.home.start}</button>
           <button type="button" className="button" onClick={() => onExample(t.exampleName)}>{t.home.openExample}</button>
         </div>
       </section>
@@ -38,8 +37,8 @@ export function PlaceList({ places, onNew, onExample, onOpen, onRemove }) {
                 <p>{t.home.placeLine(number(totalSize(place.areas), 1), litres(left), place.rain)}</p>
               </div>
               <div className="actions">
-                <button type="button" className="button solid" aria-label={`${t.home.open} ${name}`} onClick={() => onOpen(place.id)}>{t.home.open}</button>
-                <button type="button" className="button" aria-label={`${t.home.remove} ${name}`} onClick={() => setRemoving({ id: place.id, name })}>{t.home.remove}</button>
+                <button type="button" className="button" aria-label={`${t.home.open} ${name}`} onClick={() => onOpen(place.id)}>{t.home.open}</button>
+                <button type="button" className="link" aria-label={`${t.home.remove} ${name}`} onClick={() => setRemoving({ id: place.id, name })}>{t.home.remove}</button>
               </div>
             </li>
           );

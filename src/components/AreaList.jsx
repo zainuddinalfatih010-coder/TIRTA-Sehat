@@ -5,7 +5,6 @@ import { newId, totalSize } from "../logic/places.js";
 import { areaWater } from "../logic/water.js";
 import { useText } from "../text/useText.js";
 import { AreaForm } from "./AreaForm.jsx";
-import { SURFACE_COLORS } from "./AreaBlock.jsx";
 
 /** Bagian 1: daftar area. Formulirnya langsung terbuka kalau belum ada area. */
 export function AreaList({ areas, counts, rain, onChange, onRestore }) {
@@ -28,7 +27,7 @@ export function AreaList({ areas, counts, rain, onChange, onRestore }) {
 
   return (
     <section className="step" aria-labelledby="step-areas">
-      <h2 id="step-areas"><b>1</b> {t.areas.title}</h2>
+      <h2 id="step-areas">{t.areas.title}</h2>
       {areas.length > 0 && (
         <ul className="area-list">
           {areas.map((area) => {
@@ -42,7 +41,6 @@ export function AreaList({ areas, counts, rain, onChange, onRestore }) {
             }
             return (
               <li key={area.id}>
-                <span className="swatch" style={{ background: SURFACE_COLORS[area.surface] }} />
                 <div>
                   <strong>{name}</strong>
                   <p>{number(area.size, 1)} m², {litres(areaWater(area, rain))}</p>

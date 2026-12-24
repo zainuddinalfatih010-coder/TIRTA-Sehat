@@ -25,7 +25,7 @@ Baca satu file per hari kalau masih baru. Semuanya pendek.
 3. [tests/logic/water.test.js](../tests/logic/water.test.js): contoh hitungan yang bisa dicek dengan kalkulator.
 4. [src/App.jsx](../src/App.jsx): memilih halaman dan menyimpan data.
 5. [src/pages/Calculator.jsx](../src/pages/Calculator.jsx): halaman Hitung.
-6. [src/components/Clouds.jsx](../src/components/Clouds.jsx): awan Mega Mendung.
+6. [src/components/MegaMendung.jsx](../src/components/MegaMendung.jsx): awan Mega Mendung.
 7. [src/logic/packages.js](../src/logic/packages.js): cara memilih tiga paket. Ini yang paling panjang pikirannya, jadi terakhir.
 
 ## Mau ubah apa, buka file mana
@@ -38,9 +38,10 @@ Baca satu file per hari kalau masih baru. Semuanya pendek.
 | Nama anggota tim di halaman Tentang | `src/data/team.js` |
 | Kota | `src/data/cities.js` |
 | Istilah di Kamus | `src/data/terms.js` |
-| Contoh sekolah di Beranda | `src/data/example.js`, dan gambarnya di `src/components/School.jsx` |
+| Contoh sekolah di Beranda | `src/data/example.js` |
+| Kalimat isian di Beranda | `src/components/QuickCount.jsx` |
 | Warna dan huruf | bagian `:root` di `src/styles/base.css` |
-| Bentuk awan | `LOBES` di `src/components/Clouds.jsx` |
+| Bentuk awan | `SHAPES` di `src/components/MegaMendung.jsx` |
 | Batas hujan yang memajukan jadwal cek | `CHECK_RAIN` di `src/logic/schedule.js` |
 
 Setelah mengubah, jalankan `npm test`. Kalau kamu mengganti harga atau daya tampung, beberapa tes akan gagal karena angka contohnya ikut berubah. Itu wajar: cek angka barunya, lalu perbarui tesnya.
@@ -49,7 +50,7 @@ Setelah mengubah, jalankan `npm test`. Kalau kamu mengganti harga atau daya tamp
 
 Lakukan di laptop masing-masing. Batalkan dengan `git checkout .` kalau selesai.
 
-1. Ganti warna merah di `base.css`, lalu lihat apa saja yang ikut berubah.
+1. Ganti warna `--nila` di `base.css`, lalu lihat apa saja yang ikut berubah.
 2. Tambah satu kota di `cities.js`.
 3. Tambah satu istilah di `terms.js`, lalu cari di halaman Kamus.
 4. Hitung sendiri air dari atap 80 m² saat hujan 40 mm, lalu cocokkan dengan aplikasi. Jawabannya 2.720 liter.

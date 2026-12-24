@@ -24,25 +24,27 @@ for (const [width, height] of SIZES) {
   });
 }
 
-test("awan paling tebal tidak menutupi tulisan", async ({ page }) => {
-  await withPlaces(page, [SCHOOL]);
+test("awan tidak menutupi tulisan di Beranda", async ({ page }) => {
   for (const [width, height] of [...SIZES, [1024, 768], [1440, 900]]) {
     await page.setViewportSize({ width, height });
-    for (const [path, text] of [["#/", ".hero-text h1"], ["#/hitung", ".yard-number"]]) {
-      await page.goto(`./${path}`);
-      await page.getByRole("slider").fill("150");
-      await page.waitForTimeout(350);
-      const overlap = await page.evaluate((selector) => {
+    await page.goto("./");
+    await page.getByLabel("Permukaan").selectOption("paved");
+    await page.getByLabel("Luas (m²)").fill("1000");
+    await page.getByLabel("Hujannya").selectOption("100");
+    // Di tiap huruf dicek apakah titik itu berada di dalam bentuk awan, bukan hanya di dalam kotaknya.
+    const covered = await page.evaluate(() => {
+      const outline = document.querySelector(".quick .mega-mendung > path");
+      const toCloud = outline.getScreenCTM().inverse();
+      return [...document.querySelectorAll(".quick h1, .sentence > *, .answer > *")].filter((element) => {
         const range = document.createRange();
-        range.selectNodeContents(document.querySelector(selector));
-        const words = range.getBoundingClientRect();
-        return [...document.querySelectorAll(".clouds circle")].some((circle) => {
-          const box = circle.getBoundingClientRect();
-          return box.left < words.right && box.right > words.left && box.bottom > words.top + 4;
-        });
-      }, text);
-      expect(overlap, `${path} ${width}x${height}`).toBe(false);
-    }
+        range.selectNodeContents(element);
+        const { left, right, top, bottom } = range.getBoundingClientRect();
+        if (right > innerWidth) return true;
+        const points = [0, 0.25, 0.5, 0.75, 1].flatMap((part) => [[left + (right - left) * part, top], [left + (right - left) * part, bottom]]);
+        return points.some(([x, y]) => outline.isPointInFill(new DOMPoint(x, y).matrixTransform(toCloud)));
+      }).map((element) => element.textContent);
+    });
+    expect(covered, `${width}x${height}`).toEqual([]);
   }
 });
 
@@ -67,13 +69,11 @@ test("bisa dipakai dengan keyboard saja", async ({ page }) => {
   await page.getByRole("radio", { name: /Atap/ }).focus();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("radio", { name: /Beton/ })).toBeChecked();
-  await page.getByLabel("Panjang (m)").focus();
-  await page.keyboard.type("10");
-  await page.keyboard.press("Tab");
-  await page.keyboard.type("5");
+  await page.getByLabel("Luas (m²)").focus();
+  await page.keyboard.type("50");
   await page.keyboard.press("Enter");
-  await expect(page.locator(".yard-number")).toHaveText("2.250\u00a0liter tersisa");
+  await expect(page.locator(".left-number")).toHaveText("2.250\u00a0liter tersisa");
   await page.getByRole("slider").focus();
   await page.keyboard.press("End");
-  await expect(page.locator(".yard-number")).toHaveText("6.750\u00a0liter tersisa");
+  await expect(page.locator(".left-number")).toHaveText("6.750\u00a0liter tersisa");
 });

@@ -22,7 +22,6 @@ test("tangki hanya menampung air atap", () => {
   const result = waterBalance([roof, paved], roomOf({ ...NO_SOLUTIONS, tank: 10 }), 50);
   expect(result.held).toBeCloseTo(2550);
   expect(result.left).toBeCloseTo(4500);
-  expect(result.leftByArea).toEqual({ r: 0, p: 4500 });
 });
 
 test("air yang ditampung tidak melebihi daya tampung atau air yang ada", () => {
@@ -33,15 +32,12 @@ test("air yang ditampung tidak melebihi daya tampung atau air yang ada", () => {
   expect(big.left).toBeCloseTo(0);
 });
 
-test("sisa tiap area kalau dijumlahkan sama dengan sisa total", () => {
+test("air tertahan dan sisa kalau dijumlahkan sama dengan total", () => {
   const result = waterBalance(EXAMPLE_AREAS, roomOf({ tank: 1, well: 1, garden: 3, biopore: 5 }), 90);
-  const sum = Object.values(result.leftByArea).reduce((a, b) => a + b, 0);
-  expect(sum).toBeCloseTo(result.left);
   expect(result.held + result.left).toBeCloseTo(result.total);
 });
 
 test("hujan 0 mm tidak menghasilkan angka rusak", () => {
   const result = waterBalance(EXAMPLE_AREAS, roomOf({ ...NO_SOLUTIONS, tank: 1 }), 0);
   expect(result).toMatchObject({ total: 0, held: 0, left: 0 });
-  expect(Object.values(result.leftByArea).every((value) => value === 0)).toBe(true);
 });

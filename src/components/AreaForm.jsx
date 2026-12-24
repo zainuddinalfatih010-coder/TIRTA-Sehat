@@ -2,7 +2,6 @@ import { useId, useState } from "react";
 import { MAX_TOTAL_SIZE, SURFACE_IDS } from "../data/surfaces.js";
 import { readNumber } from "../logic/places.js";
 import { useText } from "../text/useText.js";
-import { SURFACE_COLORS } from "./AreaBlock.jsx";
 
 /** Membaca ukuran dari isian. Hasilnya null kalau belum lengkap atau bukan angka. */
 function readSize(mode, fields) {
@@ -17,7 +16,7 @@ export function AreaForm({ area, used, onSave, onCancel }) {
   const { t, language, number } = useText();
   const id = useId();
   const [surface, setSurface] = useState(area?.surface ?? "roof");
-  const [mode, setMode] = useState(area ? "size" : "sides");
+  const [mode, setMode] = useState("size");
   const [fields, setFields] = useState({ length: "", width: "", size: area ? String(area.size).replace(".", language === "id" ? "," : ".") : "", name: area?.name ?? "" });
   const [error, setError] = useState("");
   const size = readSize(mode, fields);
@@ -45,17 +44,7 @@ export function AreaForm({ area, used, onSave, onCancel }) {
         {SURFACE_IDS.map((key) => (
           <label key={key}>
             <input type="radio" name={`${id}-surface`} value={key} checked={surface === key} onChange={() => setSurface(key)} />
-            <span className="swatch" style={{ background: SURFACE_COLORS[key] }} />
             <span><strong>{t.surfaces[key].name}</strong> <small>{t.surfaces[key].hint}</small></span>
-          </label>
-        ))}
-      </fieldset>
-      <fieldset className="tabs">
-        <legend className="visually-hidden">{t.areas.measure}</legend>
-        {[["sides", t.areas.bySides], ["size", t.areas.bySize]].map(([key, label]) => (
-          <label key={key}>
-            <input type="radio" name={`${id}-mode`} checked={mode === key} onChange={() => { setMode(key); setError(""); }} />
-            <span>{label}</span>
           </label>
         ))}
       </fieldset>
@@ -63,10 +52,15 @@ export function AreaForm({ area, used, onSave, onCancel }) {
         {mode === "sides" ? <>{input("length", t.areas.length)}{input("width", t.areas.width)}</> : input("size", t.areas.size)}
       </div>
       {mode === "sides" && size > 0 && <p className="size-result">{t.areas.sizeResult(number(size, 2))}</p>}
-      <label className="field">
-        <span>{t.areas.name}</span>
-        <input maxLength={40} autoComplete="off" value={fields.name} onChange={write("name")} />
-      </label>
+      <button type="button" className="link" onClick={() => { setMode(mode === "size" ? "sides" : "size"); setError(""); }}>
+        {mode === "size" ? t.areas.toSides : t.areas.toSize}
+      </button>
+      {area && (
+        <label className="field">
+          <span>{t.areas.name}</span>
+          <input maxLength={40} autoComplete="off" value={fields.name} onChange={write("name")} />
+        </label>
+      )}
       <p className="error" id={`${id}-error`} role="alert">{error}</p>
       <div className="actions">
         <button type="submit" className="button solid">{area ? t.areas.save : t.areas.add}</button>

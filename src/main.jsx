@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 // Gaya dasar harus dimuat sebelum App, supaya gaya tiap halaman bisa menimpanya.
 import "./styles/base.css";
 import "./styles/parts.css";
-import "./styles/pictures.css";
 import { App } from "./App.jsx";
 import "./styles/print.css";
 
@@ -15,6 +14,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     try {
       await navigator.serviceWorker.register("./sw.js");
       const { active } = await navigator.serviceWorker.ready;
+      await document.fonts.ready;
       // Kunjungan pertama belum lewat service worker, jadi daftar berkas yang sudah dimuat dikirim untuk disimpan.
       active.postMessage(performance.getEntriesByType("resource").map((entry) => entry.name));
     } catch {

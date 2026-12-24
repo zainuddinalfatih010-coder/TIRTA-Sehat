@@ -6,23 +6,23 @@ test("dari Beranda sampai cek jentik", async ({ page }) => {
   page.on("pageerror", (error) => errors.push(error.message));
   await fakeWeather(page);
   await page.goto("./");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hujan 50 mm di sekolah ini menyisakan 6.315\u00a0liter air.");
-  await page.getByRole("button", { name: "Pasang solusi" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("tinggal 1.173\u00a0liter");
-
-  await page.getByRole("button", { name: "Hitung halamanku" }).first().click();
-  await page.getByLabel("Panjang (m)").fill("12,5");
-  await page.getByLabel("Lebar (m)").fill("4");
-  await expect(page.getByText("Luasnya 50 m²")).toBeVisible();
-  await page.getByRole("button", { name: "Tambah area" }).click();
-  await expect(page.locator(".yard-number")).toHaveText("2.125\u00a0liter tersisa");
+  await expect(page.locator(".answer")).toHaveText("2.550 liter");
+  await page.getByLabel("Luas (m²)").fill("");
+  await expect(page.getByText("Isi luasnya dengan angka")).toBeVisible();
+  await page.getByLabel("Luas (m²)").fill("50");
+  await expect(page.locator(".answer")).toHaveText("2.125 liter");
+  await page.getByRole("button", { name: "Cari solusinya" }).click();
+  await expect(page.locator(".left-number")).toHaveText("2.125\u00a0liter tersisa");
+  await expect(page.locator(".area-list li")).toHaveCount(1);
 
   await page.getByRole("button", { name: "Tambah area" }).click();
   await page.getByText("Beton atau aspal").click();
-  await page.getByText("Langsung luasnya").click();
-  await page.getByLabel("Luas (m²)").fill("40");
+  await page.getByRole("button", { name: "Isi panjang dan lebar" }).click();
+  await page.getByLabel("Panjang (m)").fill("12,5");
+  await page.getByLabel("Lebar (m)").fill("3,2");
+  await expect(page.getByText("Luasnya 40 m²")).toBeVisible();
   await page.getByRole("button", { name: "Tambah area" }).click();
-  await expect(page.locator(".yard-number")).toHaveText("3.925\u00a0liter tersisa");
+  await expect(page.locator(".left-number")).toHaveText("3.925\u00a0liter tersisa");
 
   await page.getByRole("button", { name: "Pakai paket Seimbang" }).click();
   await expect(page.getByRole("button", { name: "Pakai paket Seimbang" })).toHaveText("Dipakai");
@@ -37,6 +37,18 @@ test("dari Beranda sampai cek jentik", async ({ page }) => {
   await page.getByLabel("Kota terdekat").selectOption("bandung");
   await expect(page.locator(".week-line")).toContainText("hujan 80 mm membawa 6.280\u00a0liter");
   expect(errors).toEqual([]);
+});
+
+test("pilihan di kalimat Beranda langsung mengubah jawabannya", async ({ page }) => {
+  await page.goto("./");
+  await page.getByLabel("Permukaan").selectOption("paved");
+  await page.getByLabel("Hujannya").selectOption("100");
+  await page.getByLabel("Luas (m²)").fill("12,5");
+  await expect(page.locator(".answer")).toHaveText("1.125 liter");
+  await page.getByLabel("Luas (m²)").fill("1001");
+  await expect(page.locator(".answer")).toHaveText("0 liter");
+  await page.getByRole("button", { name: "Cari solusinya" }).click();
+  await expect(page).toHaveURL(/#?\/?$/);
 });
 
 test("mencatat hasil cek mengubah jadwal dan riwayat", async ({ page }) => {
@@ -72,13 +84,13 @@ test("hapus tempat selalu minta konfirmasi, hapus area bisa dikembalikan", async
   await expect(page.locator(".area-list li")).toHaveCount(4);
   await page.getByRole("button", { name: "Kembalikan" }).click();
   await expect(page.locator(".area-list li")).toHaveCount(5);
-  await expect(page.locator(".yard-number")).toHaveText("1.173\u00a0liter tersisa");
+  await expect(page.locator(".left-number")).toHaveText("1.173\u00a0liter tersisa");
 
   await page.goto("./#/");
   await page.getByRole("button", { name: "Hapus SMA Negeri 1" }).click();
   await page.getByRole("button", { name: "Hapus tempat" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByText("Mulai dari satu ukuran saja.")).toBeVisible();
+  await expect(page.getByText("Mau lihat contoh yang lengkap?")).toBeVisible();
 });
 
 test("bahasa Inggris berlaku di semua halaman dan tersimpan", async ({ page }) => {
@@ -87,7 +99,7 @@ test("bahasa Inggris berlaku di semua halaman dan tersimpan", async ({ page }) =
   await page.goto("./");
   await page.getByRole("button", { name: "Switch to English" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("6,315\u00a0litres");
+  await expect(page.locator(".answer")).toHaveText("2,550 litres");
   await page.reload();
   await expect(page.getByRole("button", { name: "Open SMA Negeri 1" })).toBeVisible();
   const indonesian = /\b(hujan|tersisa|halaman|kamus|jentik|solusi|biaya|tambah|hapus|simpan)\b/i;

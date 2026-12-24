@@ -3,7 +3,6 @@ import { SCHOOL, expectNoSideScroll, fakeWeather, withPlaces } from "./helpers.j
 
 test("isian yang salah dijelaskan dan tidak disimpan", async ({ page }) => {
   await page.goto("./#/hitung");
-  await page.getByText("Langsung luasnya").click();
   for (const [value, message] of [["", "Isi dengan angka"], ["abc", "Isi dengan angka"], ["0", "Isi dengan angka"], ["1001", "Batasnya 1.000 m²"]]) {
     await page.getByLabel("Luas (m²)").fill(value);
     await page.getByRole("button", { name: "Tambah area" }).click();
@@ -38,14 +37,14 @@ test("penyimpanan diblokir: tetap jalan dan memberi tahu", async ({ page }) => {
   });
   await page.goto("./");
   await page.getByRole("button", { name: "Buka contoh sekolah" }).click();
-  await expect(page.locator(".yard-number")).toHaveText("6.315\u00a0liter tersisa");
+  await expect(page.locator(".left-number")).toHaveText("6.315\u00a0liter tersisa");
   await expect(page.getByText("Browser ini tidak mengizinkan penyimpanan.")).toBeVisible();
 });
 
 test("simpanan rusak tidak merusak aplikasi", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("tirta-sehat", '{"places":[{"areas":"x"},7],"language":3}'));
   await page.goto("./");
-  await expect(page.getByText("Mulai dari satu ukuran saja.")).toBeVisible();
+  await expect(page.getByText("Mau lihat contoh yang lengkap?")).toBeVisible();
 });
 
 test("prakiraan gagal: cek tetap bisa dicatat, lalu bisa dicoba lagi", async ({ page }) => {
@@ -70,24 +69,27 @@ test("8 area dengan nama panjang tetap muat di layar 360 px", async ({ page }) =
   }
   await page.goto("./#/hitung");
   await expect(page.getByText("Sudah 8 area.")).toBeVisible();
-  const [blocks, slider] = await Promise.all([page.locator(".yard-blocks li").last().boundingBox(), page.locator(".rain-slider").boundingBox()]);
-  expect(blocks.y + blocks.height).toBeLessThanOrEqual(slider.y);
 });
 
-test("hujan 0 mm: langit bersih dan paket meminta hujan", async ({ page }) => {
+test("hujan 0 mm: awannya hilang dan paket meminta hujan", async ({ page }) => {
   await withPlaces(page, [SCHOOL]);
   await page.goto("./#/hitung");
   await page.getByRole("slider").fill("0");
   await expect(page.getByText("Tidak hujan, jadi tidak ada air yang tersisa.")).toBeVisible();
   await expect(page.getByText("Geser hujannya di atas 0 mm")).toBeVisible();
+  await expect(page.locator(".mega-mendung")).toHaveCount(0);
 });
 
 test("bisa dibuka lagi saat offline", async ({ page, context }) => {
   await withPlaces(page, [SCHOOL]);
   await page.goto("./#/hitung");
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await expect.poll(() => page.evaluate(async () => (await (await caches.open("tirta-sehat")).keys()).length)).toBeGreaterThan(3);
+  // Halaman, kode, gaya, dan hurufnya harus sudah tersimpan sejak kunjungan pertama.
+  await expect.poll(() => page.evaluate(async () => {
+    const saved = (await (await caches.open("tirta-sehat")).keys()).map(({ url }) => url);
+    return ["/", ".js", ".css", ".woff2"].filter((end) => !saved.some((url) => url.endsWith(end)));
+  })).toEqual([]);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator(".yard-number")).toHaveText("1.173\u00a0liter tersisa");
+  await expect(page.locator(".left-number")).toHaveText("1.173\u00a0liter tersisa");
 });

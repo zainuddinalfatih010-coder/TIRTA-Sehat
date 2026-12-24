@@ -2,8 +2,8 @@ import { useMemo } from "react";
 import { AreaList } from "../components/AreaList.jsx";
 import { PlanSection } from "../components/PlanSection.jsx";
 import { PrintSheet } from "../components/PrintSheet.jsx";
+import { ResultSide } from "../components/ResultSide.jsx";
 import { SolutionSection } from "../components/SolutionSection.jsx";
-import { YardView } from "../components/YardView.jsx";
 import { fitCounts } from "../logic/packages.js";
 import { roomOf, waterBalance } from "../logic/water.js";
 import { useText } from "../text/useText.js";
@@ -23,7 +23,7 @@ export function Calculator({ place, onChange, onSaveShared }) {
   return (
     <>
       <div className="split calculator">
-        <YardView place={place} balance={balance} onRain={(value) => change({ rain: value })} />
+        <ResultSide place={place} balance={balance} onRain={(value) => change({ rain: value })} />
         <div className="panel">
           {areas.length > 0 && <p className="result-bar" aria-hidden="true">{t.calculator.barLine(litres(balance.left), rain)}</p>}
           {onSaveShared && (

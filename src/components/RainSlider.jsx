@@ -1,14 +1,7 @@
 import { useId } from "react";
 import { MAX_RAIN } from "../data/surfaces.js";
+import { rainClass } from "../logic/rainClass.js";
 import { useText } from "../text/useText.js";
-
-function rainClass(rain) {
-  if (rain === 0) return "none";
-  if (rain < 20) return "light";
-  if (rain < 50) return "medium";
-  if (rain < 100) return "heavy";
-  return "veryHeavy";
-}
 
 export function RainSlider({ rain, onChange }) {
   const { t } = useText();

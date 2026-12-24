@@ -1,7 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path d="M0 0h64v64h-64z" fill="#a71d2a"/>
-  <g fill="#fbfcff"><path d="M0 0h64v14h-64z"/><circle cx="14" cy="12" r="17"/><circle cx="36" cy="14" r="22"/><circle cx="57" cy="10" r="15"/></g>
-  <g fill="#2b62c9"><path d="M0 0h64v9h-64z"/><circle cx="14" cy="11" r="13"/><circle cx="36" cy="13" r="18"/><circle cx="57" cy="9" r="11"/></g>
-  <g fill="#101a4c"><path d="M0 0h64v4h-64z"/><circle cx="14" cy="9" r="8"/><circle cx="36" cy="10" r="12"/><circle cx="57" cy="7" r="6"/></g>
-  <path d="M34 38q9 10 9 15a9 9 0 0 1-18 0q0-5 9-15z" fill="#fbfcff"/>
+  <path d="M32 3c11 14 20 24 20 36a20 20 0 0 1-40 0C12 27 21 17 32 3z" fill="#2a48ad"/>
+  <path d="M43 37a12 12 0 1 0-10 13c5-1 8-5 7-9s-5-6-8-5-4 4-2 6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
 </svg>

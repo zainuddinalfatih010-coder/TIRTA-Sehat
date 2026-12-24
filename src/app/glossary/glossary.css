@@ -1,0 +1,138 @@
+.glossary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--tm-surface);
+}
+
+.glossary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.glossary-head h2 {
+  margin: 0;
+  font: 700 17px var(--tm-font-display);
+  color: var(--tm-ink);
+}
+
+.glossary-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  column-gap: 22px;
+}
+
+.glossary-list > div {
+  position: relative;
+  padding: 11px 44px 11px 0;
+  border-top: 1px solid var(--tm-hairline);
+}
+
+.glossary-list dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tm-ink);
+}
+
+.glossary-list dt small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tm-accent-2);
+}
+
+.glossary-list dd {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--tm-ink-2);
+}
+
+.tm-root .glossary-list button {
+  position: absolute;
+  top: 10px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tm-accent);
+  cursor: pointer;
+}
+
+.tm-root .glossary-list button:hover {
+  background: var(--tm-pale-soft);
+}
+
+.glossary-quiz {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  font-size: 13px;
+  color: var(--tm-ink-2);
+}
+
+.glossary-quiz p,
+.glossary-quiz strong {
+  margin: 0;
+  max-width: 44ch;
+  font: 600 18px/1.4 var(--tm-font-display);
+  color: var(--tm-ink);
+}
+
+.glossary-choices {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.tm-root .glossary-choices button {
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--tm-pale-border);
+  border-radius: 12px;
+  background: var(--tm-surface);
+  color: var(--tm-ink);
+  font: 600 14px var(--tm-font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tm-root .glossary-choices button:hover:not([data-result]) {
+  background: var(--tm-pale-soft);
+}
+
+.tm-root .glossary-choices button[data-result="right"] {
+  border-color: var(--tm-teal);
+  background: #dff5ec;
+}
+
+.tm-root .glossary-choices button[data-result="wrong"] {
+  border-color: var(--tm-red);
+  background: #fdecec;
+}
+
+.glossary-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  font-weight: 600;
+  color: var(--tm-ink);
+}

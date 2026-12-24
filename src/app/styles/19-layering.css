@@ -912,7 +912,7 @@
 }
 
 .tm-sim-card {
-  background: linear-gradient(135deg, var(--tm-ocean-deep) 0%, var(--tm-ocean-teal) 100%);
+  background: var(--tm-ocean-deep);
   color: #ffffff;
   border-radius: 18px;
   padding: 17px 16px;
@@ -4546,4 +4546,90 @@
   margin: 0 24px 10px;
   font-size: 13px;
   color: var(--tm-ink-2);
+}
+
+/* ── Cost against remaining water ── */
+.tm-tradeoff {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 12px;
+  border-radius: 20px;
+  background: var(--tm-surface);
+}
+
+.tm-tradeoff figcaption {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tm-ink);
+}
+
+.tm-tradeoff svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.tm-tradeoff text {
+  font: 500 12px var(--tm-font-body);
+  fill: var(--tm-ink-2);
+}
+
+.tm-tradeoff .tm-tradeoff-axis {
+  font-weight: 600;
+}
+
+.tm-tradeoff-grid {
+  stroke: var(--tm-hairline);
+}
+
+.tm-tradeoff-guide {
+  fill: none;
+  stroke: var(--tm-accent);
+  stroke-dasharray: 3 4;
+}
+
+.tm-tradeoff-none {
+  fill: #8399a6;
+}
+
+.tm-tradeoff-dot {
+  cursor: pointer;
+}
+
+.tm-tradeoff-dot circle:last-of-type {
+  fill: var(--tm-pale);
+  stroke: var(--tm-accent);
+  stroke-width: 1.5;
+  paint-order: stroke;
+}
+
+.tm-tradeoff-dot:hover circle:last-of-type {
+  stroke-width: 3;
+}
+
+.tm-tradeoff .tm-tradeoff-dot text {
+  font-weight: 700;
+  fill: var(--tm-accent-2);
+}
+
+.tm-tradeoff-dot[data-active] circle:last-of-type {
+  fill: var(--tm-accent);
+}
+
+/* ── Home scrolls as one page, so the live yard is never cut off by the menu ── */
+.tm-home {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tm-home-shell .tm-home > .tm-home-sheet {
+  flex: 1 0 auto;
+  overflow: visible;
+}
+
+.tm-sim-card .yard-scene {
+  max-height: 250px;
+  padding: 0;
 }

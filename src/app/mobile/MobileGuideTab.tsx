@@ -8,6 +8,8 @@ import {
 import { SolutionIcon } from "./mobileIcons";
 import { AnimatedCheckIcon, DirectionalPane, TabUnderline, m } from "./mobileMotion";
 import { t } from "../../i18n";
+import { useWideLayout } from "../shared/useWideLayout";
+import { WaterGlossary } from "../glossary/WaterGlossary";
 
 const QUICK_CHECKS = [
   {
@@ -67,18 +69,23 @@ const SOLUTION_SAFETY = [
   },
 ] as const;
 
+const GUIDE_TABS = ["siaga", "dasar", "kamus"] as const;
+type GuideTab = (typeof GUIDE_TABS)[number];
+
 export function MobileGuideTab({
   onGoHome,
 }: {
   onGoHome: () => void;
 }) {
-  const [subTab, setSubTab] = useState<"siaga" | "dasar">("siaga");
+  const wide = useWideLayout();
+  const [chosenTab, setSubTab] = useState<GuideTab>("siaga");
+  const subTab = wide && chosenTab === "kamus" ? "siaga" : chosenTab;
   const [tabDir, setTabDir] = useState<1 | -1>(1);
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
 
-  const switchSubTab = (next: "siaga" | "dasar") => {
+  const switchSubTab = (next: GuideTab) => {
     if (next === subTab) return;
-    setTabDir(next === "dasar" ? 1 : -1);
+    setTabDir(GUIDE_TABS.indexOf(next) > GUIDE_TABS.indexOf(subTab) ? 1 : -1);
     setSubTab(next);
   };
 
@@ -95,6 +102,7 @@ export function MobileGuideTab({
           <h1>{t("Siaga Halaman Sehat")}</h1>
           <p>{t("Langkah praktis pasca-hujan, syarat aman tiap solusi, dan rujukan resmi yang dipakai TIRTA.")}</p>
         </div>
+        {wide && <WaterGlossary />}
       </section>
 
       <div className="tm-home-sheet tm-hub-sheet">
@@ -117,11 +125,19 @@ export function MobileGuideTab({
             {t("Solusi & Dasar")}
             {subTab === "dasar" && <TabUnderline layoutId="guide-subtab-line" />}
           </button>
+          {!wide && (
+            <button type="button" role="tab" aria-selected={subTab === "kamus"} onClick={() => switchSubTab("kamus")}>
+              {t("Kamus Air")}
+              {subTab === "kamus" && <TabUnderline layoutId="guide-subtab-line" />}
+            </button>
+          )}
         </div>
 
         <div className="tm-scroll-area" tabIndex={0}>
           <DirectionalPane paneKey={subTab} direction={tabDir} className="tm-pane-stack">
-            {subTab === "siaga" ? (
+            {subTab === "kamus" ? (
+              <WaterGlossary />
+            ) : subTab === "siaga" ? (
               <div className="tm-pane-stack">
               <div className="tm-guide-card">
                 <div className="tm-guide-card-head">

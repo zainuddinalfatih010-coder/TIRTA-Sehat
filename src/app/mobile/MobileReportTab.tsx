@@ -38,6 +38,8 @@ import { evidenceLabel } from "../6-plan/decisionFeedback";
 import { rainDepthMm } from "./mobileHelpers";
 import { SegPill, SlidingNumber, TabUnderline } from "./mobileMotion";
 import { numberLocale, t } from "../../i18n";
+import { useWideLayout } from "../shared/useWideLayout";
+import { YardStage } from "../yard/YardStage";
 
 export function MobileReportTab({
   project,
@@ -60,6 +62,7 @@ export function MobileReportTab({
   onInspectTarget?: (tab: "lahan" | "solusi", targetId: string) => void;
   onOpenReportDialog: () => void;
 }) {
+  const wide = useWideLayout();
   const [subTab, setSubTab] = useState<"summary" | "checks" | "proof">("summary");
   const [simReminderOpen, setSimReminderOpen] = useState(false);
   const [shareStatus, setShareStatus] = useState("");
@@ -264,6 +267,7 @@ export function MobileReportTab({
             <strong>{t(areaDisplay)}</strong>
           </div>
         </div>
+        {wide && <YardStage project={project} scenario={scenario} solutions={selected.definition} />}
       </section>
 
       <div className="tm-sheet-pane">

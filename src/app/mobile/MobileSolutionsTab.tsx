@@ -36,6 +36,8 @@ import {
   type MobileTreatmentDraft,
 } from "./mobileHelpers";
 import { t } from "../../i18n";
+import { useWideLayout } from "../shared/useWideLayout";
+import { YardStage } from "../yard/YardStage";
 
 function componentToDraft(project: ProjectV2, componentId: string, scenarioId: string): MobileTreatmentDraft {
   const c = project.components.find((item) => item.id === componentId)!;
@@ -110,6 +112,7 @@ export function MobileSolutionsTab({
       : { sealedLid: "unknown", mosquitoMesh: "unknown", firstFlush: "unknown", weeklyCheck: "unknown" },
   );
   const [formError, setFormError] = useState("");
+  const wide = useWideLayout();
 
   const [limitSheetOpen, setLimitSheetOpen] = useState(false);
   const [budgetText, setBudgetText] = useState("");
@@ -516,6 +519,7 @@ export function MobileSolutionsTab({
             </div>
           </div>
         </button>
+        {wide && <YardStage project={project} scenario={scenario} solutions="enabled" />}
       </section>
 
       <div className="tm-sheet-pane">

@@ -1,7 +1,7 @@
 /* Wider screens, loaded after the phone styles in 19-layering.css.
    600px  large phones: one centred column
    768px  tablet: side menu, panels open as centred dialogs
-   1000px desktop: summary on the left, working list on the right
+   1000px desktop: a large picture on the left, working list on the right
    1200px large desktop: everything 15% larger, for reading at arm's length */
 
 @media (min-width: 600px) and (max-width: 767.98px) {
@@ -38,7 +38,7 @@
   .tm-screen > .tm-workspace {
     grid-column: 2;
     width: 100%;
-    max-width: 1240px;
+    max-width: 1560px;
     margin-inline: auto;
   }
 
@@ -213,7 +213,7 @@
   .tm-tab-pane,
   .tm-screen-body {
     display: grid;
-    grid-template-columns: minmax(300px, 5fr) minmax(0, 8fr);
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 45%);
     align-items: stretch;
   }
 
@@ -266,5 +266,145 @@
   .tm-sheet.is-tall .tm-sheet-panel,
   .tm-center-card {
     max-height: calc(88dvh / 1.15);
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1199.98px) {
+  .tm-add-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1200px) {
+  .tm-tab-pane,
+  .tm-screen-body {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+/* Full HD and larger: the same layout, enlarged so text stays readable. */
+@media (min-width: 1700px) and (min-height: 850px) {
+  .tm-root {
+    zoom: 1.35;
+    height: calc(100dvh / 1.35);
+  }
+
+  .tm-sheet-panel,
+  .tm-sheet.is-tall .tm-sheet-panel,
+  .tm-center-card {
+    max-height: calc(88dvh / 1.35);
+  }
+}
+
+/* With height to spare, both columns run to the bottom of the window. */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .tm-tab-pane > .tm-pale-hero,
+  .tm-screen-body > .tm-home-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .tm-tab-pane > .tm-pale-hero > *,
+  .tm-screen-body > .tm-home-stage > * {
+    flex: none;
+    margin-block: 0;
+  }
+
+  /* The cost chart already shows this comparison. */
+  .tm-pale-hero > .tm-before-after-box {
+    display: none;
+  }
+
+  .tm-pale-hero > .yard-stage,
+  .tm-pale-hero > .tm-tradeoff,
+  .tm-home-stage > .forecast {
+    flex: 1 1 300px;
+    min-height: 300px;
+  }
+
+  .tm-home-shell .tm-home-sheet,
+  .tm-sheet-pane {
+    align-self: stretch;
+    max-height: none;
+  }
+
+  /* Home: start on the left, the live yard fills the right. */
+  .tm-home {
+    grid-template-columns: minmax(320px, 4fr) minmax(0, 7fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0 24px;
+    padding: 12px 24px 24px;
+    overflow-y: auto;
+  }
+
+  .tm-home > .tm-home-stage {
+    grid-area: 1 / 1;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .tm-home-shell .tm-home > .tm-home-sheet {
+    grid-area: 2 / 1;
+    margin: 18px 0 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .tm-home > .tm-home-sheet:has(.tm-home-sim-section) {
+    display: contents;
+  }
+
+  .tm-home .tm-home-sim-section {
+    grid-area: 1 / 2 / 3 / 3;
+    display: flex;
+    flex-direction: column;
+    min-height: 480px;
+  }
+
+  .tm-home .tm-home-sim-section > .tm-list-label {
+    display: none;
+  }
+
+  .tm-home .tm-sim-card {
+    flex: 1;
+    min-height: 0;
+    padding: 20px 24px 22px;
+  }
+
+  .tm-home .tm-sim-card .yard-scene {
+    max-height: none;
+  }
+
+  .tm-home .tm-saved-wrap {
+    grid-area: 2 / 1;
+    margin-top: 18px;
+    min-height: 0;
+  }
+
+  .tm-home .tm-home-backup-row {
+    grid-area: 3 / 1;
+    margin-top: 12px;
+  }
+
+  .tm-home .tm-home-sim-section {
+    grid-row-end: 4;
+  }
+
+  .tm-home .tm-home-flow-strip {
+    display: grid;
+    justify-content: start;
+    gap: 9px;
+    padding: 6px 4px 2px;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .tm-home .tm-home-flow-strip > [aria-hidden] {
+    display: none;
   }
 }

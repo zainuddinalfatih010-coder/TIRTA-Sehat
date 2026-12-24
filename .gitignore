@@ -46,6 +46,7 @@ evidence/uiux-candidate/fixtures/*
 e2e/*
 !e2e/mobile-shell-audit.spec.ts
 !e2e/desktop-language-delete.spec.ts
+!e2e/yard-forecast-glossary.spec.ts
 
 # Python / ML research artifacts
 ml/surface-assist/.venv/

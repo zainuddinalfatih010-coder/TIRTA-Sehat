@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useDeferredValue, useMemo, useState } from "react";
 import {
   BellRinging,
   FolderOpen,
@@ -10,6 +10,13 @@ import { currentDemoProject, evaluate, fmt, money, pct } from "../shared/product
 import { AnimatedInput, SlidingNumber, m } from "./mobileMotion";
 import { t } from "../../i18n";
 import { DeleteProjectDialog } from "./DeleteProjectDialog";
+import { rainOutcome } from "../../domain/rainWhatIf";
+import { RainSlider } from "../yard/RainSlider";
+import { YardScene } from "../yard/YardScene";
+import { buildYard } from "../yard/yardModel";
+import "../yard/yard.css";
+
+const DEMO_SOLUTIONS = ["tank", "soak", "garden", "biopori"];
 
 export const MobileHomeScreen = memo(function MobileHomeScreen({
   projectName,
@@ -32,25 +39,29 @@ export const MobileHomeScreen = memo(function MobileHomeScreen({
   onImportBackup: (file: File) => Promise<void> | void;
   projects: ProjectSummary[];
 }) {
-  const [simScenario, setSimScenario] = useState<"r50" | "r100">("r50");
+  const [rainMm, setRainMm] = useState(50);
   const [simSolved, setSimSolved] = useState(true);
   const [pendingDelete, setPendingDelete] = useState<ProjectSummary | null>(null);
 
   const demoProject = useMemo(() => currentDemoProject(true, false), []);
-  const baseResult = useMemo(
-    () => evaluate(demoProject, simScenario, []),
-    [demoProject, simScenario],
+  const settledRain = useDeferredValue(rainMm);
+  const baselineRunoff = useMemo(
+    () => rainOutcome(demoProject, "r50", settledRain, [])?.baselineM3 ?? 0,
+    [demoProject, settledRain],
   );
-  const solvedResult = useMemo(
-    () => evaluate(demoProject, simScenario, ["tank", "soak", "garden", "biopori"]),
-    [demoProject, simScenario],
+  const outcome = useMemo(
+    () => rainOutcome(demoProject, "r50", settledRain, simSolved ? DEMO_SOLUTIONS : []),
+    [demoProject, settledRain, simSolved],
   );
-  const simResult = simSolved ? solvedResult : baseResult;
+  const yard = useMemo(
+    () => buildYard(demoProject, simSolved ? demoProject.components : [], outcome),
+    [demoProject, simSolved, outcome],
+  );
+  const solutionCost = useMemo(() => evaluate(demoProject, "r50", DEMO_SOLUTIONS)?.cost ?? null, [demoProject]);
 
-  const baselineRunoff = simResult?.baseline.runoffM3 ?? 0;
-  const retained = simResult?.retained ?? 0;
-  const infiltrated = simResult?.infiltrated ?? 0;
-  const residual = simResult?.residual ?? 0;
+  const retained = outcome?.storedM3 ?? 0;
+  const infiltrated = outcome?.infiltratedM3 ?? 0;
+  const residual = outcome?.residualM3 ?? 0;
   const denom = Math.max(0.001, baselineRunoff);
   const retainedPct = Math.min(100, (retained / denom) * 100);
   const infiltratedPct = Math.min(100 - retainedPct, (infiltrated / denom) * 100);
@@ -130,25 +141,23 @@ export const MobileHomeScreen = memo(function MobileHomeScreen({
             <div className="tm-hero-top">
               <span className="tm-sim-title">{t("Simulasi Langsung 200 m²")}</span>
               <div className="tm-seg tm-seg-dark" role="group" aria-label={t("Pilih hujan uji simulator")}>
-                {(["r50", "r100"] as const).map((sid) => (
-                  <button
-                    key={sid}
-                    type="button"
-                    aria-pressed={simScenario === sid}
-                    onClick={() => setSimScenario(sid)}
-                  >
-                    {simScenario === sid && (
+                {[50, 100].map((mm) => (
+                  <button key={mm} type="button" aria-pressed={rainMm === mm} onClick={() => setRainMm(mm)}>
+                    {rainMm === mm && (
                       <m.span
                         layoutId="sim-rain-pill"
                         className="tm-seg-active-pill"
                         transition={{ type: "spring", stiffness: 460, damping: 34 }}
                       />
                     )}
-                    <span className="tm-seg-label">{sid === "r50" ? "50 mm" : "100 mm"}</span>
+                    <span className="tm-seg-label">{mm} mm</span>
                   </button>
                 ))}
               </div>
             </div>
+
+            {yard && <YardScene model={yard} rainMm={rainMm} />}
+            <RainSlider value={rainMm} onChange={setRainMm} />
 
             <div className="tm-hero-readout">
               <div>
@@ -175,7 +184,7 @@ export const MobileHomeScreen = memo(function MobileHomeScreen({
                   type="button"
                   aria-pressed={simSolved}
                   onClick={() => setSimSolved(true)}
-                >{t("Solusi {0}", solvedResult ? money(solvedResult.cost) : "—")}</button>
+                >{t("Solusi {0}", solutionCost !== null ? money(solutionCost) : "—")}</button>
               </div>
             </div>
 

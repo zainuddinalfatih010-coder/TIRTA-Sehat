@@ -17,6 +17,8 @@ import { MobileSheet } from "./MobileSheet";
 import { SegPill, SlidingNumber } from "./mobileMotion";
 import { commitSelectedMobilePlan, rainDepthMm } from "./mobileHelpers";
 import { t } from "../../i18n";
+import { useMediaQuery, useWideLayout } from "../shared/useWideLayout";
+import { TradeOffChart } from "./TradeOffChart";
 
 export function MobilePackagesTab({
   project,
@@ -34,6 +36,8 @@ export function MobilePackagesTab({
   const [subView, setSubView] = useState<"card" | "chart">("card");
   const [pickedId, setPickedId] = useState<string>("");
   const [infoOpen, setInfoOpen] = useState(false);
+  const wide = useWideLayout();
+  const roomyChart = useMediaQuery("(min-width: 1200px)");
 
   const limits = useMemo(() => limitsFromProject(project), [project]);
   const search = useMemo(() => alternativeSearch(project, scenario), [project, scenario]);
@@ -81,6 +85,16 @@ export function MobilePackagesTab({
       residualM3: activeRes,
     });
   }, [activeRow, project, scenario, activeBase, activeRes]);
+
+  const tradeOff = baseline && rows.length > 0 && (
+    <TradeOffChart
+      points={rows.flatMap((r, i) => (r.result ? [{ id: r.id, number: i + 1, cost: r.result.cost, residualM3: r.result.residual }] : []))}
+      baselineM3={baseline.baseline.runoffM3}
+      activeId={activeRow?.id ?? null}
+      onPick={setPickedId}
+      compact={!roomyChart}
+    />
+  );
 
   return (
     <div className="tm-tab-pane">
@@ -205,6 +219,7 @@ export function MobilePackagesTab({
                 </div>
               </div>
             )}
+            {wide && tradeOff}
           </>
         )}
       </section>
@@ -312,6 +327,7 @@ export function MobilePackagesTab({
                 </div>
               ) : (
                 <div>
+                  {!wide && tradeOff}
                   <span className="tm-list-label">{t("{0} pilihan paket terbaik", rows.length)}</span>
                   <div className="tm-list-group tm-bar-chart" aria-label={t("Grafik perbandingan paket")}>
                     {topChartRows.map((row, index) => {

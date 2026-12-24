@@ -119,7 +119,7 @@ export function MobileGuideTab({
           </button>
         </div>
 
-        <div className="tm-scroll-area">
+        <div className="tm-scroll-area" tabIndex={0}>
           <DirectionalPane paneKey={subTab} direction={tabDir} className="tm-pane-stack">
             {subTab === "siaga" ? (
               <div className="tm-pane-stack">

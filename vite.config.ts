@@ -15,15 +15,20 @@ export default defineConfig({
     apply: "build",
     async writeBundle(options) {
       const directory = options.dir ?? "dist";
-      const assets = (await readdir(directory, { recursive: true })).filter(p => /\.(js|css|woff2?|wasm|webp)$/.test(p) && p !== "tirta-sw.js").map(p => `/${p.replaceAll("\\", "/")}`).sort();
+      const assets = (await readdir(directory, { recursive: true })).filter(p => /\.(js|css|woff2?|wasm)$/.test(p) && p !== "tirta-sw.js").map(p => `/${p.replaceAll("\\", "/")}`).sort();
       await writeFile(join(directory, "tirta.html"), await readFile(join(directory, "production.html")));
-      const files = ["/", "/production.html", "/tirta.html", "/production", "/tirta", "/tirta-logo.png", "/fonts/instrument-sans.ttf", "/fonts/manrope.ttf", "/fonts/roboto.ttf", "/atmosphere/closing-water.svg", ...assets];
-      const cache = `tirta-approved-${createHash("sha256").update(files.join("\n")).update(await readFile(join(directory, "_headers"))).digest("hex").slice(0, 16)}`;
+      const fonts = ["outfit", "plus-jakarta-sans", "instrument-sans", "roboto"].map(name => `/fonts/${name}.ttf`);
+      const files = ["/", "/production.html", "/tirta-logo.png", ...fonts, ...assets];
+      // Only some hosts serve these addresses, so a missing one must not cancel offline support.
+      const aliases = ["/tirta.html", "/production", "/tirta"];
+      const cache = `tirta-approved-${createHash("sha256").update([...files, ...aliases].join("\n")).update(await readFile(join(directory, "_headers"))).digest("hex").slice(0, 16)}`;
       await writeFile(join(directory, "tirta-sw.js"), `
 const CACHE = ${JSON.stringify(cache)};
-const FILES = ${JSON.stringify(files)};
+const REQUIRED = ${JSON.stringify(files)};
+const ALIASES = ${JSON.stringify(aliases)};
+const FILES = [...REQUIRED, ...ALIASES];
 const navigationResponse = response => response?.redirected ? new Response(response.body, { status: response.status, statusText: response.statusText, headers: response.headers }) : response;
-self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(REQUIRED).then(() => Promise.allSettled(ALIASES.map(path => cache.add(path))))).then(() => self.skipWaiting())));
 self.addEventListener("activate", event => event.waitUntil(Promise.all([caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("tirta-approved-") && k !== CACHE).map(k => caches.delete(k)))), self.clients.claim()])));
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);

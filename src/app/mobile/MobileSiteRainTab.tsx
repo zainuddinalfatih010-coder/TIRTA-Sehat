@@ -508,7 +508,7 @@ export function MobileSiteRainTab({
               )}
             </div>
             <small className="tm-hero-sub">
-              {runoffM3 !== null ? t("Air meluap awal sebelum solusi") : !baseline.ok ? baseline.issues[0]?.message ?? t("Lengkapi area & hujan.") : t("Isi luas lahan dan curah hujan.")}
+              {runoffM3 !== null ? t("Air meluap awal sebelum solusi") : !baseline.ok ? t(baseline.issues[0]?.message) ?? t("Lengkapi area & hujan.") : t("Isi luas lahan dan curah hujan.")}
             </small>
           </div>
           {activeRainMm === null || project.scenarios.length <= 1 ? (
@@ -937,7 +937,7 @@ export function MobileSiteRainTab({
                             </div>
 
                             <div className="tm-prop-row-meta">
-                              <span>{meta?.short ?? t("Permukaan?")}</span>
+                              <span>{t(meta?.short) ?? t("Permukaan?")}</span>
                               <span>
                                 {zRunoff !== undefined ? t("{0} m³ luapan", fmt(zRunoff)) : t("Ketuk untuk lengkapi")}
                               </span>

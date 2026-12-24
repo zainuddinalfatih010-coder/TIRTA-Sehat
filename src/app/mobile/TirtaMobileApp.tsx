@@ -270,7 +270,7 @@ export function TirtaMobileApp({
       const missingLimits =
         state.limits.budget === null || state.limits.land === null;
       const realReason =
-        search?.issues[0] ?? search?.excluded[0]?.reasons[0] ?? null;
+        t(search?.issues[0] ?? search?.excluded[0]?.reasons[0]) ?? null;
       showToast(!hasAnySol ? t("Lengkapi minimal 1 solusi di langkah 2 terlebih dahulu.") : missingLimits ? t("Atur Batas biaya & lahan terlebih dahulu untuk membuka tab Paket.") : realReason || t("Lengkapi data solusi & batas agar paket bisa dibandingkan."), "warning");
       return;
     }

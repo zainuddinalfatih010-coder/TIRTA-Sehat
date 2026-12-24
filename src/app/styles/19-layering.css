@@ -4472,38 +4472,69 @@
    TIRTA uses the mobile shell on every screen size. Past phone/tablet widths it would stretch
    edge to edge, so the shell and its viewport-fixed layers (toast, bottom sheet, report dialog)
    are held to one centered column, with the page around it as a quiet backdrop. */
-@media (min-width: 600px) {
-  body:has(.tm-root) {
-    margin: 0;
-    background: linear-gradient(180deg, #b9e1f2 0%, #d6eef8 100%);
-  }
 
-  .tm-root {
-    --tm-column: 480px;
-    width: 100%;
-    max-width: var(--tm-column);
-    margin-inline: auto;
-    box-shadow:
-      0 0 0 1px rgba(9, 53, 75, 0.06),
-      0 24px 60px rgba(9, 53, 75, 0.16);
-  }
+/* The base `label` rule stacks its children; these labels are rows. */
+.tm-root :is(.tm-home-backup-row, .tm-menu-row, .tm-guide-check-row) {
+  flex-direction: row;
+}
 
-  .tm-toast {
-    left: 0;
-    right: 0;
-    width: calc(480px - 32px);
-    margin-inline: auto;
-  }
+/* ── LANGUAGE SWITCH ── */
+.tm-lang-switch {
+  display: inline-flex;
+  justify-self: end;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--tm-pale-soft);
+  border: 1px solid var(--tm-pale-border);
+}
 
-  .tm-sheet {
-    inset: auto 0 0 0;
-    width: 480px;
-    max-width: 480px;
-    margin-inline: auto;
-  }
+.tm-root .tm-lang-switch button {
+  min-width: 34px;
+  min-height: 30px;
+  border-radius: 999px;
+  color: var(--tm-accent-2);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
 
-  .tm-root dialog.context-dialog.project-report-dialog {
-    width: calc(480px - 16px);
-    max-width: calc(480px - 16px);
-  }
+.tm-root .tm-lang-switch button[aria-pressed="true"] {
+  background: var(--tm-accent);
+  color: #ffffff;
+}
+
+.tm-menu-language {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ── DELETE CONFIRMATION ── */
+.tm-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tm-root .tm-confirm-actions button {
+  min-height: 44px;
+  justify-content: center;
+}
+
+.tm-confirm-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--tm-ink-2);
+}
+
+/* Side menu parts exist only from tablet width up (20-desktop.css). */
+.tm-side-brand,
+.tm-side-label,
+.tm-side-foot {
+  display: none;
 }

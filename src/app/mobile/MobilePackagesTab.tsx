@@ -16,6 +16,7 @@ import {
 import { MobileSheet } from "./MobileSheet";
 import { SegPill, SlidingNumber } from "./mobileMotion";
 import { commitSelectedMobilePlan, rainDepthMm } from "./mobileHelpers";
+import { t } from "../../i18n";
 
 export function MobilePackagesTab({
   project,
@@ -83,9 +84,9 @@ export function MobilePackagesTab({
 
   return (
     <div className="tm-tab-pane">
-      <section className="tm-pale-hero" aria-label="Perbandingan paket Pareto">
+      <section className="tm-pale-hero" aria-label={t("Perbandingan paket Pareto")}>
         <div className="tm-pkg-topbar">
-          <div className="tm-pkg-rain-scroll" role="group" aria-label="Pilih skenario hujan">
+          <div className="tm-pkg-rain-scroll" role="group" aria-label={t("Pilih skenario hujan")}>
             {project.scenarios.map((s) => {
               const mm = rainDepthMm(project, s.id);
               return (
@@ -96,7 +97,7 @@ export function MobilePackagesTab({
                   aria-pressed={s.id === scenario}
                   onClick={() => onSelectScenario(s.id)}
                 >
-                  {mm !== null ? `${fmt(mm)} mm` : s.name}
+                  {mm !== null ? `${fmt(mm)} mm` : t(s.name)}
                 </button>
               );
             })}
@@ -105,13 +106,13 @@ export function MobilePackagesTab({
           <button
             type="button"
             className="tm-icon-btn is-glass"
-            aria-label="Penjelasan filter Pareto"
+            aria-label={t("Penjelasan filter Pareto")}
             onClick={() => setInfoOpen(true)}
           >
             <Info size={16} weight="duotone" aria-hidden="true" />
           </button>
 
-          <div className="tm-seg tm-seg-pale" role="tablist" aria-label="Mode tampilan paket">
+          <div className="tm-seg tm-seg-pale" role="tablist" aria-label={t("Mode tampilan paket")}>
             <button
               type="button"
               role="tab"
@@ -119,7 +120,7 @@ export function MobilePackagesTab({
               onClick={() => setSubView("card")}
             >
               {subView === "card" && <SegPill layoutId="pkg-subview-pill" />}
-              <span className="tm-seg-label">Paket</span>
+              <span className="tm-seg-label">{t("Paket")}</span>
             </button>
             <button
               type="button"
@@ -128,14 +129,14 @@ export function MobilePackagesTab({
               onClick={() => setSubView("chart")}
             >
               {subView === "chart" && <SegPill layoutId="pkg-subview-pill" />}
-              <span className="tm-seg-label">Grafik</span>
+              <span className="tm-seg-label">{t("Grafik")}</span>
             </button>
           </div>
         </div>
 
         {rows.length > 0 && (
           <>
-            <div className="tm-candidate-rail" role="tablist" aria-label="Daftar paket kandidat">
+            <div className="tm-candidate-rail" role="tablist" aria-label={t("Daftar paket kandidat")}>
               {rows.map((r, idx) => (
                 <button
                   key={r.id}
@@ -146,7 +147,7 @@ export function MobilePackagesTab({
                   onClick={() => setPickedId(r.id)}
                 >
                   {r.id === lowestRunoffId && <Sparkle size={13} weight="duotone" aria-hidden="true" />}
-                  <span>Paket {idx + 1}</span>
+                  <span>{t("Paket {0}", idx + 1)}</span>
                 </button>
               ))}
             </div>
@@ -157,33 +158,31 @@ export function MobilePackagesTab({
                   <strong>
                     <SlidingNumber value={fmt(activeRow.result.residual)} /> m³
                   </strong>
-                  <span className="tm-hero-sub">
-                    (± {fmt(Math.round(activeRow.result.residual * 1000))} L sisa)
-                  </span>
+                  <span className="tm-hero-sub">{t("(± {0} L sisa)", fmt(Math.round(activeRow.result.residual * 1000)))}</span>
                   {activeBase > 0 && (
-                    <span className="tm-badge is-teal">-{pct(activeHandledPct)}% luapan</span>
+                    <span className="tm-badge is-teal">{t("-{0}% luapan", pct(activeHandledPct))}</span>
                   )}
                   {activeHealth && (
-                    <span className={`tm-badge is-${activeHealth.tone}`}>{activeHealth.statusLabel}</span>
+                    <span className={`tm-badge is-${activeHealth.tone}`}>{t(activeHealth.statusLabel)}</span>
                   )}
                   {currentSelectedId === activeRow.id && (
                     <span className="tm-badge is-neutral">
-                      <Check size={11} weight="bold" aria-hidden="true" /> Dipilih
+                      <Check size={11} weight="bold" aria-hidden="true" />{" "}{t("Dipilih")}
                     </span>
                   )}
                 </div>
                 <div className="tm-hero-meta-row">
-                  <span>Biaya <b>{money(activeRow.result.cost)}</b>{limits.budget ? ` / ${money(limits.budget)}` : ""}</span>
-                  <span>Lahan <b>{fmt(activeRow.result.area)} m²</b>{limits.land ? ` / ${fmt(limits.land)} m²` : ""}</span>
+                  <span>{t("Biaya")}{" "}<b>{money(activeRow.result.cost)}</b>{limits.budget ? ` / ${money(limits.budget)}` : ""}</span>
+                  <span>{t("Lahan")}{" "}<b>{fmt(activeRow.result.area)} m²</b>{limits.land ? ` / ${fmt(limits.land)} m²` : ""}</span>
                 </div>
               </div>
             )}
 
             {activeRow && activeRow.result && (
-              <div className="tm-before-after-box" aria-label="Perbandingan luapan sebelum dan sesudah">
+              <div className="tm-before-after-box" aria-label={t("Perbandingan luapan sebelum dan sesudah")}>
                 <div className="tm-ba-row">
                   <div className="tm-ba-labels">
-                    <span>Tanpa solusi</span>
+                    <span>{t("Tanpa solusi")}</span>
                     <b>{fmt(activeBase)} m³</b>
                   </div>
                   <div className="tm-ba-track">
@@ -192,8 +191,8 @@ export function MobilePackagesTab({
                 </div>
                 <div className="tm-ba-row">
                   <div className="tm-ba-labels">
-                    <span>Pakai Paket {activeIdx + 1}</span>
-                    <b>{fmt(activeRes)} m³ sisa</b>
+                    <span>{t("Pakai Paket {0}", activeIdx + 1)}</span>
+                    <b>{t("{0} m³ sisa", fmt(activeRes))}</b>
                   </div>
                   <div className="tm-ba-track">
                     <span className="tm-ba-handled" style={{ width: `${activeHandledPct}%` }} />
@@ -201,8 +200,8 @@ export function MobilePackagesTab({
                   </div>
                 </div>
                 <div className="tm-ba-legend">
-                  <span><i className="dot-store" />Tertahan / meresap ({fmt(activeHandled)} m³)</span>
-                  <span><i className="dot-rem" />Sisa meluap ({fmt(activeRes)} m³)</span>
+                  <span><i className="dot-store" />{t("Tertahan / meresap (")}{fmt(activeHandled)} m³)</span>
+                  <span><i className="dot-rem" />{t("Sisa meluap (")}{fmt(activeRes)} m³)</span>
                 </div>
               </div>
             )}
@@ -214,13 +213,12 @@ export function MobilePackagesTab({
         {rows.length === 0 ? (
           <div className="tm-scroll-area">
             <div className="tm-empty-box is-warn">
-              <strong>Belum ada paket siap dibandingkan</strong>
+              <strong>{t("Belum ada paket siap dibandingkan")}</strong>
               <p>
-                {search.issues[0] ??
-                  "Lengkapi minimal satu solusi dengan sumber, kapasitas, biaya, dan lahan."}
+                {search.issues[0] ?? t("Lengkapi minimal satu solusi dengan sumber, kapasitas, biaya, dan lahan.")}
               </p>
               <button type="button" className="tm-btn-primary" onClick={onGoSolutions}>
-                <span>Kembali ke Solusi</span>
+                <span>{t("Kembali ke Solusi")}</span>
               </button>
             </div>
           </div>
@@ -240,20 +238,18 @@ export function MobilePackagesTab({
                       </span>
                       <div className="tm-row-main">
                         <strong>
-                          {activeHealth.beforeLabel
-                            ? `${activeHealth.beforeLabel} → ${activeHealth.statusLabel}`
-                            : `Dampak Kesehatan: ${activeHealth.statusLabel}`}
+                          {activeHealth.beforeLabel ? `${t(activeHealth.beforeLabel)} → ${t(activeHealth.statusLabel)}` : t("Dampak Kesehatan: {0}", t(activeHealth.statusLabel))}
                         </strong>
-                        <small>{activeHealth.summary}</small>
+                        <small>{t(activeHealth.summary)}</small>
                         {activeHealth.reasons[0] && (
-                          <small className="tm-health-reason">Dasar: {activeHealth.reasons[0]}</small>
+                          <small className="tm-health-reason">{t("Dasar: {0}", t(activeHealth.reasons[0]))}</small>
                         )}
                       </div>
                     </div>
                   )}
 
                   <div>
-                    <span className="tm-list-label">Solusi dalam paket ini</span>
+                    <span className="tm-list-label">{t("Solusi dalam paket ini")}</span>
                     <div className="tm-list-group">
                       {activeComponents.map((c) => {
                         const vals = componentEditorValues(
@@ -273,9 +269,9 @@ export function MobilePackagesTab({
                         return (
                           <div key={c.id} className="tm-list-row is-dense">
                             <div className="tm-row-main">
-                              <strong>{c.name}</strong>
+                              <strong>{t(c.name)}</strong>
                               <small>
-                                {vals?.cost.text ? money(Number(vals.cost.text)) : "Biaya?"} / {vals?.area.text || "?"} m²
+                                {vals?.cost.text ? money(Number(vals.cost.text)) : t("Biaya?")} / {vals?.area.text || "?"} m²
                               </small>
                             </div>
                             <b className="tm-val">
@@ -288,13 +284,13 @@ export function MobilePackagesTab({
                   </div>
 
                   <div>
-                    <span className="tm-list-label">Ketahanan pada curah hujan</span>
-                    <div className="tm-list-group" aria-label="Ketahanan pada berbagai skenario hujan">
+                    <span className="tm-list-label">{t("Ketahanan pada curah hujan")}</span>
+                    <div className="tm-list-group" aria-label={t("Ketahanan pada berbagai skenario hujan")}>
                       {scenarioComparisons.map((sc) => (
                         <div key={sc.id} className="tm-list-row is-dense">
                           <div className="tm-row-main">
-                            <strong>{sc.rain !== null ? `${fmt(sc.rain)} mm` : sc.name}</strong>
-                            <small>{sc.base !== null ? `Awal ${fmt(sc.base)} m³` : "Belum lengkap"}</small>
+                            <strong>{sc.rain !== null ? `${fmt(sc.rain)} mm` : t(sc.name)}</strong>
+                            <small>{sc.base !== null ? t("Awal {0} m³", fmt(sc.base)) : t("Belum lengkap")}</small>
                             {sc.share !== null && (
                               <div className="tm-mini-progress" aria-hidden="true">
                                 <span style={{ width: `${Math.min(100, sc.share)}%` }} />
@@ -304,10 +300,10 @@ export function MobilePackagesTab({
                           {sc.res ? (
                             <div className="tm-row-right">
                               <b>{fmt(sc.res.residual)} m³</b>
-                              <small>{sc.share !== null ? `${pct(sc.share)}% tertangani` : "—"}</small>
+                              <small>{sc.share !== null ? t("{0}% tertangani", pct(sc.share)) : "—"}</small>
                             </div>
                           ) : (
-                            <span className="tm-badge is-warn">Kapasitas?</span>
+                            <span className="tm-badge is-warn">{t("Kapasitas?")}</span>
                           )}
                         </div>
                       ))}
@@ -316,8 +312,8 @@ export function MobilePackagesTab({
                 </div>
               ) : (
                 <div>
-                  <span className="tm-list-label">{rows.length} pilihan paket terbaik</span>
-                  <div className="tm-list-group tm-bar-chart" aria-label="Grafik perbandingan paket">
+                  <span className="tm-list-label">{t("{0} pilihan paket terbaik", rows.length)}</span>
+                  <div className="tm-list-group tm-bar-chart" aria-label={t("Grafik perbandingan paket")}>
                     {topChartRows.map((row, index) => {
                       const maxBase = Math.max(
                         0.1,
@@ -334,14 +330,12 @@ export function MobilePackagesTab({
                           onClick={() => setPickedId(row.id)}
                         >
                           <div className="tm-chart-labels">
-                            <strong>
-                              Paket {index + 1} ({row.plan.components.filter((c) => c.enabled).length} solusi)
-                            </strong>
+                            <strong>{t("Paket {0} ({1} solusi)", index + 1, row.plan.components.filter((c) => c.enabled).length)}</strong>
                             <span>
                               {fmt(residual)} m³ / {row.result ? money(row.result.cost) : "—"}
                             </span>
                           </div>
-                          <small className="tm-chart-desc">{row.description}</small>
+                          <small className="tm-chart-desc">{t(row.description)}</small>
                           <div className="tm-split-bar is-compact" aria-hidden="true">
                             <span className="tm-bar-infil" style={{ width: `${handledWidth}%` }} />
                             <span className="tm-bar-rem" style={{ width: `${remWidth}%` }} />
@@ -362,10 +356,10 @@ export function MobilePackagesTab({
                 onClick={() => {
                   if (!activeRow) return;
                   const next = commitSelectedMobilePlan(project, activeRow.plan);
-                  onCommitPlan(next, `Paket dipilih: ${activeRow.description}`);
+                  onCommitPlan(next, t("Paket dipilih: {0}", t(activeRow.description)));
                 }}
               >
-                <span>Pilih Paket Ini</span>
+                <span>{t("Pilih Paket Ini")}</span>
               </button>
             </div>
           </>
@@ -374,19 +368,13 @@ export function MobilePackagesTab({
 
       {infoOpen && (
         <MobileSheet
-          title="Cara Memilih Paket Terbaik"
-          subtitle={`${rows.length} dari ${search.evaluated} kombinasi`}
+          title={t("Cara Memilih Paket Terbaik")}
+          subtitle={t("{0} dari {1} kombinasi", rows.length, search.evaluated)}
           onClose={() => setInfoOpen(false)}
-          footer={
-            <button type="button" className="tm-btn-primary tm-btn-block" onClick={() => setInfoOpen(false)}>
-              Tutup
-            </button>
-          }
+          footer={<button type="button" className="tm-btn-primary tm-btn-block" onClick={() => setInfoOpen(false)}>{t("Tutup")}</button>}
         >
           <div className="tm-info-copy">
-            <p>
-              TIRTA membuang {search.rejected} paket di luar batas dan {search.dominated} paket yang kalah di semua kriteria. Sisa {rows.length} paket menampilkan kompromi biaya vs sisa air.
-            </p>
+            <p>{t("TIRTA membuang {0} paket di luar batas dan {1} paket yang kalah di semua kriteria. Sisa {2} paket menampilkan kompromi biaya vs sisa air.", search.rejected, search.dominated, rows.length)}</p>
           </div>
         </MobileSheet>
       )}

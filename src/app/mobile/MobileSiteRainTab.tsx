@@ -33,6 +33,7 @@ import {
   upsertMobileParcelArea,
   type MobileZoneDraft,
 } from "./mobileHelpers";
+import { t } from "../../i18n";
 
 function zoneToDraft(project: ProjectV2, zoneId: string | null): MobileZoneDraft {
   const parcelArea = parcelAreaValue(project);
@@ -169,7 +170,7 @@ export function MobileSiteRainTab({
       let next = project;
       const areaVal = Number(setupParcelText.trim().replace(",", "."));
       if (!setupParcelText.trim() || !Number.isFinite(areaVal) || areaVal <= 0 || areaVal > 200) {
-        setSetupError("Isi Luas Persil antara 1–200 m² terlebih dahulu.");
+        setSetupError(t("Isi Luas Persil antara 1–200 m² terlebih dahulu."));
         return;
       }
       if (parcelArea === null || Math.abs(parcelArea - areaVal) > 1e-6) {
@@ -183,7 +184,7 @@ export function MobileSiteRainTab({
 
       const rainVal = Number(setupRainText.trim().replace(",", "."));
       if (!setupRainText.trim() || !Number.isFinite(rainVal) || rainVal < 0) {
-        setSetupError("Pilih atau isi curah hujan uji (mis. 50 mm).");
+        setSetupError(t("Pilih atau isi curah hujan uji (mis. 50 mm)."));
         return;
       }
       if (activeRainMm === null || Math.abs(activeRainMm - rainVal) > 1e-6) {
@@ -197,9 +198,9 @@ export function MobileSiteRainTab({
         );
       }
       setSetupError("");
-      onUpdateProject(next, "Luas Persil & hujan uji tersimpan. Sekarang catat area hingga memenuhi Luas Persil.");
+      onUpdateProject(next, t("Luas Persil & hujan uji tersimpan. Sekarang catat area hingga memenuhi Luas Persil."));
     } catch (err) {
-      setSetupError(err instanceof Error ? err.message : "Data awal belum valid.");
+      setSetupError(err instanceof Error ? t(err.message) : t("Data awal belum valid."));
     }
   };
 
@@ -218,10 +219,10 @@ export function MobileSiteRainTab({
         coeffText: String(meta.guideC),
         coeffSource: `Perkiraan permukaan sisa oleh pengguna (${meta.guideSource})`,
       });
-      onUpdateProject(added.project, `Sisa ${fmt(uncoveredM2)} m² dicatat sebagai ${meta.short}.`);
+      onUpdateProject(added.project, t("Sisa {0} m² dicatat sebagai {1}.", fmt(uncoveredM2), t(meta.short)));
       setRemainderModalOpen(false);
     } catch (err) {
-      onNotice(err instanceof Error ? err.message : "Gagal mencatat sisa halaman.", "warning");
+      onNotice(err instanceof Error ? t(err.message) : t("Gagal mencatat sisa halaman."), "warning");
     }
   };
 
@@ -233,10 +234,10 @@ export function MobileSiteRainTab({
         "Luas Persil disesuaikan pengguna ke total area yang tercatat.",
         "USER_INPUT",
       );
-      onUpdateProject(next, `Luas Persil disesuaikan ke ${fmt(zoneTotal)} m².`);
+      onUpdateProject(next, t("Luas Persil disesuaikan ke {0} m².", fmt(zoneTotal)));
       setRemainderModalOpen(false);
     } catch (err) {
-      onNotice(err instanceof Error ? err.message : "Gagal menyesuaikan Luas Persil.", "warning");
+      onNotice(err instanceof Error ? t(err.message) : t("Gagal menyesuaikan Luas Persil."), "warning");
     }
   };
 
@@ -247,10 +248,7 @@ export function MobileSiteRainTab({
     }
     if (project.zones.length === 0) {
       setNudgeTarget("add-area");
-      onNotice(
-        `Catat area dulu sampai memenuhi Luas Persil (${fmt(parcelArea)} m²) agar bisa lanjut.`,
-        "warning",
-      );
+      onNotice(t("Catat area dulu sampai memenuhi Luas Persil ({0} m²) agar bisa lanjut.", fmt(parcelArea)), "warning");
       return;
     }
     if (uncoveredM2 > 1e-6) {
@@ -259,7 +257,7 @@ export function MobileSiteRainTab({
     }
     if (!baseline.ok) {
       setNudgeTarget("banner");
-      onNotice(baseline.issues[0]?.message ?? "Lengkapi data area & hujan dulu.", "warning");
+      onNotice(t(baseline.issues[0]?.message) ?? t("Lengkapi data area & hujan dulu."), "warning");
       return;
     }
     onNext();
@@ -283,7 +281,7 @@ export function MobileSiteRainTab({
 
   const openZoneModal = (zoneId: string | null, presetSurface?: Surface) => {
     if (!zoneId && parcelArea === null) {
-      onNotice("Tentukan luas total halaman/lahan terlebih dahulu.", "info");
+      onNotice(t("Tentukan luas total halaman/lahan terlebih dahulu."), "info");
       openParcelModal();
       return;
     }
@@ -359,16 +357,16 @@ export function MobileSiteRainTab({
         JSON.stringify(zoneDraft) === JSON.stringify(zoneToDraft(project, zoneSheet.zoneId))
       ) {
         const nextWithHealth = setZoneHealth(project, zoneSheet.zoneId, zoneHealthDraft);
-        onUpdateProject(nextWithHealth, "Catatan kondisi hujan & kesehatan diperbarui.");
+        onUpdateProject(nextWithHealth, t("Catatan kondisi hujan & kesehatan diperbarui."));
         setZoneSheet({ open: false, zoneId: null });
         return;
       }
       const result = saveMobileZone(project, zoneSheet.zoneId, zoneDraft);
       const nextWithHealth = setZoneHealth(result.project, result.zoneId, zoneHealthDraft);
-      onUpdateProject(nextWithHealth, zoneSheet.zoneId ? "Area diperbarui." : "Area ditambahkan.");
+      onUpdateProject(nextWithHealth, zoneSheet.zoneId ? t("Area diperbarui.") : t("Area ditambahkan."));
       setZoneSheet({ open: false, zoneId: null });
     } catch (err) {
-      setZoneError(err instanceof Error ? err.message : "Data area belum dapat disimpan.");
+      setZoneError(err instanceof Error ? t(err.message) : t("Data area belum dapat disimpan."));
     }
   };
 
@@ -376,10 +374,10 @@ export function MobileSiteRainTab({
     if (!zoneSheet.zoneId) return;
     try {
       const next = deleteMobileZone(project, zoneSheet.zoneId);
-      onUpdateProject(next, "Area dihapus.");
+      onUpdateProject(next, t("Area dihapus."));
       setZoneSheet({ open: false, zoneId: null });
     } catch (err) {
-      setZoneError(err instanceof Error ? err.message : "Area gagal dihapus.");
+      setZoneError(err instanceof Error ? t(err.message) : t("Area gagal dihapus."));
     }
   };
 
@@ -387,10 +385,10 @@ export function MobileSiteRainTab({
     try {
       const areaVal = Number(parcelInput.replace(",", "."));
       const next = upsertMobileParcelArea(project, areaVal, parcelSource, "USER_INPUT");
-      onUpdateProject(next, "Luas lahan diperbarui.");
+      onUpdateProject(next, t("Luas lahan diperbarui."));
       setParcelSheetOpen(false);
     } catch (err) {
-      setParcelError(err instanceof Error ? err.message : "Luas lahan belum valid.");
+      setParcelError(err instanceof Error ? t(err.message) : t("Luas lahan belum valid."));
     }
   };
 
@@ -404,7 +402,7 @@ export function MobileSiteRainTab({
           rainBasis === "reference" ? "reference" : "assumption",
           rainSourceInput,
         );
-        onUpdateProject(created.project, "Skenario hujan ditambahkan.");
+        onUpdateProject(created.project, t("Skenario hujan ditambahkan."));
         onSelectScenario(created.scenarioId);
       } else {
         const next = saveMobileRainScenario(
@@ -415,22 +413,22 @@ export function MobileSiteRainTab({
           rainBasis,
           rainSourceInput,
         );
-        onUpdateProject(next, "Data curah hujan diperbarui.");
+        onUpdateProject(next, t("Data curah hujan diperbarui."));
       }
       setRainSheetOpen(false);
     } catch (err) {
-      setRainError(err instanceof Error ? err.message : "Data hujan belum dapat disimpan.");
+      setRainError(err instanceof Error ? t(err.message) : t("Data hujan belum dapat disimpan."));
     }
   };
 
   const handleDeleteScenario = () => {
     try {
       const res = removeMobileRainScenario(project, scenario);
-      onUpdateProject(res.project, "Skenario hujan dihapus.");
+      onUpdateProject(res.project, t("Skenario hujan dihapus."));
       onSelectScenario(res.nextScenarioId);
       setRainSheetOpen(false);
     } catch (err) {
-      setRainError(err instanceof Error ? err.message : "Tidak dapat menghapus skenario.");
+      setRainError(err instanceof Error ? t(err.message) : t("Tidak dapat menghapus skenario."));
     }
   };
 
@@ -484,7 +482,7 @@ export function MobileSiteRainTab({
             ? {
                 key: "fix",
                 step: "Perlu dilengkapi",
-                title: baseline.issues[0]?.message ?? "Lengkapi data area & hujan",
+                title: t(baseline.issues[0]?.message) ?? "Lengkapi data area & hujan",
                 cta: "Lengkapi",
                 action: () => openZoneModal(project.zones[0]?.id ?? null),
               }
@@ -492,7 +490,7 @@ export function MobileSiteRainTab({
 
   return (
     <div className="tm-tab-pane">
-      <section className="tm-pale-hero" aria-label="Ringkasan air hujan awal">
+      <section className="tm-pale-hero" aria-label={t("Ringkasan air hujan awal")}>
         <div className="tm-hero-top">
           <div>
             <div className="tm-hero-num-row">
@@ -502,19 +500,15 @@ export function MobileSiteRainTab({
                     <SlidingNumber value={fmt(runoffM3)} /> m³
                   </>
                 ) : (
-                  "Belum lengkap"
+                  t("Belum lengkap")
                 )}
               </strong>
               {runoffSharePct !== null && (
-                <span className="tm-badge is-amber">{pct(runoffSharePct)}% meluap</span>
+                <span className="tm-badge is-amber">{t("{0}% meluap", pct(runoffSharePct))}</span>
               )}
             </div>
             <small className="tm-hero-sub">
-              {runoffM3 !== null
-                ? "Air meluap awal sebelum solusi"
-                : !baseline.ok
-                  ? baseline.issues[0]?.message ?? "Lengkapi area & hujan."
-                  : "Isi luas lahan dan curah hujan."}
+              {runoffM3 !== null ? t("Air meluap awal sebelum solusi") : !baseline.ok ? baseline.issues[0]?.message ?? t("Lengkapi area & hujan.") : t("Isi luas lahan dan curah hujan.")}
             </small>
           </div>
           {activeRainMm === null || project.scenarios.length <= 1 ? (
@@ -522,10 +516,10 @@ export function MobileSiteRainTab({
               type="button"
               className="tm-rain-pill"
               onClick={() => openRainModal(scenario)}
-              aria-label="Ubah curah hujan aktif"
+              aria-label={t("Ubah curah hujan aktif")}
             >
               <CloudRain size={16} weight="duotone" aria-hidden="true" />
-              <span>{activeRainMm !== null ? `${fmt(activeRainMm)} mm` : "Hujan?"}</span>
+              <span>{activeRainMm !== null ? `${fmt(activeRainMm)} mm` : t("Hujan?")}</span>
             </button>
           ) : (
             <AnimatedDropdown
@@ -578,13 +572,11 @@ export function MobileSiteRainTab({
               )}
             </div>
           ) : (
-            <div className="tm-stage-hint">
-              Catat minimal satu bagian halaman (mis. atap atau teras) di bawah untuk menghitung air hujan.
-            </div>
+            <div className="tm-stage-hint">{t("Catat minimal satu bagian halaman (mis. atap atau teras) di bawah untuk menghitung air hujan.")}</div>
           )}
           <div className="tm-hero-meta-row">
             <span>
-              Tercatat <b>{fmt(zoneTotal)} m²</b> dari {parcelArea !== null ? `${fmt(parcelArea)} m²` : "? m²"}
+              {t("Tercatat")}{" "}<b>{fmt(zoneTotal)} m²</b>{" "}{t("dari")}{" "}{parcelArea !== null ? `${fmt(parcelArea)} m²` : "? m²"}
             </span>
           </div>
         </div>
@@ -594,37 +586,37 @@ export function MobileSiteRainTab({
             type="button"
             className={`tm-fate-tile is-action${parcelArea === null ? " is-attention" : ""}`}
             onClick={openParcelModal}
-            aria-label="Ubah luas persil"
+            aria-label={t("Ubah luas persil")}
           >
             <span className="tm-fate-head">
-              <span>Luas Persil</span>
+              <span>{t("Luas Persil")}</span>
               <PencilSimple size={11} weight="bold" aria-hidden="true" />
             </span>
-            <strong>{parcelArea !== null ? `${fmt(parcelArea)} m²` : "Isi luas"}</strong>
+            <strong>{parcelArea !== null ? `${fmt(parcelArea)} m²` : t("Isi luas")}</strong>
           </button>
           <button
             type="button"
             className={`tm-fate-tile is-action${activeRainMm === null ? " is-attention" : ""}`}
             onClick={() => openRainModal(scenario)}
-            aria-label="Atur curah hujan uji"
+            aria-label={t("Atur curah hujan uji")}
           >
             <span className="tm-fate-head">
-              <span>Air hujan turun</span>
+              <span>{t("Air hujan turun")}</span>
               <PencilSimple size={11} weight="bold" aria-hidden="true" />
             </span>
-            <strong>{rainTotalM3 !== null ? `${fmt(rainTotalM3)} m³` : "Atur hujan"}</strong>
+            <strong>{rainTotalM3 !== null ? `${fmt(rainTotalM3)} m³` : t("Atur hujan")}</strong>
           </button>
           <button
             type="button"
             className={`tm-fate-tile is-action${project.zones.length === 0 ? " is-attention" : ""}`}
             onClick={() => openZoneModal(null)}
-            aria-label="Tambah bagian area lahan"
+            aria-label={t("Tambah bagian area lahan")}
           >
             <span className="tm-fate-head">
-              <span>Bagian area</span>
+              <span>{t("Bagian area")}</span>
               <Plus size={11} weight="bold" aria-hidden="true" />
             </span>
-            <strong>{project.zones.length} area</strong>
+            <strong>{t("{0} area", project.zones.length)}</strong>
           </button>
         </div>
       </section>
@@ -642,8 +634,8 @@ export function MobileSiteRainTab({
               transition={{ duration: 0.18, ease: MOBILE_EASE }}
             >
               <div className="tm-next-step-copy">
-                <span className="tm-next-step-kicker">{nextSiteStep.step}</span>
-                <strong>{nextSiteStep.title}</strong>
+                <span className="tm-next-step-kicker">{t(nextSiteStep.step)}</span>
+                <strong>{t(nextSiteStep.title)}</strong>
               </div>
               <m.button
                 type="button"
@@ -651,21 +643,21 @@ export function MobileSiteRainTab({
                 whileTap={{ scale: 0.95 }}
                 onClick={nextSiteStep.action}
               >
-                {nextSiteStep.cta}
+                {t(nextSiteStep.cta)}
               </m.button>
             </m.div>
           )}
         </AnimatePresence>
 
         <div className="tm-toolbar">
-          <div className="tm-underline-tabs" role="tablist" aria-label="Tampilan area">
+          <div className="tm-underline-tabs" role="tablist" aria-label={t("Tampilan area")}>
             <button
               type="button"
               role="tab"
               aria-selected={subView === "list"}
               onClick={() => setSubView("list")}
             >
-              Daftar ({project.zones.length})
+              {t("Daftar (")}{project.zones.length})
               {subView === "list" && <TabUnderline layoutId="site-subview-line" />}
             </button>
             <button
@@ -674,7 +666,7 @@ export function MobileSiteRainTab({
               aria-selected={subView === "map"}
               onClick={() => setSubView("map")}
             >
-              Proporsi
+              {t("Proporsi")}
               {subView === "map" && <TabUnderline layoutId="site-subview-line" />}
             </button>
           </div>
@@ -685,17 +677,15 @@ export function MobileSiteRainTab({
             onClick={() => openZoneModal(null)}
           >
             <Plus size={14} weight="bold" aria-hidden="true" />
-            <span>Area</span>
+            <span>{t("Area")}</span>
           </button>
         </div>
 
         {project.zones.length > 0 && uncoveredM2 > 1e-6 && (
           <div className="tm-coverage-bar" role="status">
-            <span>Sisa <b>{fmt(uncoveredM2)} m²</b></span>
+            <span>{t("Sisa")}{" "}<b>{fmt(uncoveredM2)} m²</b></span>
             <div className="tm-coverage-actions">
-              <button type="button" onClick={() => openFillRemainingModal(uncoveredM2)}>
-                + Isi Sisa {fmt(uncoveredM2)} m²
-              </button>
+              <button type="button" onClick={() => openFillRemainingModal(uncoveredM2)}>{t("+ Isi Sisa {0} m²", fmt(uncoveredM2))}</button>
               <button
                 type="button"
                 onClick={() => {
@@ -706,25 +696,23 @@ export function MobileSiteRainTab({
                       "Luas persil disesuaikan pengguna ke total area yang dimodelkan.",
                       "USER_INPUT",
                     );
-                    onUpdateProject(next, `Luas persil dipaskan ke ${fmt(zoneTotal)} m².`);
+                    onUpdateProject(next, t("Luas persil dipaskan ke {0} m².", fmt(zoneTotal)));
                   } catch (err) {
-                    onNotice(err instanceof Error ? err.message : "Gagal menyesuaikan persil.", "warning");
+                    onNotice(err instanceof Error ? t(err.message) : t("Gagal menyesuaikan persil."), "warning");
                   }
                 }}
-              >
-                Pas-kan {fmt(zoneTotal)} m²
-              </button>
+              >{t("Pas-kan {0} m²", fmt(zoneTotal))}</button>
             </div>
           </div>
         )}
 
         {subView === "list" ? (
-          <div className="tm-scroll-area" aria-label="Daftar area permukaan">
+          <div className="tm-scroll-area" aria-label={t("Daftar area permukaan")}>
             {project.zones.length === 0 ? (
               <div className="tm-blank-guide">
                 <div className="tm-blank-head">
-                  <strong>Pilih jenis permukaan untuk mulai</strong>
-                  <small>Ketuk salah satu atau tekan tombol Tambah Area.</small>
+                  <strong>{t("Pilih jenis permukaan untuk mulai")}</strong>
+                  <small>{t("Ketuk salah satu atau tekan tombol Tambah Area.")}</small>
                 </div>
                 <div className="tm-template-grid">
                   {(["roof", "paved", "vegetation", "soil"] as const).map((surfKey) => {
@@ -743,8 +731,8 @@ export function MobileSiteRainTab({
                           <SurfaceIcon surface={surfKey} size={20} />
                         </span>
                         <div>
-                          <strong>{m.label}</strong>
-                          <small>{m.materialExample}</small>
+                          <strong>{t(m.label)}</strong>
+                          <small>{t(m.materialExample)}</small>
                         </div>
                       </button>
                     );
@@ -752,15 +740,15 @@ export function MobileSiteRainTab({
                 </div>
                 <button type="button" className="tm-btn-pale tm-btn-block" onClick={() => openZoneModal(null)}>
                   <Plus size={15} weight="bold" aria-hidden="true" />
-                  <span>Tambah Area Lainnya</span>
+                  <span>{t("Tambah Area Lainnya")}</span>
                 </button>
                 <div className="tm-insight-card">
                   <span className="tm-insight-ico">
                     <Info size={19} weight="duotone" aria-hidden="true" />
                   </span>
                   <div className="tm-row-main">
-                    <strong>Tips ukur cepat</strong>
-                    <small>Belum tahu m² persil? Pilih mode P × L saat mengisi area agar luas dihitung otomatis.</small>
+                    <strong>{t("Tips ukur cepat")}</strong>
+                    <small>{t("Belum tahu m² persil? Pilih mode P × L saat mengisi area agar luas dihitung otomatis.")}</small>
                   </div>
                 </div>
               </div>
@@ -801,26 +789,26 @@ export function MobileSiteRainTab({
                           <SurfaceIcon surface={surface} size={20} />
                         </span>
                         <div className="tm-zone-info">
-                          <strong>{z.name}</strong>
+                          <strong>{t(z.name)}</strong>
                           <div className="tm-row-chips">
-                            <span className="tm-micro-tag">{meta?.short ?? "Permukaan?"}</span>
+                            <span className="tm-micro-tag">{t(meta?.short) ?? t("Permukaan?")}</span>
                             <span>{area !== null ? `${fmt(area)} m²` : "? m²"}</span>
                             {isZonePonding ? (
-                              <span className="tm-mini-tag is-warn">Rawan genang</span>
+                              <span className="tm-mini-tag is-warn">{t("Rawan genang")}</span>
                             ) : zoneObs.activityArea === "yes" ? (
-                              <span className="tm-mini-tag">Area aktivitas</span>
+                              <span className="tm-mini-tag">{t("Area aktivitas")}</span>
                             ) : null}
                           </div>
                         </div>
                         <div className="tm-zone-right">
                           {coeffVal === null || !surface ? (
-                            <span className="tm-badge is-warn">Lengkapi</span>
+                            <span className="tm-badge is-warn">{t("Lengkapi")}</span>
                           ) : zoneRunoff !== undefined ? (
                             <b>{fmt(zoneRunoff)} m³</b>
                           ) : previewZoneRunoff !== null ? (
                             <b>~{fmt(previewZoneRunoff)} m³</b>
                           ) : (
-                            <span className="tm-badge is-neutral">Hujan?</span>
+                            <span className="tm-badge is-neutral">{t("Hujan?")}</span>
                           )}
                         </div>
                       </button>
@@ -834,8 +822,8 @@ export function MobileSiteRainTab({
                       <ChartBar size={19} weight="duotone" aria-hidden="true" />
                     </span>
                     <div className="tm-row-main">
-                      <strong>Penyumbang terbesar: {topZoneInsight.name}</strong>
-                      <small>{pct(topZoneInsight.share)}% dari luapan awal ({fmt(topZoneInsight.runoff)} m³)</small>
+                      <strong>{t("Penyumbang terbesar: {0}", t(topZoneInsight.name))}</strong>
+                      <small>{t("{0}% dari luapan awal ({1} m³)", pct(topZoneInsight.share), fmt(topZoneInsight.runoff))}</small>
                     </div>
                   </div>
                 )}
@@ -843,11 +831,11 @@ export function MobileSiteRainTab({
             )}
           </div>
         ) : (
-          <div className="tm-prop-card" aria-label="Diagram proporsi luas area">
+          <div className="tm-prop-card" aria-label={t("Diagram proporsi luas area")}>
             {project.zones.length === 0 ? (
               <div className="tm-empty-box">
-                <strong>Belum ada pembagian area</strong>
-                <p>Tambahkan area terlebih dahulu untuk melihat proporsi luas permukaan lahan.</p>
+                <strong>{t("Belum ada pembagian area")}</strong>
+                <p>{t("Tambahkan area terlebih dahulu untuk melihat proporsi luas permukaan lahan.")}</p>
               </div>
             ) : (
               (() => {
@@ -861,13 +849,13 @@ export function MobileSiteRainTab({
                   <div className="tm-scroll-area tm-prop-scroll">
                     <div className="tm-prop-head">
                       <div>
-                        <strong>Diagram Proporsi Lahan</strong>
-                        <small>Dari angka m² yang diisi (bukan posisi denah fisik).</small>
+                        <strong>{t("Diagram Proporsi Lahan")}</strong>
+                        <small>{t("Dari angka m² yang diisi (bukan posisi denah fisik).")}</small>
                       </div>
                       {parcelArea !== null && <span className="tm-prop-total">{fmt(parcelArea)} m²</span>}
                     </div>
 
-                    <div className="tm-prop-bar" aria-label="Perbandingan porsi luas permukaan">
+                    <div className="tm-prop-bar" aria-label={t("Perbandingan porsi luas permukaan")}>
                       {sortedZones.map((z) => {
                         const area = parameterValue(project, z.area.id) ?? 0;
                         const meta = z.surface ? SURFACE_META[z.surface] : null;
@@ -878,7 +866,7 @@ export function MobileSiteRainTab({
                             key={z.id}
                             className="tm-prop-seg"
                             style={{ width: `${widthPct}%`, backgroundColor: meta?.color ?? "#64748B" }}
-                            title={`${z.name}: ${fmt(area)} m²`}
+                            title={`${t(z.name)}: ${fmt(area)} m²`}
                           />
                         );
                       })}
@@ -886,7 +874,7 @@ export function MobileSiteRainTab({
                         <span
                           className="tm-prop-seg is-empty"
                           style={{ width: `${Math.max(0, (uncoveredM2 / denom) * 100)}%` }}
-                          title={`Belum tercatat: ${fmt(uncoveredM2)} m²`}
+                          title={t("Belum tercatat: {0} m²", fmt(uncoveredM2))}
                         />
                       )}
                     </div>
@@ -922,14 +910,14 @@ export function MobileSiteRainTab({
                                 <SurfaceIcon surface={z.surface} size={16} />
                               </span>
                               <span className="tm-prop-name">
-                                <strong>{z.name}</strong>
+                                <strong>{t(z.name)}</strong>
                                 {isPonding && (
-                                  <span className="tm-prop-flag is-danger" title="Rawan genangan">
+                                  <span className="tm-prop-flag is-danger" title={t("Rawan genangan")}>
                                     !
                                   </span>
                                 )}
                                 {isActivity && (
-                                  <span className="tm-prop-flag is-activity" title="Area aktivitas" />
+                                  <span className="tm-prop-flag is-activity" title={t("Area aktivitas")} />
                                 )}
                               </span>
                               <span className="tm-prop-metric">
@@ -949,9 +937,9 @@ export function MobileSiteRainTab({
                             </div>
 
                             <div className="tm-prop-row-meta">
-                              <span>{meta?.short ?? "Permukaan?"}</span>
+                              <span>{meta?.short ?? t("Permukaan?")}</span>
                               <span>
-                                {zRunoff !== undefined ? `${fmt(zRunoff)} m³ luapan` : "Ketuk untuk lengkapi"}
+                                {zRunoff !== undefined ? t("{0} m³ luapan", fmt(zRunoff)) : t("Ketuk untuk lengkapi")}
                               </span>
                             </div>
                           </button>
@@ -963,16 +951,14 @@ export function MobileSiteRainTab({
                       <div className="tm-risk-swatches">
                         <span>
                           <i className="tm-risk-swatch is-danger" aria-hidden="true" />
-                          Rawan genangan
+                          {t("Rawan genangan")}
                         </span>
                         <span>
                           <i className="tm-risk-swatch is-activity" aria-hidden="true" />
-                          Area aktivitas
+                          {t("Area aktivitas")}
                         </span>
                       </div>
-                      <small className="tm-prop-note">
-                        Ketuk baris area untuk mengubah ukuran atau mencatat kondisi genangan.
-                      </small>
+                      <small className="tm-prop-note">{t("Ketuk baris area untuk mengubah ukuran atau mencatat kondisi genangan.")}</small>
                     </div>
                   </div>
                 );
@@ -987,30 +973,26 @@ export function MobileSiteRainTab({
             className="tm-btn-primary tm-btn-block"
             onClick={handleSiteNextClick}
           >
-            <span>Atur Solusi</span>
+            <span>{t("Atur Solusi")}</span>
           </button>
         </div>
       </div>
 
       {showInitialSetupModal && (
         <MobileCenterModal
-          kicker="Langkah Wajib 1 · Persil & Hujan"
-          title="Tentukan Luas Persil & Hujan Uji"
-          subtitle="Isi Luas Persil dan curah hujan uji dulu agar perhitungan akurat. Bisa diubah kapan saja nanti."
+          kicker={t("Langkah Wajib 1 · Persil & Hujan")}
+          title={t("Tentukan Luas Persil & Hujan Uji")}
+          subtitle={t("Isi Luas Persil dan curah hujan uji dulu agar perhitungan akurat. Bisa diubah kapan saja nanti.")}
           dismissible={false}
-          footer={
-            <button
+          footer={<button
               type="button"
               className="tm-btn-primary tm-btn-block"
               onClick={handleCompleteInitialSetup}
-            >
-              Simpan &amp; Lanjutkan
-            </button>
-          }
+            >{t("Simpan & Lanjutkan")}</button>}
         >
           <div className="tm-form-stack">
             <div className="tm-field-group">
-              <label className="tm-label" htmlFor="tm-setup-parcel">Luas Persil (m²)</label>
+              <label className="tm-label" htmlFor="tm-setup-parcel">{t("Luas Persil (m²)")}</label>
               <div className="tm-unit-input">
                 <input
                   id="tm-setup-parcel"
@@ -1018,7 +1000,7 @@ export function MobileSiteRainTab({
                   step="0.5"
                   min="1"
                   max="200"
-                  placeholder="Mis. 100"
+                  placeholder={t("Mis. 100")}
                   value={setupParcelText}
                   onChange={(e) => setSetupParcelText(e.target.value)}
                 />
@@ -1040,7 +1022,7 @@ export function MobileSiteRainTab({
             </div>
 
             <div className="tm-field-group">
-              <label className="tm-label" htmlFor="tm-setup-rain">Curah Hujan Uji (mm)</label>
+              <label className="tm-label" htmlFor="tm-setup-rain">{t("Curah Hujan Uji (mm)")}</label>
               <div className="tm-preset-grid">
                 {RAIN_PRESETS.map((preset) => (
                   <button
@@ -1050,8 +1032,8 @@ export function MobileSiteRainTab({
                     aria-pressed={setupRainText === String(preset.mm)}
                     onClick={() => setSetupRainText(String(preset.mm))}
                   >
-                    <strong>{preset.label}</strong>
-                    <small>{preset.tag}</small>
+                    <strong>{t(preset.label)}</strong>
+                    <small>{t(preset.tag)}</small>
                   </button>
                 ))}
               </div>
@@ -1069,30 +1051,26 @@ export function MobileSiteRainTab({
               </div>
             </div>
 
-            {setupError && <p className="tm-error-msg" role="alert">{setupError}</p>}
+            {setupError && <p className="tm-error-msg" role="alert">{t(setupError)}</p>}
           </div>
         </MobileCenterModal>
       )}
 
       {remainderModalOpen && uncoveredM2 > 1e-6 && (
         <MobileCenterModal
-          kicker="Area Belum Memenuhi Luas Persil"
-          title="Total area harus sesuai Luas Persil"
-          subtitle={`Total area tercatat baru ${fmt(zoneTotal)} m² dari Luas Persil ${fmt(parcelArea ?? 0)} m² (kurang ${fmt(uncoveredM2)} m²). Luas area yang dicatat harus memenuhi Luas Persil sebelumnya agar bisa lanjut.`}
+          kicker={t("Area Belum Memenuhi Luas Persil")}
+          title={t("Total area harus sesuai Luas Persil")}
+          subtitle={t("Total area tercatat baru {0} m² dari Luas Persil {1} m² (kurang {2} m²). Luas area yang dicatat harus memenuhi Luas Persil sebelumnya agar bisa lanjut.", fmt(zoneTotal), fmt(parcelArea ?? 0), fmt(uncoveredM2))}
           onClose={() => setRemainderModalOpen(false)}
-          footer={
-            <button
+          footer={<button
               type="button"
               className="tm-btn-pale tm-btn-block"
               onClick={handleFitParcelToRecorded}
-            >
-              Sesuaikan Luas Persil ke {fmt(zoneTotal)} m²
-            </button>
-          }
+            >{t("Sesuaikan Luas Persil ke {0} m²", fmt(zoneTotal))}</button>}
         >
           <div className="tm-form-stack">
             <div className="tm-field-group">
-              <span className="tm-label">Opsi 1 · Catat sisa {fmt(uncoveredM2)} m² sebagai perkiraan:</span>
+              <span className="tm-label">{t("Opsi 1 · Catat sisa {0} m² sebagai perkiraan:", fmt(uncoveredM2))}</span>
               <div className="tm-chip-wrap">
                 {(["soil", "vegetation", "paved", "porous"] as const).map((surf) => (
                   <button
@@ -1101,13 +1079,11 @@ export function MobileSiteRainTab({
                     className="tm-filter-chip"
                     onClick={() => handleQuickFillRemainder(surf)}
                   >
-                    <span>{SURFACE_META[surf].short}</span>
+                    <span>{t(SURFACE_META[surf].short)}</span>
                   </button>
                 ))}
               </div>
-              <small className="tm-helper-note">
-                Atau tutup peringatan ini lalu lengkapi sisa {fmt(uncoveredM2)} m² secara manual lewat + Area.
-              </small>
+              <small className="tm-helper-note">{t("Atau tutup peringatan ini lalu lengkapi sisa {0} m² secara manual lewat + Area.", fmt(uncoveredM2))}</small>
             </div>
           </div>
         </MobileCenterModal>
@@ -1115,47 +1091,43 @@ export function MobileSiteRainTab({
 
       {zoneSheet.open && (
         <MobileSheet
-          title={zoneSheet.zoneId ? "Ubah Data Area" : "Tambah Area Lahan"}
-          subtitle="Setiap permukaan menentukan seberapa banyak air hujan yang meluap."
+          title={zoneSheet.zoneId ? t("Ubah Data Area") : t("Tambah Area Lahan")}
+          subtitle={t("Setiap permukaan menentukan seberapa banyak air hujan yang meluap.")}
           onClose={() => setZoneSheet({ open: false, zoneId: null })}
-          footer={
-            <div className="tm-sheet-actions">
+          footer={<div className="tm-sheet-actions">
               {zoneSheet.zoneId && (
                 <button type="button" className="tm-btn-danger" onClick={handleDeleteZone}>
                   <Trash size={16} weight="duotone" aria-hidden="true" />
-                  <span>Hapus</span>
+                  <span>{t("Hapus")}</span>
                 </button>
               )}
               <button type="button" className="tm-btn-primary tm-flex-1" onClick={handleSaveZone}>
-                <span>{zoneSheet.zoneId ? "Simpan Perubahan" : "Tambahkan Area"}</span>
+                <span>{zoneSheet.zoneId ? t("Simpan Perubahan") : t("Tambahkan Area")}</span>
               </button>
-            </div>
-          }
+            </div>}
         >
           <div className="tm-form-stack">
             <div className="tm-field-group">
-              <label className="tm-label" htmlFor="tm-zone-name">Nama Area</label>
+              <label className="tm-label" htmlFor="tm-zone-name">{t("Nama Area")}</label>
               <input
                 id="tm-zone-name"
                 value={zoneDraft.name}
                 onChange={(e) => setZoneDraft({ ...zoneDraft, name: e.target.value })}
-                placeholder="Mis. Atap Utama, Teras Depan"
+                placeholder={t("Mis. Atap Utama, Teras Depan")}
                 maxLength={100}
               />
             </div>
 
             <div className="tm-field-group">
               <div className="tm-label-row">
-                <span className="tm-label">Ukuran Area</span>
+                <span className="tm-label">{t("Ukuran Area")}</span>
                 {areaEditable && (
                   <div className="tm-seg tm-seg-mini">
                     <button
                       type="button"
                       aria-pressed={zoneDraft.areaMode === "direct"}
                       onClick={() => setZoneDraft({ ...zoneDraft, areaMode: "direct" })}
-                    >
-                      Luas m²
-                    </button>
+                    >{t("Luas m²")}</button>
                     <button
                       type="button"
                       aria-pressed={zoneDraft.areaMode === "rect"}
@@ -1169,19 +1141,19 @@ export function MobileSiteRainTab({
 
               {!areaEditable ? (
                 <div className="tm-readonly-pill">
-                  <span><b>{zoneDraft.areaText || "?"} m²</b> dihitung dari geometri peta</span>
+                  <span><b>{t(zoneDraft.areaText) || "?"} m²</b>{" "}{t("dihitung dari geometri peta")}</span>
                 </div>
               ) : zoneDraft.areaMode === "direct" ? (
                 <div className="tm-unit-input">
                   <input
-                    aria-label="Luas area m²"
+                    aria-label={t("Luas area m²")}
                     type="number"
                     step="0.1"
                     min="0.1"
                     max="200"
                     value={zoneDraft.areaText}
                     onChange={(e) => setZoneDraft({ ...zoneDraft, areaText: e.target.value })}
-                    placeholder="Mis. 48"
+                    placeholder={t("Mis. 48")}
                   />
                   <span>m²</span>
                 </div>
@@ -1189,25 +1161,25 @@ export function MobileSiteRainTab({
                 <div className="tm-pair-inputs">
                   <div className="tm-unit-input">
                     <input
-                      aria-label="Panjang meter"
+                      aria-label={t("Panjang meter")}
                       type="number"
                       step="0.1"
                       min="0.1"
                       value={zoneDraft.lengthText}
                       onChange={(e) => setZoneDraft({ ...zoneDraft, lengthText: e.target.value })}
-                      placeholder="Panjang"
+                      placeholder={t("Panjang")}
                     />
                     <span>m</span>
                   </div>
                   <div className="tm-unit-input">
                     <input
-                      aria-label="Lebar meter"
+                      aria-label={t("Lebar meter")}
                       type="number"
                       step="0.1"
                       min="0.1"
                       value={zoneDraft.widthText}
                       onChange={(e) => setZoneDraft({ ...zoneDraft, widthText: e.target.value })}
-                      placeholder="Lebar"
+                      placeholder={t("Lebar")}
                     />
                     <span>m</span>
                   </div>
@@ -1216,7 +1188,7 @@ export function MobileSiteRainTab({
             </div>
 
             <div className="tm-field-group">
-              <span className="tm-label">Jenis Permukaan</span>
+              <span className="tm-label">{t("Jenis Permukaan")}</span>
               <div className="tm-surface-grid">
                 {SURFACES_ORDER.map((key) => {
                   const m = SURFACE_META[key];
@@ -1234,27 +1206,24 @@ export function MobileSiteRainTab({
                             zoneDraft.coeffMode === "guide"
                               ? String(m.guideC)
                               : zoneDraft.coeffText,
-                        })
-                      }
+                        })}
                     >
                       <span style={{ color: m.color }}>
                         <SurfaceIcon surface={key} size={17} />
                       </span>
-                      <strong>{m.short}</strong>
+                      <strong>{t(m.short)}</strong>
                     </button>
                   );
                 })}
               </div>
-              <small className="tm-helper-note">
-                Daya serap air dihitung otomatis dari bahan yang dipilih—tidak perlu menebak angka.
-              </small>
+              <small className="tm-helper-note">{t("Daya serap air dihitung otomatis dari bahan yang dipilih—tidak perlu menebak angka.")}</small>
             </div>
 
             <details className="tm-details-box">
-              <summary>Kondisi Genangan &amp; Jentik (Opsional)</summary>
+              <summary>{t("Kondisi Genangan & Jentik (Opsional)")}</summary>
               <div className="tm-details-body">
                 <div className="tm-field-group">
-                  <span className="tm-label">Sering dilewati atau dipakai main anak?</span>
+                  <span className="tm-label">{t("Sering dilewati atau dipakai main anak?")}</span>
                   <div className="tm-choice-pills">
                     {(
                       [
@@ -1268,17 +1237,16 @@ export function MobileSiteRainTab({
                         type="button"
                         aria-pressed={zoneHealthDraft.activityArea === opt.v}
                         onClick={() =>
-                          setZoneHealthDraft({ ...zoneHealthDraft, activityArea: opt.v })
-                        }
+                          setZoneHealthDraft({ ...zoneHealthDraft, activityArea: opt.v })}
                       >
-                        {opt.label}
+                        {t(opt.label)}
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div className="tm-field-group">
-                  <span className="tm-label">Tinggi genangan saat hujan (patokan kaki)</span>
+                  <span className="tm-label">{t("Tinggi genangan saat hujan (patokan kaki)")}</span>
                   <div className="tm-choice-pills">
                     {(
                       [
@@ -1296,17 +1264,16 @@ export function MobileSiteRainTab({
                           setZoneHealthDraft({
                             ...zoneHealthDraft,
                             puddleDepth: zoneHealthDraft.puddleDepth === opt.v ? "unknown" : opt.v,
-                          })
-                        }
+                          })}
                       >
-                        {opt.label}
+                        {t(opt.label)}
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div className="tm-field-group">
-                  <span className="tm-label">Berapa lama surut setelah hujan reda?</span>
+                  <span className="tm-label">{t("Berapa lama surut setelah hujan reda?")}</span>
                   <div className="tm-choice-pills">
                     {(
                       [
@@ -1324,10 +1291,9 @@ export function MobileSiteRainTab({
                             ...zoneHealthDraft,
                             puddleDuration:
                               zoneHealthDraft.puddleDuration === opt.v ? "unknown" : opt.v,
-                          })
-                        }
+                          })}
                       >
-                        {opt.label}
+                        {t(opt.label)}
                       </button>
                     ))}
                   </div>
@@ -1336,16 +1302,10 @@ export function MobileSiteRainTab({
             </details>
 
             <details className="tm-details-box">
-              <summary>
-                Pengaturan lanjutan: Koefisien (
-                {zoneDraft.coeffMode === "unknown"
-                  ? "Belum tahu"
-                  : fmt(Number(zoneDraft.coeffText || SURFACE_META[zoneDraft.surface].guideC))}
-                )
-              </summary>
+              <summary>{t("Pengaturan lanjutan: Koefisien ({0})", zoneDraft.coeffMode === "unknown" ? t("Belum tahu") : fmt(Number(zoneDraft.coeffText || SURFACE_META[zoneDraft.surface].guideC)))}</summary>
               <div className="tm-details-body">
                 <div className="tm-field-group">
-                  <span className="tm-label">Koefisien Limpasan (C) — Seberapa Licin Permukaan?</span>
+                  <span className="tm-label">{t("Koefisien Limpasan (C) — Seberapa Licin Permukaan?")}</span>
                   <div className="tm-choice-pills">
                     <button
                       type="button"
@@ -1356,41 +1316,34 @@ export function MobileSiteRainTab({
                           coeffMode: "guide",
                           coeffText: String(SURFACE_META[zoneDraft.surface].guideC),
                           coeffSource: SURFACE_META[zoneDraft.surface].guideSource,
-                        })
-                      }
-                    >
-                      Patokan SNI ({fmt(SURFACE_META[zoneDraft.surface].guideC)})
-                    </button>
+                        })}
+                    >{t("Patokan SNI ({0})", fmt(SURFACE_META[zoneDraft.surface].guideC))}</button>
                     <button
                       type="button"
                       aria-pressed={zoneDraft.coeffMode === "custom"}
                       onClick={() => setZoneDraft({ ...zoneDraft, coeffMode: "custom" })}
-                    >
-                      Angka Sendiri
-                    </button>
+                    >{t("Angka Sendiri")}</button>
                     <button
                       type="button"
                       aria-pressed={zoneDraft.coeffMode === "unknown"}
                       onClick={() => setZoneDraft({ ...zoneDraft, coeffMode: "unknown" })}
-                    >
-                      Belum Tahu
-                    </button>
+                    >{t("Belum Tahu")}</button>
                   </div>
 
                   {zoneDraft.coeffMode === "guide" && (
                     <p className="tm-helper-note">
-                      Ditandai sebagai <strong>Asumsi Standar</strong> ({SURFACE_META[zoneDraft.surface].range}). Tidak diklaim sebagai uji laboratorium.
+                      {t("Ditandai sebagai")}{" "}<strong>{t("Asumsi Standar")}</strong> ({t(SURFACE_META[zoneDraft.surface].range)}{t("). Tidak diklaim sebagai uji laboratorium.")}
                     </p>
                   )}
                   {zoneDraft.coeffMode === "unknown" && (
                     <p className="tm-helper-note is-warn">
-                      Disimpan sebagai <strong>Belum Diketahui (UNKNOWN)</strong> — TIRTA tidak akan menebak angka secara diam-diam.
+                      {t("Disimpan sebagai")}{" "}<strong>{t("Belum Diketahui (UNKNOWN)")}</strong>{" "}{t("— TIRTA tidak akan menebak angka secara diam-diam.")}
                     </p>
                   )}
                   {zoneDraft.coeffMode === "custom" && (
                     <div className="tm-custom-coeff">
                       <input
-                        aria-label="Nilai koefisien C"
+                        aria-label={t("Nilai koefisien C")}
                         type="number"
                         step="0.01"
                         min="0"
@@ -1400,10 +1353,10 @@ export function MobileSiteRainTab({
                         placeholder="0.00 – 1.00"
                       />
                       <input
-                        aria-label="Sumber koefisien"
+                        aria-label={t("Sumber koefisien")}
                         value={zoneDraft.coeffSource}
                         onChange={(e) => setZoneDraft({ ...zoneDraft, coeffSource: e.target.value })}
-                        placeholder="Sumber (mis. Uji lapangan / spesifikasi bahan)"
+                        placeholder={t("Sumber (mis. Uji lapangan / spesifikasi bahan)")}
                       />
                     </div>
                   )}
@@ -1411,25 +1364,21 @@ export function MobileSiteRainTab({
               </div>
             </details>
 
-            {zoneError && <p className="tm-error-msg" role="alert">{zoneError}</p>}
+            {zoneError && <p className="tm-error-msg" role="alert">{t(zoneError)}</p>}
           </div>
         </MobileSheet>
       )}
 
       {parcelSheetOpen && (
         <MobileSheet
-          title="Luas Persil"
-          subtitle="Skala rumah/bangunan kecil hingga 200 m²."
+          title={t("Luas Persil")}
+          subtitle={t("Skala rumah/bangunan kecil hingga 200 m².")}
           onClose={() => setParcelSheetOpen(false)}
-          footer={
-            <button type="button" className="tm-btn-primary tm-btn-block" onClick={handleSaveParcel}>
-              Simpan Luas Persil
-            </button>
-          }
+          footer={<button type="button" className="tm-btn-primary tm-btn-block" onClick={handleSaveParcel}>{t("Simpan Luas Persil")}</button>}
         >
           <div className="tm-form-stack">
             <div className="tm-field-group">
-              <label className="tm-label" htmlFor="tm-parcel-m2">Luas Persil (m²)</label>
+              <label className="tm-label" htmlFor="tm-parcel-m2">{t("Luas Persil (m²)")}</label>
               <div className="tm-unit-input">
                 <input
                   id="tm-parcel-m2"
@@ -1437,7 +1386,7 @@ export function MobileSiteRainTab({
                   step="0.5"
                   min={Math.max(1, zoneTotal)}
                   max="200"
-                  placeholder="Mis. 100"
+                  placeholder={t("Mis. 100")}
                   value={parcelInput}
                   onChange={(e) => setParcelInput(e.target.value)}
                 />
@@ -1457,13 +1406,13 @@ export function MobileSiteRainTab({
                     </button>
                   ))}
               </div>
-              <small className="tm-helper-note">Total area terpakai saat ini: {fmt(zoneTotal)} m².</small>
+              <small className="tm-helper-note">{t("Total area terpakai saat ini: {0} m².", fmt(zoneTotal))}</small>
             </div>
             <details className="tm-details-box">
-              <summary>Catatan Sumber Ukuran (Opsional)</summary>
+              <summary>{t("Catatan Sumber Ukuran (Opsional)")}</summary>
               <div className="tm-details-body">
                 <div className="tm-field-group">
-                  <label className="tm-label" htmlFor="tm-parcel-source">Dasar Ukuran</label>
+                  <label className="tm-label" htmlFor="tm-parcel-source">{t("Dasar Ukuran")}</label>
                   <input
                     id="tm-parcel-source"
                     value={parcelSource}
@@ -1472,29 +1421,27 @@ export function MobileSiteRainTab({
                 </div>
               </div>
             </details>
-            {parcelError && <p className="tm-error-msg" role="alert">{parcelError}</p>}
+            {parcelError && <p className="tm-error-msg" role="alert">{t(parcelError)}</p>}
           </div>
         </MobileSheet>
       )}
 
       {rainSheetOpen && (
         <MobileSheet
-          title="Curah Hujan Uji"
-          subtitle="Uji halaman terhadap hujan harian sedang, lebat, atau data BMKG."
+          title={t("Curah Hujan Uji")}
+          subtitle={t("Uji halaman terhadap hujan harian sedang, lebat, atau data BMKG.")}
           onClose={() => setRainSheetOpen(false)}
-          footer={
-            <div className="tm-sheet-actions">
+          footer={<div className="tm-sheet-actions">
               {rainMode === "edit" && project.scenarios.length > 1 && (
                 <button type="button" className="tm-btn-danger" onClick={handleDeleteScenario}>
                   <Trash size={16} weight="duotone" aria-hidden="true" />
-                  <span>Hapus</span>
+                  <span>{t("Hapus")}</span>
                 </button>
               )}
               <button type="button" className="tm-btn-primary tm-flex-1" onClick={handleSaveRain}>
-                <span>{rainMode === "new" ? "Simpan Skenario Baru" : "Terapkan Curah Hujan"}</span>
+                <span>{rainMode === "new" ? t("Simpan Skenario Baru") : t("Terapkan Curah Hujan")}</span>
               </button>
-            </div>
-          }
+            </div>}
         >
           <div className="tm-form-stack">
             <div className="tm-scenario-pills">
@@ -1508,7 +1455,7 @@ export function MobileSiteRainTab({
                     openRainModal(s.id);
                   }}
                 >
-                  {s.name}
+                  {t(s.name)}
                 </button>
               ))}
               <button
@@ -1523,13 +1470,11 @@ export function MobileSiteRainTab({
                   setRainSourceInput("");
                   setRainError("");
                 }}
-              >
-                + Baru
-              </button>
+              >{t("+ Baru")}</button>
             </div>
 
             <div className="tm-field-group">
-              <span className="tm-label">Patokan Cepat BMKG</span>
+              <span className="tm-label">{t("Patokan Cepat BMKG")}</span>
               <div className="tm-preset-grid">
                 {RAIN_PRESETS.map((p) => (
                   <button
@@ -1543,15 +1488,15 @@ export function MobileSiteRainTab({
                       }
                     }}
                   >
-                    <strong>{p.label}</strong>
-                    <small>{p.tag}</small>
+                    <strong>{t(p.label)}</strong>
+                    <small>{t(p.tag)}</small>
                   </button>
                 ))}
               </div>
             </div>
 
             <div className="tm-field-group">
-              <label className="tm-label" htmlFor="tm-rain-mm">Tinggi Hujan (mm/kejadian)</label>
+              <label className="tm-label" htmlFor="tm-rain-mm">{t("Tinggi Hujan (mm/kejadian)")}</label>
               <div className="tm-unit-input">
                 <input
                   id="tm-rain-mm"
@@ -1560,69 +1505,59 @@ export function MobileSiteRainTab({
                   min="0"
                   value={rainMmInput}
                   onChange={(e) => setRainMmInput(e.target.value)}
-                  placeholder="Kosongkan jika belum tahu"
+                  placeholder={t("Kosongkan jika belum tahu")}
                 />
                 <span>mm</span>
               </div>
               {rainMmInput.trim() && Number.isFinite(Number(rainMmInput)) && Number(rainMmInput) >= 0 && (
-                <small className="tm-helper-note">Kategori: {rainBmkgClass(Number(rainMmInput))}</small>
+                <small className="tm-helper-note">{t("Kategori: {0}", t(rainBmkgClass(Number(rainMmInput))))}</small>
               )}
             </div>
 
             <details className="tm-details-box">
-              <summary>Pengaturan Lanjutan (Nama &amp; Dasar Data)</summary>
+              <summary>{t("Pengaturan Lanjutan (Nama & Dasar Data)")}</summary>
               <div className="tm-details-body">
                 <div className="tm-field-group">
-                  <label className="tm-label" htmlFor="tm-rain-name">Nama Skenario</label>
+                  <label className="tm-label" htmlFor="tm-rain-name">{t("Nama Skenario")}</label>
                   <input
                     id="tm-rain-name"
                     value={rainName}
                     onChange={(e) => setRainName(e.target.value)}
-                    placeholder="Mis. Hujan 50 mm"
+                    placeholder={t("Mis. Hujan 50 mm")}
                   />
                 </div>
 
                 <div className="tm-field-group">
-                  <span className="tm-label">Dasar Angka Hujan</span>
+                  <span className="tm-label">{t("Dasar Angka Hujan")}</span>
                   <div className="tm-choice-pills">
                     <button
                       type="button"
                       aria-pressed={rainBasis === "assumption"}
                       onClick={() => setRainBasis("assumption")}
-                    >
-                      Skenario Uji (Asumsi)
-                    </button>
+                    >{t("Skenario Uji (Asumsi)")}</button>
                     <button
                       type="button"
                       aria-pressed={rainBasis === "reference"}
                       onClick={() => setRainBasis("reference")}
-                    >
-                      Data Stasiun / BMKG
-                    </button>
+                    >{t("Data Stasiun / BMKG")}</button>
                     <button
                       type="button"
                       aria-pressed={rainBasis === "unknown"}
                       onClick={() => setRainBasis("unknown")}
-                    >
-                      Kosongkan
-                    </button>
+                    >{t("Kosongkan")}</button>
                   </div>
                   {rainBasis !== "unknown" && (
                     <input
-                      aria-label="Sumber atau catatan hujan"
+                      aria-label={t("Sumber atau catatan hujan")}
                       value={rainSourceInput}
                       onChange={(e) => setRainSourceInput(e.target.value)}
-                      placeholder={
-                        rainBasis === "reference"
-                          ? "Wajib diisi, mis. BMKG Stasiun Kemayoran"
-                          : "Opsional: catatan uji perencanaan"
-                      }
+                      placeholder={rainBasis === "reference" ? t("Wajib diisi, mis. BMKG Stasiun Kemayoran") : t("Opsional: catatan uji perencanaan")}
                     />
                   )}
                 </div>
               </div>
             </details>
-            {rainError && <p className="tm-error-msg" role="alert">{rainError}</p>}
+            {rainError && <p className="tm-error-msg" role="alert">{t(rainError)}</p>}
           </div>
         </MobileSheet>
       )}

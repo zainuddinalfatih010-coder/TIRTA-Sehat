@@ -1,5 +1,6 @@
 // Former <link> stylesheets from public/reference-art, now in the bundle. Imported first so the cascade
 // order is unchanged: they used to load before every bundled stylesheet.
+import { t } from "../i18n";
 import "./styles/01-page-art-and-panels.css";
 import "./styles/02-panel-alignment.css";
 import "./styles/03-plan-polish.css";
@@ -23,6 +24,7 @@ import "./styles/16-scrollbars.css";
 import "./styles/17-page-backgrounds.css";
 import "./styles/18-messages-and-hints.css";
 import "./styles/19-layering.css";
+import "./styles/20-desktop.css";
 
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -48,7 +50,7 @@ function MobileAppRoot() {
     if (complete && !uncertainty) {
       demo.selectedPlan = {
         definition: snapshotPlan(demo, ["tank", "soak", "garden"], "contoh-rencana", "Contoh rencana: tangki + resapan + rain garden"),
-        decisionNote: "Contoh pilihan untuk menunjukkan rencana yang sudah jadi. Bandingkan paket lain lalu pilih sendiri untuk proyek Anda.",
+        decisionNote: t("Contoh pilihan untuk menunjukkan rencana yang sudah jadi. Bandingkan paket lain lalu pilih sendiri untuk proyek Anda."),
         reviewedInputFingerprint: planningFingerprint(demo),
       };
     }

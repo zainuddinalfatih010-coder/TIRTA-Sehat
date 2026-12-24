@@ -35,6 +35,7 @@ import {
   solutionKindLabel,
   type MobileTreatmentDraft,
 } from "./mobileHelpers";
+import { t } from "../../i18n";
 
 function componentToDraft(project: ProjectV2, componentId: string, scenarioId: string): MobileTreatmentDraft {
   const c = project.components.find((item) => item.id === componentId)!;
@@ -161,7 +162,7 @@ export function MobileSolutionsTab({
       onUpdateProject(nextProject);
       openEditor(nextProject, added.id);
     } catch (err) {
-      onNotice(err instanceof Error ? err.message : "Tambahkan area dan hujan terlebih dahulu.", "warning");
+      onNotice(err instanceof Error ? t(err.message) : t("Tambahkan area dan hujan terlebih dahulu."), "warning");
     }
   };
 
@@ -183,18 +184,11 @@ export function MobileSolutionsTab({
         : project;
       const nextWithHealth = setComponentHealth(next, editingId, healthDraft);
       const needsLimits = limits.budget === null || limits.land === null;
-      onUpdateProject(
-        nextWithHealth,
-        !numericChanged
-          ? "Keamanan kesehatan tangki diperbarui."
-          : needsLimits
-            ? "Solusi disimpan. Atur Batas biaya & lahan untuk membuka tab Paket."
-            : "Solusi disimpan dan neraca air diperbarui.",
-      );
+      onUpdateProject(nextWithHealth, !numericChanged ? t("Keamanan kesehatan tangki diperbarui.") : needsLimits ? t("Solusi disimpan. Atur Batas biaya & lahan untuk membuka tab Paket.") : t("Solusi disimpan dan neraca air diperbarui."));
       setEditingId(null);
       setFormDraft(null);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Data solusi belum valid.");
+      setFormError(err instanceof Error ? t(err.message) : t("Data solusi belum valid."));
     }
   };
 
@@ -202,11 +196,11 @@ export function MobileSolutionsTab({
     if (!editingId) return;
     try {
       const next = deleteTreatment(project, editingId);
-      onUpdateProject(next, "Solusi dihapus.");
+      onUpdateProject(next, t("Solusi dihapus."));
       setEditingId(null);
       setFormDraft(null);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Gagal menghapus solusi.");
+      setFormError(err instanceof Error ? t(err.message) : t("Gagal menghapus solusi."));
     }
   };
 
@@ -214,10 +208,10 @@ export function MobileSolutionsTab({
     if (!editingId) return;
     try {
       const res = duplicateTreatment(project, editingId, scenario);
-      onUpdateProject(res.project, "Solusi disalin. Periksa angka sebelum dipakai.");
+      onUpdateProject(res.project, t("Solusi disalin. Periksa angka sebelum dipakai."));
       openEditor(res.project, res.id);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Gagal menyalin solusi.");
+      setFormError(err instanceof Error ? t(err.message) : t("Gagal menyalin solusi."));
     }
   };
 
@@ -235,17 +229,15 @@ export function MobileSolutionsTab({
       const bNum = Number(bClean);
       const lNum = Number(lClean);
       if (!bClean || !Number.isFinite(bNum) || bNum < 0) {
-        setSetupLimitsError("Isi batas anggaran maksimal (Rp).");
+        setSetupLimitsError(t("Isi batas anggaran maksimal (Rp)."));
         return;
       }
       if (!lClean || !Number.isFinite(lNum) || lNum <= 0) {
-        setSetupLimitsError("Isi batas lahan solusi (m²).");
+        setSetupLimitsError(t("Isi batas lahan solusi (m²)."));
         return;
       }
       if (parcelArea !== null && lNum > parcelArea) {
-        setSetupLimitsError(
-          `Batas lahan solusi (${fmt(lNum)} m²) tidak boleh melebihi luas halaman (${fmt(parcelArea)} m²).`,
-        );
+        setSetupLimitsError(t("Batas lahan solusi ({0} m²) tidak boleh melebihi luas halaman ({1} m²).", fmt(lNum), fmt(parcelArea)));
         return;
       }
       const next = savePlanningLimits(
@@ -254,9 +246,9 @@ export function MobileSolutionsTab({
         { text: String(lNum), source: "Batas lahan solusi dinyatakan pengguna.", evidence: "USER_INPUT" },
       );
       setSetupLimitsError("");
-      onUpdateProject(next, "Batas biaya & lahan tersimpan. Sekarang pilih solusi di atas.");
+      onUpdateProject(next, t("Batas biaya & lahan tersimpan. Sekarang pilih solusi di atas."));
     } catch (err) {
-      setSetupLimitsError(err instanceof Error ? err.message : "Batas belum valid.");
+      setSetupLimitsError(err instanceof Error ? t(err.message) : t("Batas belum valid."));
     }
   };
 
@@ -296,10 +288,10 @@ export function MobileSolutionsTab({
               evidence: "USER_INPUT" as const,
             };
       const next = savePlanningLimits(project, budgetInput, landInput);
-      onUpdateProject(next, "Batas biaya dan lahan diperbarui.");
+      onUpdateProject(next, t("Batas biaya dan lahan diperbarui."));
       setLimitSheetOpen(false);
     } catch (err) {
-      setLimitError(err instanceof Error ? err.message : "Batas biaya/lahan belum valid.");
+      setLimitError(err instanceof Error ? t(err.message) : t("Batas biaya/lahan belum valid."));
     }
   };
 
@@ -353,20 +345,17 @@ export function MobileSolutionsTab({
     if (landLimitOverParcel) {
       setNudgeTarget("limits");
       openLimitsSheet();
-      onNotice(
-        `Batas lahan solusi (${fmt(limits.land!)} m²) melebihi luas halaman (${fmt(parcelArea!)} m²).`,
-        "warning",
-      );
+      onNotice(t("Batas lahan solusi ({0} m²) melebihi luas halaman ({1} m²).", fmt(limits.land!), fmt(parcelArea!)), "warning");
       return;
     }
     if (activeComponents.length === 0) {
       setNudgeTarget("add-sol");
-      onNotice("Tambahkan minimal 1 solusi di tombol atas (Tangki / Resapan / Taman / Biopori).", "warning");
+      onNotice(t("Tambahkan minimal 1 solusi di tombol atas (Tangki / Resapan / Taman / Biopori)."), "warning");
       return;
     }
     if (incompleteComp) {
       setNudgeTarget(incompleteComp.id);
-      onNotice(`Lengkapi data "${incompleteComp.name}" terlebih dahulu.`, "warning");
+      onNotice(t("Lengkapi data \"{0}\" terlebih dahulu.", t(incompleteComp.name)), "warning");
       return;
     }
     if (paretoCount === 0) {
@@ -435,7 +424,7 @@ export function MobileSolutionsTab({
 
   return (
     <div className="tm-tab-pane">
-      <section className="tm-pale-hero" aria-label="Neraca air dan batas rencana">
+      <section className="tm-pale-hero" aria-label={t("Neraca air dan batas rencana")}>
         <div className="tm-hero-top">
           <div>
             <div className="tm-hero-num-row">
@@ -445,7 +434,7 @@ export function MobileSolutionsTab({
                     <SlidingNumber value={fmt(residual)} /> m³
                   </>
                 ) : (
-                  "Menunggu data"
+                  t("Menunggu data")
                 )}
               </strong>
               {reductionPct !== null && reductionPct > 0 && (
@@ -453,9 +442,7 @@ export function MobileSolutionsTab({
               )}
             </div>
             <small className="tm-hero-sub">
-              {baselineRunoff !== null && residual !== null
-                ? `Sisa air meluap (± ${fmt(Math.round(residual * 1000))} L) dari ${fmt(baselineRunoff)} m³ awal`
-                : "Lengkapi Lahan dulu"}
+              {baselineRunoff !== null && residual !== null ? t("Sisa air meluap (± {0} L) dari {1} m³ awal", fmt(Math.round(residual * 1000)), fmt(baselineRunoff)) : t("Lengkapi Lahan dulu")}
             </small>
           </div>
           <button
@@ -464,27 +451,27 @@ export function MobileSolutionsTab({
             onClick={openLimitsSheet}
           >
             <SlidersHorizontal size={15} weight="duotone" aria-hidden="true" />
-            <span>Batas</span>
+            <span>{t("Batas")}</span>
           </button>
         </div>
 
         <div className="tm-fate-trio">
           <div className="tm-fate-tile">
-            <span>Tampung</span>
+            <span>{t("Tampung")}</span>
             <strong>{fmt(retained)} m³</strong>
             <div className="tm-fate-track" aria-hidden="true">
               <span className="tm-bar-store" style={{ width: `${storeShare}%` }} />
             </div>
           </div>
           <div className="tm-fate-tile">
-            <span>Resap</span>
+            <span>{t("Resap")}</span>
             <strong>{fmt(infiltrated)} m³</strong>
             <div className="tm-fate-track" aria-hidden="true">
               <span className="tm-bar-infil" style={{ width: `${infilShare}%` }} />
             </div>
           </div>
           <div className="tm-fate-tile">
-            <span>Sisa</span>
+            <span>{t("Sisa")}</span>
             <strong>{residual !== null ? `${fmt(residual)} m³` : "—"}</strong>
             <div className="tm-fate-track" aria-hidden="true">
               <span className="tm-bar-rem" style={{ width: `${remShare}%` }} />
@@ -496,14 +483,14 @@ export function MobileSolutionsTab({
           type="button"
           className={`tm-limit-gauges is-action${limitsMissing || landLimitOverParcel ? " is-attention" : ""}${nudgeTarget === "limits" ? " tm-nudge-highlight" : ""}`}
           onClick={openLimitsSheet}
-          aria-label="Atur batas biaya dan lahan maksimal"
+          aria-label={t("Atur batas biaya dan lahan maksimal")}
         >
           <div className="tm-gauge-item">
             <div className="tm-gauge-head">
-              <span>Biaya</span>
+              <span>{t("Biaya")}</span>
               <b>
-                {balance ? money(balance.cost) : "Rp0"}
-                {limits.budget !== null ? ` / ${money(limits.budget)}` : " · Atur batas"}
+                {balance ? money(balance.cost) : t("Rp0")}
+                {limits.budget !== null ? ` / ${money(limits.budget)}` : t(" · Atur batas")}
               </b>
             </div>
             <div className="tm-gauge-track" aria-hidden="true">
@@ -515,10 +502,10 @@ export function MobileSolutionsTab({
           </div>
           <div className="tm-gauge-item">
             <div className="tm-gauge-head">
-              <span>Lahan</span>
+              <span>{t("Lahan")}</span>
               <b>
                 {balance ? `${fmt(balance.area)} m²` : "0 m²"}
-                {limits.land !== null ? ` / ${fmt(limits.land)} m²` : " · Atur batas"}
+                {limits.land !== null ? ` / ${fmt(limits.land)} m²` : t(" · Atur batas")}
               </b>
             </div>
             <div className="tm-gauge-track" aria-hidden="true">
@@ -534,7 +521,7 @@ export function MobileSolutionsTab({
       <div className="tm-sheet-pane">
         <div
           className={`tm-add-row${nudgeTarget === "add-sol" ? " tm-nudge-highlight" : ""}`}
-          aria-label="Tambah solusi cepat"
+          aria-label={t("Tambah solusi cepat")}
         >
           {SOLUTION_TYPES.map((item) => {
             const shortTab =
@@ -553,14 +540,12 @@ export function MobileSolutionsTab({
                 onClick={() => handleQuickAdd(item.family, item.biopori)}
               >
                 <SolutionIcon family={item.family} biopori={item.biopori} size={14} />
-                <span>+ {shortTab}</span>
+                <span>+ {t(shortTab)}</span>
               </button>
             );
           })}
         </div>
-        <small className="tm-sol-hint-bar">
-          Tangki = tampung atap · Resapan = sumur dalam · Taman = cekungan tanaman · Biopori = lubang kompos
-        </small>
+        <small className="tm-sol-hint-bar">{t("Tangki = tampung atap · Resapan = sumur dalam · Taman = cekungan tanaman · Biopori = lubang kompos")}</small>
 
         <AnimatePresence mode="popLayout">
           {nextSolutionStep && (
@@ -574,8 +559,8 @@ export function MobileSolutionsTab({
               transition={{ duration: 0.18, ease: MOBILE_EASE }}
             >
               <div className="tm-next-step-copy">
-                <span className="tm-next-step-kicker">{nextSolutionStep.step}</span>
-                <strong>{nextSolutionStep.title}</strong>
+                <span className="tm-next-step-kicker">{t(nextSolutionStep.step)}</span>
+                <strong>{t(nextSolutionStep.title)}</strong>
               </div>
               {nextSolutionStep.cta && nextSolutionStep.action && (
                 <m.button
@@ -584,18 +569,18 @@ export function MobileSolutionsTab({
                   whileTap={{ scale: 0.95 }}
                   onClick={nextSolutionStep.action}
                 >
-                  {nextSolutionStep.cta}
+                  {t(nextSolutionStep.cta)}
                 </m.button>
               )}
             </m.div>
           )}
         </AnimatePresence>
 
-        <div className="tm-scroll-area" aria-label="Daftar solusi air">
+        <div className="tm-scroll-area" aria-label={t("Daftar solusi air")}>
           {activeComponents.length === 0 ? (
             <div className="tm-empty-box">
-              <strong>Belum ada solusi</strong>
-              <p>Pilih tombol tambah di atas untuk menahan atau meresapkan air hujan.</p>
+              <strong>{t("Belum ada solusi")}</strong>
+              <p>{t("Pilih tombol tambah di atas untuk menahan atau meresapkan air hujan.")}</p>
             </div>
           ) : (
             <div className="tm-list-group">
@@ -632,19 +617,19 @@ export function MobileSolutionsTab({
                       </span>
                       <div className="tm-sol-title-wrap">
                         <div className="tm-sol-name-line">
-                          <strong>{c.name}</strong>
+                          <strong>{t(c.name)}</strong>
                           {hasMissing && missingBadge && (
-                            <span className="tm-badge is-warn">{missingBadge}</span>
+                            <span className="tm-badge is-warn">{t(missingBadge)}</span>
                           )}
                         </div>
                         <div className="tm-row-chips">
-                          <span className="tm-micro-tag">{cap}</span>
-                          <span>{cost}</span>
-                          <span>{area}</span>
+                          <span className="tm-micro-tag">{t(cap)}</span>
+                          <span>{t(cost)}</span>
+                          <span>{t(area)}</span>
                         </div>
                       </div>
                     </button>
-                    <label className="tm-switch" aria-label={`Aktifkan ${c.name}`}>
+                    <label className="tm-switch" aria-label={t("Aktifkan {0}", t(c.name))}>
                       <input
                         type="checkbox"
                         checked={c.enabled}
@@ -664,16 +649,12 @@ export function MobileSolutionsTab({
                 <CheckCircle size={22} weight="duotone" aria-hidden="true" />
               </span>
               <div className="tm-row-main">
-                <strong>
-                  {activeComponents.filter((c) => c.enabled).length} dari {activeComponents.length} solusi aktif
-                </strong>
+                <strong>{t("{0} dari {1} solusi aktif", activeComponents.filter((c) => c.enabled).length, activeComponents.length)}</strong>
                 <small>
-                  {baselineRunoff !== null && residual !== null
-                    ? `Menahan ${fmt(Math.max(0, baselineRunoff - residual))} m³ dari ${fmt(baselineRunoff)} m³ air hujan`
-                    : "Lengkapi kapasitas & sumber untuk melihat dampak"}
+                  {baselineRunoff !== null && residual !== null ? t("Menahan {0} m³ dari {1} m³ air hujan", fmt(Math.max(0, baselineRunoff - residual)), fmt(baselineRunoff)) : t("Lengkapi kapasitas & sumber untuk melihat dampak")}
                 </small>
               </div>
-              <span className="tm-badge is-teal">{paretoCount} paket</span>
+              <span className="tm-badge is-teal">{t("{0} paket", paretoCount)}</span>
             </div>
           )}
         </div>
@@ -684,30 +665,26 @@ export function MobileSolutionsTab({
             className="tm-btn-primary tm-btn-block"
             onClick={handleSolutionsNextClick}
           >
-            <span>{paretoCount > 0 ? `Bandingkan ${paretoCount} Paket` : "Bandingkan Paket"}</span>
+            <span>{paretoCount > 0 ? t("Bandingkan {0} Paket", paretoCount) : t("Bandingkan Paket")}</span>
           </button>
         </div>
       </div>
 
       {showInitialLimitsModal && (
         <MobileCenterModal
-          kicker="Langkah Wajib 2 · Batas Rencana"
-          title="Tentukan Batas Biaya & Lahan"
-          subtitle="Dipakai untuk menyaring kombinasi paket solusi yang sesuai kemampuanmu. Bisa diubah kapan saja."
+          kicker={t("Langkah Wajib 2 · Batas Rencana")}
+          title={t("Tentukan Batas Biaya & Lahan")}
+          subtitle={t("Dipakai untuk menyaring kombinasi paket solusi yang sesuai kemampuanmu. Bisa diubah kapan saja.")}
           dismissible={false}
-          footer={
-            <button
+          footer={<button
               type="button"
               className="tm-btn-primary tm-btn-block"
               onClick={handleSaveInitialLimits}
-            >
-              Simpan &amp; Lanjutkan
-            </button>
-          }
+            >{t("Simpan & Lanjutkan")}</button>}
         >
           <div className="tm-form-stack">
             <div className="tm-field-group">
-              <label className="tm-label" htmlFor="tm-setup-budget">Batas Anggaran Maksimal (Rp)</label>
+              <label className="tm-label" htmlFor="tm-setup-budget">{t("Batas Anggaran Maksimal (Rp)")}</label>
               <div className="tm-unit-input">
                 <input
                   id="tm-setup-budget"
@@ -735,7 +712,7 @@ export function MobileSolutionsTab({
             </div>
 
             <div className="tm-field-group">
-              <label className="tm-label" htmlFor="tm-setup-land">Batas Lahan Solusi (m²)</label>
+              <label className="tm-label" htmlFor="tm-setup-land">{t("Batas Lahan Solusi (m²)")}</label>
               <div className="tm-unit-input">
                 <input
                   id="tm-setup-land"
@@ -771,53 +748,45 @@ export function MobileSolutionsTab({
                 ))}
               </div>
               {parcelArea !== null && (
-                <small className="tm-helper-note">
-                  Maksimal sesuai total luas halaman: {fmt(parcelArea)} m².
-                </small>
+                <small className="tm-helper-note">{t("Maksimal sesuai total luas halaman: {0} m².", fmt(parcelArea))}</small>
               )}
             </div>
 
-            {setupLimitsError && <p className="tm-error-msg" role="alert">{setupLimitsError}</p>}
+            {setupLimitsError && <p className="tm-error-msg" role="alert">{t(setupLimitsError)}</p>}
           </div>
         </MobileCenterModal>
       )}
 
       {editingComp && formDraft && (
         <MobileSheet
-          title={formDraft.name || editingComp.name}
-          subtitle={
-            editingBiopori
-              ? "Lubang resapan untuk area non-atap. Sumber air boleh dari zona mana pun."
-              : `Pengaturan ${solutionKindLabel(editingComp)} per kejadian hujan.`
-          }
+          title={t(formDraft.name) || t(editingComp.name)}
+          subtitle={editingBiopori ? t("Lubang resapan untuk area non-atap. Sumber air boleh dari zona mana pun.") : t("Pengaturan {0} per kejadian hujan.", t(solutionKindLabel(editingComp)))}
           tall
           onClose={() => {
             setEditingId(null);
             setFormDraft(null);
           }}
-          footer={
-            <div className="tm-sheet-actions">
+          footer={<div className="tm-sheet-actions">
               <button type="button" className="tm-btn-danger" onClick={handleDeleteTreatment}>
                 <Trash size={16} weight="duotone" aria-hidden="true" />
-                <span>Hapus</span>
+                <span>{t("Hapus")}</span>
               </button>
               <button
                 type="button"
                 className="tm-btn-secondary"
-                aria-label="Duplikat solusi"
+                aria-label={t("Duplikat solusi")}
                 onClick={handleDuplicateTreatment}
               >
                 <Copy size={16} weight="duotone" aria-hidden="true" />
               </button>
               <button type="button" className="tm-btn-primary tm-flex-1" onClick={handleSaveTreatment}>
-                <span>Simpan Solusi</span>
+                <span>{t("Simpan Solusi")}</span>
               </button>
-            </div>
-          }
+            </div>}
         >
           <div className="tm-form-stack">
             <div className="tm-field-group">
-              <label className="tm-label" htmlFor="tm-sol-name">Nama Solusi</label>
+              <label className="tm-label" htmlFor="tm-sol-name">{t("Nama Solusi")}</label>
               <input
                 id="tm-sol-name"
                 value={formDraft.name}
@@ -826,7 +795,7 @@ export function MobileSolutionsTab({
             </div>
 
             <div className="tm-field-group">
-              <span className="tm-label">Air hujan dari area mana?</span>
+              <span className="tm-label">{t("Air hujan dari area mana?")}</span>
               <div className="tm-chip-wrap">
                 {project.zones.map((z) => {
                   const selected = formDraft.targets.includes(z.id);
@@ -844,20 +813,20 @@ export function MobileSolutionsTab({
                         setFormDraft({ ...formDraft, targets });
                       }}
                     >
-                      <span>{z.name}</span>
+                      <span>{t(z.name)}</span>
                       {zRunoff !== undefined && <small>{fmt(zRunoff)} m³</small>}
                     </button>
                   );
                 })}
                 {project.zones.length === 0 && (
-                  <small className="tm-helper-note is-warn">Belum ada area di Tab Lahan.</small>
+                  <small className="tm-helper-note is-warn">{t("Belum ada area di Tab Lahan.")}</small>
                 )}
               </div>
             </div>
 
             <div className="tm-field-group">
               <span className="tm-label">
-                {editingBiopori ? "Lokasi Pemasangan Biopori *" : "Lokasi Pemasangan *"}
+                {editingBiopori ? t("Lokasi Pemasangan Biopori *") : t("Lokasi Pemasangan *")}
               </span>
               <div className="tm-chip-wrap">
                 {project.zones.map((z) => {
@@ -871,8 +840,8 @@ export function MobileSolutionsTab({
                       aria-pressed={formDraft.installationZoneId === z.id}
                       onClick={() => setFormDraft({ ...formDraft, installationZoneId: z.id })}
                     >
-                      <span>{z.name}</span>
-                      {disallowed && <small>(Atap dilarang)</small>}
+                      <span>{t(z.name)}</span>
+                      {disallowed && <small>{t("(Atap dilarang)")}</small>}
                     </button>
                   );
                 })}
@@ -881,28 +850,24 @@ export function MobileSolutionsTab({
 
             {sharedConflict && (
               <div className="tm-field-group tm-warn-box">
-                <span className="tm-label">Sumber dipakai bersama solusi lain — atur perhitungannya:</span>
+                <span className="tm-label">{t("Sumber dipakai bersama solusi lain — atur perhitungannya:")}</span>
                 <div className="tm-choice-pills">
                   <button
                     type="button"
                     aria-pressed={formDraft.sharedSourceMode === "ledger"}
                     onClick={() => setFormDraft({ ...formDraft, sharedSourceMode: "ledger" })}
-                  >
-                    Hitung Berurutan (Gabung)
-                  </button>
+                  >{t("Hitung Berurutan (Gabung)")}</button>
                   <button
                     type="button"
                     aria-pressed={formDraft.sharedSourceMode === "alternative"}
                     onClick={() => setFormDraft({ ...formDraft, sharedSourceMode: "alternative" })}
-                  >
-                    Opsi Saling Menggantikan
-                  </button>
+                  >{t("Opsi Saling Menggantikan")}</button>
                 </div>
               </div>
             )}
 
             <div className="tm-field-group">
-              <span className="tm-label">Ukuran Cepat (Perkiraan Awal)</span>
+              <span className="tm-label">{t("Ukuran Cepat (Perkiraan Awal)")}</span>
               <div className="tm-chip-wrap">
                 {(editingComp.family === "storage"
                   ? [
@@ -932,9 +897,7 @@ export function MobileSolutionsTab({
                     key={preset.label}
                     type="button"
                     className="tm-filter-chip"
-                    aria-pressed={
-                      formDraft.capacityText === preset.cap && formDraft.costText === preset.cost
-                    }
+                    aria-pressed={formDraft.capacityText === preset.cap && formDraft.costText === preset.cost}
                     onClick={() =>
                       setFormDraft({
                         ...formDraft,
@@ -945,10 +908,9 @@ export function MobileSolutionsTab({
                         sourceText:
                           formDraft.sourceText.trim() ||
                           `Paket ukuran cepat (${preset.label}, perkiraan awal); sesuaikan dengan harga & ukuran lokasi.`,
-                      })
-                    }
+                      })}
                   >
-                    <span>{preset.label}</span>
+                    <span>{t(preset.label)}</span>
                   </button>
                 ))}
               </div>
@@ -957,7 +919,7 @@ export function MobileSolutionsTab({
             <div className="tm-field-group">
               <div className="tm-triple-inputs">
                 <div className="tm-field-group">
-                  <label className="tm-label" htmlFor="tm-sol-cap">Kapasitas (m³)</label>
+                  <label className="tm-label" htmlFor="tm-sol-cap">{t("Kapasitas (m³)")}</label>
                   <input
                     id="tm-sol-cap"
                     type="number"
@@ -965,11 +927,11 @@ export function MobileSolutionsTab({
                     min="0"
                     value={formDraft.capacityText}
                     onChange={(e) => setFormDraft({ ...formDraft, capacityText: e.target.value })}
-                    placeholder="Mis. 3.5"
+                    placeholder={t("Mis. 3.5")}
                   />
                 </div>
                 <div className="tm-field-group">
-                  <label className="tm-label" htmlFor="tm-sol-cost">Biaya (Rp)</label>
+                  <label className="tm-label" htmlFor="tm-sol-cost">{t("Biaya (Rp)")}</label>
                   <input
                     id="tm-sol-cost"
                     type="number"
@@ -981,7 +943,7 @@ export function MobileSolutionsTab({
                   />
                 </div>
                 <div className="tm-field-group">
-                  <label className="tm-label" htmlFor="tm-sol-area">Lahan (m²)</label>
+                  <label className="tm-label" htmlFor="tm-sol-area">{t("Lahan (m²)")}</label>
                   <input
                     id="tm-sol-area"
                     type="number"
@@ -996,16 +958,14 @@ export function MobileSolutionsTab({
               {(() => {
                 const capVal = Number(formDraft.capacityText.replace(",", "."));
                 return Number.isFinite(capVal) && capVal > 0 ? (
-                  <small className="tm-helper-note">
-                    {fmt(capVal)} m³ setara ± {fmt(Math.round(capVal * 1000))} liter air hujan.
-                  </small>
+                  <small className="tm-helper-note">{t("{0} m³ setara ± {1} liter air hujan.", fmt(capVal), fmt(Math.round(capVal * 1000)))}</small>
                 ) : null;
               })()}
             </div>
 
             {editingComp.family === "storage" && (
               <details className="tm-details-box">
-                <summary>Keamanan Kesehatan Tangki (Opsional)</summary>
+                <summary>{t("Keamanan Kesehatan Tangki (Opsional)")}</summary>
                 <div className="tm-details-body">
                   {(
                     [
@@ -1016,7 +976,7 @@ export function MobileSolutionsTab({
                     ] as Array<{ key: keyof ComponentHealthSafety; label: string }>
                   ).map((item) => (
                     <div key={item.key} className="tm-field-group">
-                      <span className="tm-label">{item.label}</span>
+                      <span className="tm-label">{t(item.label)}</span>
                       <div className="tm-choice-pills">
                         {(
                           [
@@ -1030,10 +990,9 @@ export function MobileSolutionsTab({
                             type="button"
                             aria-pressed={healthDraft[item.key] === opt.v}
                             onClick={() =>
-                              setHealthDraft({ ...healthDraft, [item.key]: opt.v })
-                            }
+                              setHealthDraft({ ...healthDraft, [item.key]: opt.v })}
                           >
-                            {opt.label}
+                            {t(opt.label)}
                           </button>
                         ))}
                       </div>
@@ -1044,43 +1003,33 @@ export function MobileSolutionsTab({
             )}
 
             <details className="tm-details-box">
-              <summary>Pengaturan Lanjutan (Dasar Angka &amp; Luapan)</summary>
+              <summary>{t("Pengaturan Lanjutan (Dasar Angka & Luapan)")}</summary>
               <div className="tm-details-body">
                 <div className="tm-field-group">
-                  <span className="tm-label">Dasar Angka</span>
+                  <span className="tm-label">{t("Dasar Angka")}</span>
                   <div className="tm-choice-pills">
                     <button
                       type="button"
                       aria-pressed={formDraft.basisMode === "estimate"}
                       onClick={() => setFormDraft({ ...formDraft, basisMode: "estimate" })}
-                    >
-                      Perkiraan Awal
-                    </button>
+                    >{t("Perkiraan Awal")}</button>
                     <button
                       type="button"
                       aria-pressed={formDraft.basisMode === "measured"}
                       onClick={() => setFormDraft({ ...formDraft, basisMode: "measured" })}
-                    >
-                      Harga/Ukuran Pasti
-                    </button>
+                    >{t("Harga/Ukuran Pasti")}</button>
                     <button
                       type="button"
                       aria-pressed={formDraft.basisMode === "unknown"}
                       onClick={() => setFormDraft({ ...formDraft, basisMode: "unknown" })}
-                    >
-                      Kosongkan
-                    </button>
+                    >{t("Kosongkan")}</button>
                   </div>
                   {formDraft.basisMode !== "unknown" && (
                     <input
-                      aria-label="Catatan sumber angka solusi"
+                      aria-label={t("Catatan sumber angka solusi")}
                       value={formDraft.sourceText}
                       onChange={(e) => setFormDraft({ ...formDraft, sourceText: e.target.value })}
-                      placeholder={
-                        formDraft.basisMode === "measured"
-                          ? "Wajib: mis. RAB kontraktor / katalog produk"
-                          : "Opsional: catatan perkiraan awal"
-                      }
+                      placeholder={formDraft.basisMode === "measured" ? t("Wajib: mis. RAB kontraktor / katalog produk") : t("Opsional: catatan perkiraan awal")}
                     />
                   )}
                   {project.scenarios.length > 1 && (
@@ -1089,98 +1038,89 @@ export function MobileSolutionsTab({
                         type="checkbox"
                         checked={formDraft.applyAllScenarios}
                         onChange={(e) =>
-                          setFormDraft({ ...formDraft, applyAllScenarios: e.target.checked })
-                        }
+                          setFormDraft({ ...formDraft, applyAllScenarios: e.target.checked })}
                       />
-                      <span>Terapkan angka kapasitas ini di semua skenario hujan</span>
+                      <span>{t("Terapkan angka kapasitas ini di semua skenario hujan")}</span>
                     </label>
                   )}
                 </div>
 
                 <label className="tm-label">
-                  Jalur pengaliran air
+                  {t("Jalur pengaliran air")}
                   <select
                     value={formDraft.via}
                     onChange={(e) =>
-                      setFormDraft({ ...formDraft, via: e.target.value as Connection["via"] })
-                    }
+                      setFormDraft({ ...formDraft, via: e.target.value as Connection["via"] })}
                   >
-                    <option value="unknown">Belum diperiksa</option>
-                    <option value="gutter-downpipe">Talang / pipa turun</option>
-                    <option value="edge">Tepi atap / permukaan</option>
-                    <option value="drain">Saluran terbuka</option>
-                    <option value="other">Jalur lainnya</option>
+                    <option value="unknown">{t("Belum diperiksa")}</option>
+                    <option value="gutter-downpipe">{t("Talang / pipa turun")}</option>
+                    <option value="edge">{t("Tepi atap / permukaan")}</option>
+                    <option value="drain">{t("Saluran terbuka")}</option>
+                    <option value="other">{t("Jalur lainnya")}</option>
                   </select>
                 </label>
 
                 <label className="tm-label">
-                  Tujuan luapan bila penuh
+                  {t("Tujuan luapan bila penuh")}
                   <select
                     value={formDraft.overflow}
                     onChange={(e) => setFormDraft({ ...formDraft, overflow: e.target.value })}
                   >
-                    <option value="unknown">Belum ditentukan (UNKNOWN)</option>
-                    <option value="drainage">Masuk ke saluran lingkungan</option>
-                    <option value="outside">Keluar persil</option>
+                    <option value="unknown">{t("Belum ditentukan (UNKNOWN)")}</option>
+                    <option value="drainage">{t("Masuk ke saluran lingkungan")}</option>
+                    <option value="outside">{t("Keluar persil")}</option>
                     {project.zones.map((z) => (
-                      <option key={z.id} value={`zone:${z.id}`}>
-                        Dialirkan ke area {z.name}
-                      </option>
+                      <option key={z.id} value={`zone:${z.id}`}>{t("Dialirkan ke area {0}", t(z.name))}</option>
                     ))}
                   </select>
                 </label>
 
                 {editingComp.family === "storage" && (
                   <label className="tm-label">
-                    Rencana pemakaian air tangki
+                    {t("Rencana pemakaian air tangki")}
                     <select
                       value={formDraft.waterUse}
                       onChange={(e) =>
                         setFormDraft({
                           ...formDraft,
                           waterUse: e.target.value as MobileTreatmentDraft["waterUse"],
-                        })
-                      }
+                        })}
                     >
-                      <option value="unknown">Belum diputuskan</option>
-                      <option value="irrigation">Siram tanaman</option>
-                      <option value="cleaning">Cuci halaman / kendaraan</option>
-                      <option value="toilet">Toilet / sanitasi non-minum</option>
-                      <option value="temporary">Tampung sementara lalu buang bertahap</option>
+                      <option value="unknown">{t("Belum diputuskan")}</option>
+                      <option value="irrigation">{t("Siram tanaman")}</option>
+                      <option value="cleaning">{t("Cuci halaman / kendaraan")}</option>
+                      <option value="toilet">{t("Toilet / sanitasi non-minum")}</option>
+                      <option value="temporary">{t("Tampung sementara lalu buang bertahap")}</option>
                     </select>
                   </label>
                 )}
 
                 <label className="tm-label">
-                  Rencana pemeliharaan
+                  {t("Rencana pemeliharaan")}
                   <input
                     value={formDraft.maintenance}
                     onChange={(e) => setFormDraft({ ...formDraft, maintenance: e.target.value })}
-                    placeholder="Mis. Bersihkan saringan tiap 1 bulan"
+                    placeholder={t("Mis. Bersihkan saringan tiap 1 bulan")}
                   />
                 </label>
               </div>
             </details>
 
-            {formError && <p className="tm-error-msg" role="alert">{formError}</p>}
+            {formError && <p className="tm-error-msg" role="alert">{t(formError)}</p>}
           </div>
         </MobileSheet>
       )}
 
       {limitSheetOpen && (
         <MobileSheet
-          title="Batas Biaya & Lahan"
-          subtitle="Kombinasi solusi di atas batas ini otomatis disaring pada tab Paket."
+          title={t("Batas Biaya & Lahan")}
+          subtitle={t("Kombinasi solusi di atas batas ini otomatis disaring pada tab Paket.")}
           onClose={() => setLimitSheetOpen(false)}
-          footer={
-            <button type="button" className="tm-btn-primary tm-btn-block" onClick={handleSaveLimits}>
-              Simpan Batas Rencana
-            </button>
-          }
+          footer={<button type="button" className="tm-btn-primary tm-btn-block" onClick={handleSaveLimits}>{t("Simpan Batas Rencana")}</button>}
         >
           <div className="tm-form-stack">
             <div className="tm-field-group">
-              <label className="tm-label" htmlFor="tm-limit-budget">Batas Anggaran Maksimal (Rp)</label>
+              <label className="tm-label" htmlFor="tm-limit-budget">{t("Batas Anggaran Maksimal (Rp)")}</label>
               <div className="tm-unit-input">
                 <input
                   id="tm-limit-budget"
@@ -1213,7 +1153,7 @@ export function MobileSolutionsTab({
             </div>
 
             <div className="tm-field-group">
-              <label className="tm-label" htmlFor="tm-limit-land">Batas Lahan Solusi (m²)</label>
+              <label className="tm-label" htmlFor="tm-limit-land">{t("Batas Lahan Solusi (m²)")}</label>
               <div className="tm-unit-input">
                 <input
                   id="tm-limit-land"
@@ -1253,9 +1193,7 @@ export function MobileSolutionsTab({
                 ))}
               </div>
               {parcelArea !== null && (
-                <small className="tm-helper-note">
-                  Maksimal sesuai total luas lahan persil: {fmt(parcelArea)} m².
-                </small>
+                <small className="tm-helper-note">{t("Maksimal sesuai total luas lahan persil: {0} m².", fmt(parcelArea))}</small>
               )}
             </div>
 
@@ -1267,11 +1205,9 @@ export function MobileSolutionsTab({
                 setBudgetText("");
                 setLandText("");
               }}
-            >
-              Kosongkan batas rencana
-            </button>
+            >{t("Kosongkan batas rencana")}</button>
 
-            {limitError && <p className="tm-error-msg" role="alert">{limitError}</p>}
+            {limitError && <p className="tm-error-msg" role="alert">{t(limitError)}</p>}
           </div>
         </MobileSheet>
       )}

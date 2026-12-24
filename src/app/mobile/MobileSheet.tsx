@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react";
+import { t } from "../../i18n";
 
 export function MobileSheet({
   title,
@@ -37,7 +38,7 @@ export function MobileSheet({
     <dialog
       ref={ref}
       aria-modal="true"
-      aria-label={title}
+      aria-label={t(title)}
       className={`tm-sheet${tall ? " is-tall" : ""}`}
       onCancel={(e) => {
         e.preventDefault();
@@ -51,10 +52,10 @@ export function MobileSheet({
         <div className="tm-sheet-grab" aria-hidden="true" />
         <header className="tm-sheet-head">
           <div className="tm-sheet-titles">
-            <h2>{title}</h2>
-            {subtitle && <p>{subtitle}</p>}
+            <h2>{t(title)}</h2>
+            {subtitle && <p>{t(subtitle)}</p>}
           </div>
-          <button type="button" className="tm-icon-btn" aria-label="Tutup panel" onClick={onClose}>
+          <button type="button" className="tm-icon-btn" aria-label={t("Tutup panel")} onClick={onClose}>
             <X size={18} weight="bold" aria-hidden="true" />
           </button>
         </header>
@@ -107,7 +108,7 @@ export function MobileCenterModal({
     <dialog
       ref={ref}
       aria-modal="true"
-      aria-label={title}
+      aria-label={t(title)}
       className="tm-center-dialog"
       onCancel={(e) => {
         e.preventDefault();
@@ -120,12 +121,12 @@ export function MobileCenterModal({
       <div className="tm-center-card">
         <header className="tm-center-head">
           <div className="tm-sheet-titles">
-            {kicker && <span className="tm-center-kicker">{kicker}</span>}
-            <h2>{title}</h2>
-            {subtitle && <p>{subtitle}</p>}
+            {kicker && <span className="tm-center-kicker">{t(kicker)}</span>}
+            <h2>{t(title)}</h2>
+            {subtitle && <p>{t(subtitle)}</p>}
           </div>
           {dismissible && onClose && (
-            <button type="button" className="tm-icon-btn" aria-label="Tutup dialog" onClick={onClose}>
+            <button type="button" className="tm-icon-btn" aria-label={t("Tutup dialog")} onClick={onClose}>
               <X size={18} weight="bold" aria-hidden="true" />
             </button>
           )}

@@ -42,6 +42,8 @@ import { MobileSiteRainTab } from "./MobileSiteRainTab";
 import { MobileSolutionsTab } from "./MobileSolutionsTab";
 import { MobilePackagesTab } from "./MobilePackagesTab";
 import { MobileReportTab } from "./MobileReportTab";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { t, useLanguage } from "../../i18n";
 
 export type MobileTab = "home" | "pantau" | "panduan" | "lahan" | "solusi" | "paket" | "laporan";
 
@@ -54,6 +56,16 @@ const TAB_ORDER: Record<MobileTab, number> = {
   paket: 12,
   laporan: 13,
 };
+
+/** Logo above the side menu; tablet and desktop only. */
+function SideBrand() {
+  return (
+    <div className="tm-side-brand" aria-hidden="true">
+      <TirtaMark size={34} />
+      <strong>TIRTA Sehat</strong>
+    </div>
+  );
+}
 
 function MobileNavigatorSheet({
   project,
@@ -72,7 +84,7 @@ function MobileNavigatorSheet({
 }) {
   const navigator = useTirtaNavigator(project, scenario, true);
   return (
-    <MobileSheet title="Panduan TIRTA" tall onClose={onClose}>
+    <MobileSheet title={t("Panduan TIRTA")} tall onClose={onClose}>
       <div className="tm-navigator-wrap">
         <TirtaNavigator
           project={project}
@@ -95,7 +107,7 @@ function MobileNavigatorSheet({
             else if (action.destination === "interventions") onSelectTab("solusi");
             else if (action.destination === "alternatives") onSelectTab("paket");
             else if (action.destination === "impact") onSelectTab("laporan");
-            onToast(fact.why, "info");
+            onToast(t(fact.why), "info");
           }}
         />
       </div>
@@ -116,6 +128,7 @@ export function TirtaMobileApp({
   onLoadDemo: (complete: boolean, uncertainty?: boolean) => Promise<void>;
   onLoadBlank: () => Promise<void>;
 }) {
+  const language = useLanguage();
   const { state } = store;
   const { project, scenario, draft } = state;
 
@@ -172,9 +185,9 @@ export function TirtaMobileApp({
   const updateProject = (nextProject: typeof project, message?: string) => {
     try {
       store.update({ project: nextProject });
-      if (message) showToast(message, "success");
+      if (message) showToast(t(message), "success");
     } catch (cause) {
-      showToast(cause instanceof Error ? cause.message : "Perubahan belum tersimpan.", "warning");
+      showToast(cause instanceof Error ? t(cause.message) : t("Perubahan belum tersimpan."), "warning");
     }
   };
 
@@ -182,13 +195,13 @@ export function TirtaMobileApp({
     await onLoadDemo(complete, uncertainty);
     switchTab("lahan");
     if (uncertainty) {
-      showToast("Perhatikan bagian bertanda Lengkapi.", "info");
+      showToast(t("Perhatikan bagian bertanda Lengkapi."), "info");
     }
   };
 
   const handleLoadBlank = async () => {
     if (!projectName.trim()) {
-      showToast("Isi nama proyek terlebih dahulu.", "warning");
+      showToast(t("Isi nama proyek terlebih dahulu."), "warning");
       return;
     }
     await onLoadBlank();
@@ -210,7 +223,7 @@ export function TirtaMobileApp({
       const warnings = await store.importBackup(file);
       switchTab("lahan");
       setMenuOpen(false);
-      showToast(warnings.join(" ") || "Cadangan proyek dibuka.", "success");
+      showToast(t(warnings.join(" ")) || t("Cadangan proyek dibuka."), "success");
     } catch (cause) {
       showToast(String(cause), "warning");
     }
@@ -220,7 +233,7 @@ export function TirtaMobileApp({
     try {
       const text = await store.exportBackup();
       await downloadBlob(new Blob([text], { type: "application/json" }), "TIRTA-proyek.tirta.json");
-      showToast("Cadangan .tirta.json disimpan.", "success");
+      showToast(t("Cadangan .tirta.json disimpan."), "success");
     } catch (cause) {
       showToast(String(cause), "warning");
     }
@@ -230,7 +243,7 @@ export function TirtaMobileApp({
     try {
       await store.save();
       await store.refresh();
-      showToast("Proyek tersimpan.", "success");
+      showToast(t("Proyek tersimpan."), "success");
       setMenuOpen(false);
     } catch (cause) {
       showToast(String(cause), "warning");
@@ -249,7 +262,7 @@ export function TirtaMobileApp({
 
   const goToStep = (target: "lahan" | "solusi" | "paket" | "laporan") => {
     if (target === "solusi" && !step2Unlocked) {
-      showToast("Selesaikan langkah 1 (Lahan & Hujan) terlebih dahulu.", "warning");
+      showToast(t("Selesaikan langkah 1 (Lahan & Hujan) terlebih dahulu."), "warning");
       return;
     }
     if (target === "paket" && !step3Unlocked) {
@@ -258,18 +271,11 @@ export function TirtaMobileApp({
         state.limits.budget === null || state.limits.land === null;
       const realReason =
         search?.issues[0] ?? search?.excluded[0]?.reasons[0] ?? null;
-      showToast(
-        !hasAnySol
-          ? "Lengkapi minimal 1 solusi di langkah 2 terlebih dahulu."
-          : missingLimits
-            ? "Atur Batas biaya & lahan terlebih dahulu untuk membuka tab Paket."
-            : realReason || "Lengkapi data solusi & batas agar paket bisa dibandingkan.",
-        "warning",
-      );
+      showToast(!hasAnySol ? t("Lengkapi minimal 1 solusi di langkah 2 terlebih dahulu.") : missingLimits ? t("Atur Batas biaya & lahan terlebih dahulu untuk membuka tab Paket.") : realReason || t("Lengkapi data solusi & batas agar paket bisa dibandingkan."), "warning");
       return;
     }
     if (target === "laporan" && !step4Unlocked) {
-      showToast("Pilih satu paket di langkah 3 terlebih dahulu.", "warning");
+      showToast(t("Pilih satu paket di langkah 3 terlebih dahulu."), "warning");
       return;
     }
     switchTab(target);
@@ -303,8 +309,8 @@ export function TirtaMobileApp({
               exit={{ opacity: 0, y: 10 }}
               transition={{ duration: 0.18, ease: MOBILE_EASE }}
             >
-              <span>{toast.text}</span>
-              <button type="button" aria-label="Tutup pemberitahuan" onClick={() => setToast(null)}>
+              <span>{t(toast.text)}</span>
+              <button type="button" aria-label={t("Tutup pemberitahuan")} onClick={() => setToast(null)}>
                 <X size={14} weight="bold" aria-hidden="true" />
               </button>
             </m.div>
@@ -320,55 +326,18 @@ export function TirtaMobileApp({
                 </span>
                 <strong className="tm-pill-title">
                   <MorphText
-                    text={
-                      effectiveTab === "home"
+                    text={effectiveTab === "home"
                         ? "TIRTA"
                         : effectiveTab === "pantau"
                           ? "Pantau 7 Hari"
-                          : "Panduan Siaga"
-                    }
+                          : "Panduan Siaga"}
                   />
                 </strong>
-                <AnimatePresence mode="wait" initial={false}>
-                  {effectiveTab === "home" ? (
-                    <m.span
-                      key="top-home"
-                      className="tm-hub-pill-count"
-                      initial={{ opacity: 0, scale: 0.92 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.92 }}
-                      transition={{ duration: 0.16, ease: MOBILE_EASE }}
-                    >
-                      Siap Pakai
-                    </m.span>
-                  ) : effectiveTab === "pantau" ? (
-                    <m.span
-                      key="top-pantau"
-                      className="tm-hub-pill-count"
-                      initial={{ opacity: 0, scale: 0.92 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.92 }}
-                      transition={{ duration: 0.16, ease: MOBILE_EASE }}
-                    >
-                      {monitorableCount} lokasi
-                    </m.span>
-                  ) : (
-                    <m.span
-                      key="top-panduan"
-                      className="tm-hub-pill-count"
-                      initial={{ opacity: 0, scale: 0.92 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.92 }}
-                      transition={{ duration: 0.16, ease: MOBILE_EASE }}
-                    >
-                      PSN 3M+
-                    </m.span>
-                  )}
-                </AnimatePresence>
+                <LanguageSwitch />
               </div>
             </header>
 
-            <DirectionalPane paneKey={effectiveTab} direction={slideDir}>
+            <DirectionalPane paneKey={`${effectiveTab}-${language}`} direction={slideDir}>
               {effectiveTab === "home" ? (
                 <MobileHomeScreen
                   projectName={projectName}
@@ -382,7 +351,7 @@ export function TirtaMobileApp({
                   }}
                   onDeleteProject={async (id, revision) => {
                     await store.remove(id, revision);
-                    showToast("Proyek dihapus.", "info");
+                    showToast(t("Proyek dihapus."), "info");
                   }}
                   onImportBackup={handleImportBackup}
                   projects={syncedProjects}
@@ -405,7 +374,8 @@ export function TirtaMobileApp({
           )}
             </DirectionalPane>
 
-          <nav className="tm-orb-dock" aria-label="Menu utama TIRTA">
+          <nav className="tm-orb-dock" aria-label={t("Menu utama TIRTA")}>
+            <SideBrand />
             <div className="tm-orb-dock-fade" aria-hidden="true" />
             <svg
               className="tm-orb-dock-svg"
@@ -441,13 +411,13 @@ export function TirtaMobileApp({
                   <span className="tm-step-chip">{monitorableCount}</span>
                 )}
               </span>
-              <span>Pantau</span>
+              <span>{t("Pantau")}</span>
             </button>
 
             <button
               type="button"
               className="tm-orb-center-btn"
-              aria-label="Beranda"
+              aria-label={t("Beranda")}
               data-state={effectiveTab === "home" ? "active" : "dim"}
               aria-current={effectiveTab === "home" ? "page" : undefined}
               onClick={() => switchTab("home")}
@@ -455,6 +425,7 @@ export function TirtaMobileApp({
               <span className="tm-orb-core" aria-hidden="true">
                 <House size={22} weight={effectiveTab === "home" ? "fill" : "duotone"} />
               </span>
+              <span className="tm-side-label" aria-hidden="true">{t("Beranda")}</span>
             </button>
 
             <button
@@ -467,8 +438,11 @@ export function TirtaMobileApp({
               <span className="tm-nav-icon-wrap" aria-hidden="true">
                 <FirstAidKit size={20} weight={effectiveTab === "panduan" ? "fill" : "duotone"} />
               </span>
-              <span>Panduan</span>
+              <span>{t("Panduan")}</span>
             </button>
+            <div className="tm-side-foot">
+              <LanguageSwitch />
+            </div>
           </nav>
         </div>
       ) : (
@@ -478,7 +452,7 @@ export function TirtaMobileApp({
               <button
                 type="button"
                 className="tm-pill-ico-btn is-back"
-                aria-label="Kembali ke beranda proyek"
+                aria-label={t("Kembali ke beranda proyek")}
                 onClick={() => {
                   void store.save();
                   switchTab("home");
@@ -493,10 +467,10 @@ export function TirtaMobileApp({
                 whileTap={{ scale: 0.96 }}
                 transition={{ duration: 0.12 }}
                 onClick={() => setMenuOpen(true)}
-                aria-label="Menu proyek dan cadangan"
+                aria-label={t("Menu proyek dan cadangan")}
               >
                 <span className="tm-save-dot" data-state={store.status} aria-hidden="true" />
-                <strong><MorphText text={project.name} /></strong>
+                <strong><MorphText text={t(project.name)} /></strong>
                 <CaretDown size={13} weight="bold" aria-hidden="true" />
               </m.button>
 
@@ -504,7 +478,7 @@ export function TirtaMobileApp({
                 type="button"
                 className="tm-pill-ico-btn is-nav"
                 onClick={() => setNavigatorOpen(true)}
-                aria-label="Panduan langkah TIRTA"
+                aria-label={t("Panduan langkah TIRTA")}
               >
                 <Compass size={20} weight="duotone" aria-hidden="true" />
               </button>
@@ -512,7 +486,7 @@ export function TirtaMobileApp({
           </header>
 
           <main className="tm-workspace">
-            <DirectionalPane paneKey={effectiveTab} direction={slideDir}>
+            <DirectionalPane paneKey={`${effectiveTab}-${language}`} direction={slideDir}>
               {effectiveTab === "lahan" && (
                 <MobileSiteRainTab
                   project={project}
@@ -545,7 +519,7 @@ export function TirtaMobileApp({
                   scenario={scenario}
                   onSelectScenario={(sid) => store.update({ scenario: sid })}
                   onCommitPlan={(next, msg) => {
-                    updateProject(next, msg);
+                    updateProject(next, t(msg));
                     switchTab("laporan");
                   }}
                   onGoSolutions={() => switchTab("solusi")}
@@ -571,7 +545,8 @@ export function TirtaMobileApp({
             </DirectionalPane>
           </main>
 
-          <nav className="tm-bottom-nav" aria-label="Tahapan perencanaan TIRTA">
+          <nav className="tm-bottom-nav" aria-label={t("Tahapan perencanaan TIRTA")}>
+            <SideBrand />
             <div className="tm-stepper-track" aria-hidden="true">
               <div className="tm-stepper-fill" style={{ width: `${progressPct}%` }} />
             </div>
@@ -602,45 +577,52 @@ export function TirtaMobileApp({
                       ) : state === "locked" ? (
                         <LockSimple size={9} weight="bold" />
                       ) : (
-                        step.num
+                        t(step.num)
                       )}
                     </span>
                   </span>
-                  <span>{step.label}</span>
+                  <span>{t(step.label)}</span>
                 </button>
               );
             })}
+            <div className="tm-side-foot">
+              <LanguageSwitch />
+            </div>
           </nav>
         </div>
       )}
 
       {menuOpen && (
         <MobileSheet
-          title={project.name}
+          title={t(project.name)}
           onClose={() => setMenuOpen(false)}
         >
+          <div className="tm-menu-language">
+            <span>{t("Bahasa")}</span>
+            <LanguageSwitch />
+          </div>
           <div className="tm-list-group">
             <button type="button" className="tm-menu-row" onClick={() => void handleSaveManual()}>
               <FloppyDisk size={19} weight="duotone" aria-hidden="true" />
               <div>
-                <strong>Simpan Proyek</strong>
-                <small>{store.status === "saved" ? "Tersimpan otomatis" : "Menunggu simpan"}</small>
+                <strong>{t("Simpan Proyek")}</strong>
+                <small>{store.status === "saved" ? t("Tersimpan otomatis") : t("Menunggu simpan")}</small>
               </div>
             </button>
 
             <button type="button" className="tm-menu-row" onClick={() => void handleDownloadBackup()}>
               <DownloadSimple size={19} weight="duotone" aria-hidden="true" />
               <div>
-                <strong>Unduh Cadangan (.tirta.json)</strong>
-                <small>Simpan berkas proyek ke perangkat</small>
+                <strong>{t("Unduh Cadangan (.tirta.json)")}</strong>
+                <small>{t("Simpan berkas proyek ke perangkat")}</small>
               </div>
             </button>
 
             <label className="tm-menu-row">
               <FolderOpen size={19} weight="duotone" aria-hidden="true" />
               <div>
-                <strong>Impor Berkas Cadangan</strong>
-                <small>Buka berkas .json sebagai proyek baru</small>
+                <strong>{t("Impor Berkas Cadangan")}</strong>
+                <small>{t("Buka berkas .json sebagai proyek baru")}</small>
               </div>
               <input
                 className="tm-sr-only"
@@ -664,8 +646,8 @@ export function TirtaMobileApp({
             >
               <Stack size={19} weight="duotone" aria-hidden="true" />
               <div>
-                <strong>Beranda Proyek ({store.projects.length})</strong>
-                <small>Buat proyek baru atau pindah proyek</small>
+                <strong>{t("Beranda Proyek ({0})", store.projects.length)}</strong>
+                <small>{t("Buat proyek baru atau pindah proyek")}</small>
               </div>
             </button>
           </div>

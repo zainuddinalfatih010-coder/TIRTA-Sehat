@@ -31,6 +31,7 @@ android/local.properties
 
 # Keep only minimal test fixtures from docs/ and evidence/
 docs/*
+!docs/rancangan.md
 !docs/scientific-revision/
 docs/scientific-revision/*
 !docs/scientific-revision/baseline-fixture.json

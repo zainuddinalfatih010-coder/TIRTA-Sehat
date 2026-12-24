@@ -100,7 +100,7 @@ DESKTOP                                         HP
 ### Cek Jentik
 
 - Halaman ini memakai tempat yang terakhir dibuka. Kalau ada beberapa tempat, pengguna bisa menggantinya. Kota dan riwayat cek disimpan per tempat.
-- Pilih kota, lalu tampil prakiraan hujan 7 hari dari Open-Meteo. Tiap hari digambar sebagai awan kecil dan dua angka: liter tanpa solusi, dan liter kalau solusinya terpasang.
+- Pilih kota, lalu tampil prakiraan hujan 7 hari dari Open-Meteo. Tiap hari digambar sebagai awan kecil dengan milimeternya. Satu hari yang dipilih, awalnya yang paling basah, menampilkan liter tanpa solusi dan liter kalau solusinya terpasang.
 - Daya tampung solusi baru dianggap kosong lagi setelah satu hari hujan di bawah 1 mm. Jadi pada hujan beberapa hari berturut-turut, sisa airnya bertambah.
 - Tanggal cek berikutnya adalah yang paling awal dari: 7 hari setelah cek terakhir, atau sehari setelah rangkaian hujan minimal 20 mm per hari yang berakhir pada atau setelah tanggal cek terakhir. Data hujan 7 hari ke belakang ikut diambil supaya hujan yang baru lewat tetap terhitung. Belum pernah cek berarti hari ini, dan jadwal yang terlewat ditulis "hari ini, terlambat".
 - Pertanyaan cek: ada jentik, ada genangan lebih dari sehari, serta tutup dan kasa tangki rapat (hanya kalau memakai tangki). Kalau ada masalah, langkahnya langsung muncul berdasarkan PSN 3M Plus.
@@ -122,7 +122,7 @@ Rumus, sumber, batasan, privasi, dan tim. Nama anggota diisi oleh tim.
 - **Warna:** merah `#a71d2a`, nila `#14215a`, langit `#101a4c`, biru air `#2c6be0`, putih `#fbfcff`, kunyit `#e8a820`, hijau `#1c7a5a`. Bagian kerja berlatar putih, merah hanya untuk bagian gambar.
 - **Huruf:** Alegreya Sans (lisensi OFL), disimpan di proyek.
 - **Bentuk:** sudut siku dan bidang warna rata. Tanpa gradasi, bayangan, kaca, kartu seragam, atau label hiasan.
-- **Gerak:** hanya sebagai jawaban atas tindakan pengguna, dan berhenti kalau perangkat meminta gerak dikurangi.
+- **Gerak:** satu pembuka singkat di Beranda (hujan naik dari 10 ke 50 mm), selebihnya hanya sebagai jawaban atas tindakan pengguna. Semua gerak berhenti kalau perangkat meminta gerak dikurangi.
 - **Akses:** kontras teks minimal 4,5:1, target sentuh minimal 44 px, fokus terlihat, dan semuanya bisa dipakai dengan keyboard.
 - **Satuan:** liter, bukan m³. Tidak ada istilah persil, koefisien, atau limpasan di layar kerja. Istilah itu hanya ada di Kamus dan Tentang.
 

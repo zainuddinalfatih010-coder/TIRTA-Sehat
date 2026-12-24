@@ -1,117 +1,97 @@
 # TIRTA Sehat
 
-Aplikasi web untuk menghitung air hujan di rumah atau sekolah, membandingkan solusi genangan, dan mengecek jentik setiap 7 hari. Tersedia dalam Bahasa Indonesia dan Inggris.
+Web untuk menghitung air hujan di halaman sekolah atau rumah, memilih solusinya, dan mengingat jadwal cek jentik. Tersedia dalam Bahasa Indonesia dan Inggris.
 
-> **English:** TIRTA Sehat helps households and schools estimate rainwater runoff, compare affordable ways to handle it, and check for mosquito larvae every 7 days. Use the ID/EN switch to change the language.
+> **English:** TIRTA Sehat helps students measure the rain in a school or home yard, choose affordable solutions, and remember to check for mosquito larvae. Use the button in the menu to switch languages.
 
 Karya untuk **IDN IT Fest 2026, Web Design and Development**, tema *Young Innovators, Global Explorers*.
 
+![Beranda TIRTA Sehat: awan Mega Mendung di atas gambar sekolah](docs/gambar/beranda.png)
+
+## Kenapa dibuat
+
+Setelah hujan, orang tahu halamannya tergenang, tetapi jarang tahu **berapa liter** airnya. Tanpa angka itu, sulit memilih solusi yang cukup. TIRTA Sehat mengubah ukuran halaman dan hujan menjadi liter, lalu menunjukkan solusi beserta perkiraan biayanya.
+
+Awan di atas halaman memakai pola batik **Mega Mendung** dari Cirebon. Setiap 10 mm hujan menambah satu lapis awan, jadi motifnya ikut menunjukkan data.
+
 ## Kaitan dengan tema
 
-- **Technology (utama):** halaman 3D yang ikut berubah saat hujan digeser, prakiraan cuaca yang diubah menjadi perkiraan luapan, perbandingan paket, dan laporan PDF. Semua perhitungan berjalan di browser.
-- **Language (pendukung):** seluruh antarmuka tersedia dalam dua bahasa, dan Kamus Air mengajarkan 12 istilah Indonesia-Inggris lengkap dengan pelafalan dan kuis.
+- **Technology (utama):** hitungan air, pilihan paket solusi, dan prakiraan hujan 7 hari yang diubah menjadi liter. Semuanya berjalan di browser.
+- **Language (pendukung):** semua layar tersedia dalam dua bahasa, ditambah Kamus Air berisi 12 istilah dengan suara dan kuis.
 
 ## Fitur
 
-| Halaman | Kegunaan |
+| Halaman | Isinya |
 | --- | --- |
-| Beranda | Membuat, membuka, mengimpor, dan menghapus proyek (dengan konfirmasi), serta mencoba halaman 3D dengan hujan 0 sampai 150 mm |
-| Lahan | Mencatat luas dan jenis permukaan, memilih hujan uji, dan melihat genangannya di halaman 3D |
-| Solusi | Mengatur tangki, sumur resapan, taman hujan, dan biopori beserta kapasitas, biaya, dan luasnya |
-| Paket | Membandingkan kombinasi solusi berdasarkan sisa air, biaya, dan lahan, termasuk grafik biaya dan sisa air |
-| Laporan | Melihat rekomendasi, daftar cek, dan sumber, lalu mengunduh PDF atau membagikan ringkasan |
-| Pantau | Mencatat cek jentik dan genangan setiap 7 hari, dan melihat prakiraan hujan 7 hari untuk 26 kota |
-| Panduan | Langkah setelah hujan, aturan aman tiap solusi, dan Kamus Air dua bahasa |
+| Beranda | Contoh sekolah yang berubah saat hujan digeser, dan daftar tempat yang tersimpan |
+| Hitung | Isi area, lihat airnya, pilih paket Hemat, Seimbang, atau Paling kering, lalu cetak atau bagikan rencananya |
+| Cek Jentik | Tanggal cek berikutnya, prakiraan hujan 7 hari untuk 26 kota, pencatatan hasil, dan langkah kalau ada masalah |
+| Kamus | 12 istilah air Indonesia dan Inggris, suara, dan kuis |
+| Tentang | Rumus, angka, sumber, batasan, dan privasi |
 
-Selain itu:
-
-- Tampilan menyesuaikan HP, tablet, dan desktop.
-- Data proyek tersimpan di perangkat pengguna, tanpa akun dan tanpa server.
-- Tetap bisa dibuka tanpa internet setelah kunjungan pertama. Hanya prakiraan cuaca yang butuh koneksi.
-- Prakiraan baru diminta setelah kota dipilih. Yang dikirim ke Open-Meteo adalah koordinat pusat kota, bukan lokasi pengguna atau data proyek.
+Data disimpan di perangkat pengguna, tanpa akun dan tanpa server. Setelah kunjungan pertama, web tetap bisa dibuka tanpa internet. Hanya prakiraan hujan yang butuh koneksi.
 
 ## Teknologi
 
-React 19, TypeScript, Vite, Zod, Motion, pdfmake, dan IndexedDB. Pengujian memakai Vitest, Playwright, dan axe. Versi Android dibungkus dengan Capacitor.
+JavaScript, React, dan CSS biasa, dibangun dengan Vite. Pustaka yang ikut ke pengguna hanya `react` dan `react-dom`. Pengujian memakai Vitest, Playwright, dan axe.
 
 ## Menjalankan di komputer
 
-Butuh Node.js 22.12 atau lebih baru.
+Butuh [Node.js](https://nodejs.org/) 22.12 atau lebih baru.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Buka <http://127.0.0.1:5173>.
+Lalu buka <http://127.0.0.1:5173>.
+
+## Susunan kode
+
+```text
+src/
+  main.jsx       Titik awal
+  App.jsx        Memilih halaman dan menyimpan data
+  pages/         Satu file untuk setiap halaman
+  components/    Bagian layar yang dipakai ulang, misalnya awan dan penggeser hujan
+  logic/         Hitungan tanpa tampilan
+  data/          Angka dan isi: permukaan, solusi, kota, istilah, sumber
+  text/          Semua tulisan di layar, id.js dan en.js
+  styles/        CSS
+tests/           Tes hitungan (logic) dan tes di browser (browser)
+docs/            Rancangan dan panduan belajar kode
+```
+
+Mau mengubah sesuatu? Mulai dari [docs/belajar-kode.md](docs/belajar-kode.md). Alasan di balik setiap pilihan ada di [docs/rancangan.md](docs/rancangan.md).
 
 ## Pengujian
 
 ```bash
-npm run typecheck   # tipe TypeScript
-npm run lint        # aturan kode
-npm test            # tes perhitungan, data, dan terjemahan
-npm run build       # hasil akhir di folder dist
-npm run test:e2e    # tes di Chrome dan Edge, jalankan setelah build
+npm run lint           # aturan penulisan kode
+npm test               # tes hitungan dan kelengkapan dua bahasa
+npm run build          # versi jadi di folder dist
+npm run test:browser   # tes di Chrome, Edge, dan Firefox, setelah build
 ```
 
-Tes browser memeriksa ukuran layar HP sampai desktop, pergantian bahasa, konfirmasi hapus, halaman 3D, prakiraan cuaca (termasuk saat gagal), kuis, mode offline, dan aksesibilitas (WCAG 2 A/AA, masalah serius dan kritis). Untuk menambahkan Firefox, jalankan `npx playwright install firefox`, lalu setel variabel `E2E_FIREFOX=1`.
+Tes browser butuh Chrome dan Edge terpasang, serta Firefox dari `npx playwright install firefox`. Yang diperiksa: alur dari Beranda sampai Cek Jentik, lebar layar 360 sampai 1920 px, aksesibilitas, keyboard, mode offline, cetak, tautan rusak, dan prakiraan yang gagal dimuat.
 
-## Struktur proyek
+## Memasang di internet
 
-```text
-src/
-  domain/        Perhitungan air, perbandingan paket, dan skrining kesehatan (tanpa kode tampilan)
-  app/
-    mobile/      Kerangka aplikasi dan tujuh halaman utama
-    yard/        Halaman 3D (SVG isometrik) dan penggeser hujan
-    forecast/    Prakiraan hujan 7 hari dari Open-Meteo
-    glossary/    Kamus Air dan kuisnya
-    navigator/   Panduan langkah demi langkah
-    shared/      Penghubung antara perhitungan dan tampilan
-    styles/      Gaya; 19-layering.css untuk HP, 20-desktop.css untuk layar lebar
-  i18n/          Pilihan bahasa dan kamus Inggris
-  report/        Pembuat laporan PDF dan HTML
-  persistence/   Penyimpanan proyek dan berkas cadangan
-e2e/             Tes browser
-public/          Ikon, font, dan header keamanan
-android/         Proyek Android
-```
+Setiap perubahan di branch `main` dites lalu dipasang ke GitHub Pages oleh [.github/workflows/deploy.yml](.github/workflows/deploy.yml). Aktifkan sekali di **Settings > Pages > Source: GitHub Actions**.
 
-Teks Indonesia di kode sekaligus menjadi kunci terjemahan: `t("Simpan Proyek")`. Terjemahannya ada di `src/i18n/en.ts`, dan tes akan gagal jika ada teks yang belum diterjemahkan.
-
-## Memasang di hosting
-
-Aplikasi ini berupa berkas statis dan harus dipasang di alamat utama domain, bukan subfolder.
-
-- **Vercel:** impor repository ini. Pengaturannya sudah ada di `vercel.json`.
-- **Netlify:** perintah build `npm run build`, folder publikasi `dist`. Header dibaca dari `public/_headers`.
-
-## Aplikasi Android
-
-Dengan Android SDK terpasang:
-
-```bash
-npm run build
-npx cap sync android
-cd android
-./gradlew assembleDebug
-```
+Folder `dist` hasil `npm run build` juga bisa dipasang di Vercel atau Netlify tanpa pengaturan tambahan.
 
 ## Batasan
 
-- Hasilnya adalah perkiraan untuk tahap perencanaan, untuk lahan sampai 200 m². Uji tanah dan pemeriksaan tenaga ahli tetap diperlukan sebelum membangun.
-- Skrining kesehatan melihat kondisi lingkungan. Ini bukan diagnosis medis atau uji kualitas air minum.
-- Bentuk dan letak benda di halaman 3D adalah ilustrasi dari luas yang dicatat, bukan hasil ukur.
-- Saat hujan digeser atau diambil dari prakiraan, kapasitas solusi dianggap tetap dan hujan sehari dihitung seolah turun sekaligus.
-- Data contoh "Contoh TIRTA" adalah data simulasi.
-- Berkas laporan PDF dan HTML ditulis dalam Bahasa Indonesia.
-- Pengingat 7 hari otomatis hanya tersedia di aplikasi Android.
+- Hasilnya perkiraan untuk rencana awal. Minta orang yang paham bangunan memeriksa sebelum menggali atau memasang sesuatu.
+- Air yang meresap selama hujan, arah aliran, dan jenis tanah tidak dihitung.
+- Harga solusi adalah perkiraan awal dan bisa diganti di halaman Hitung.
+- Cek jentik bukan diagnosis penyakit.
 
-## Rujukan
+## Sumber dan lisensi
 
-Kementerian Kesehatan RI (PSN 3M Plus dan pencegahan leptospirosis), WHO (kebersihan pemanenan air hujan), dan SNI 03-2415 (koefisien limpasan). Rinciannya ada di halaman Panduan dan Laporan. Data cuaca dari [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+Sumber hitungan dan kesehatan ditulis di halaman Tentang dan di [src/data/sources.js](src/data/sources.js). Data cuaca dari [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Huruf Alegreya Sans memakai SIL Open Font License, salinannya ada di [src/fonts](src/fonts/LICENSE-Alegreya-Sans.txt).
 
 ## Penggunaan AI
 
-Pengembangan aplikasi ini dibantu alat AI, termasuk Claude Code, untuk menulis dan merapikan kode, menerjemahkan antarmuka, serta membuat tes. Aplikasinya sendiri tidak memakai AI: semua angka berasal dari rumus yang bisa diperiksa di `src/domain`.
+Kode, gambar, tulisan, dan tes di proyek ini dibuat dengan bantuan Claude dari Anthropic, dengan arahan dan pemeriksaan tim. Aplikasinya sendiri tidak memakai AI: semua angka berasal dari rumus yang bisa dibaca di [src/logic](src/logic).

@@ -1,13 +1,10 @@
 import { NO_SOLUTIONS, SOLUTION_IDS } from "../data/solutions.js";
 
-/**
- * Nama area di layar. Tanpa nama sendiri, dipakai nama permukaannya, diberi nomor kalau ada yang kembar.
- * kind "short" memakai nama pendek untuk label di gambar.
- */
-export function areaName(areas, area, t, kind = "name") {
+/** Nama area di layar. Tanpa nama sendiri, dipakai nama permukaannya, diberi nomor kalau ada yang kembar. */
+export function areaName(areas, area, t) {
   if (area.name) return area.name;
   const twins = areas.filter((other) => !other.name && other.surface === area.surface);
-  const name = t.surfaces[area.surface][kind];
+  const name = t.surfaces[area.surface].name;
   return twins.length > 1 ? `${name} ${twins.findIndex((other) => other.id === area.id) + 1}` : name;
 }
 

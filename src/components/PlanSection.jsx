@@ -23,7 +23,7 @@ export function PlanSection({ place, balance, shared }) {
 
   return (
     <section className="step" aria-labelledby="step-plan">
-      <h2 id="step-plan"><b>3</b> {t.plan.title}</h2>
+      <h2 id="step-plan">{t.plan.title}</h2>
       {!hasSolutions(place.counts) ? <p>{t.plan.empty}</p> : (
         <>
           <p className="plan-line">{solutionList(place.counts, t, number)}</p>

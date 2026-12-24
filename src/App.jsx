@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Footer, Header, PATHS } from "./components/Header.jsx";
 import { EXAMPLE_AREAS, EXAMPLE_RAIN } from "./data/example.js";
-import { newPlace } from "./logic/places.js";
+import { newId, newPlace } from "./logic/places.js";
 import { decodePlace } from "./logic/shareLink.js";
 import { loadState, saveState } from "./logic/storage.js";
 import { About } from "./pages/About.jsx";
@@ -76,6 +76,11 @@ export function App() {
     setDraft(newPlace(""));
     go("calculator");
   };
+  /** Dari Beranda: luas satu area langsung menjadi tempat baru. */
+  const solveArea = (area, rain) => {
+    addPlace(newPlace("", { rain, areas: [{ id: newId(), name: "", ...area }] }));
+    go("calculator");
+  };
   const removePlace = (id) => {
     const rest = places.filter((place) => place.id !== id);
     update({ places: rest, activeId: saved.activeId === id ? (rest[0]?.id ?? null) : saved.activeId });
@@ -86,7 +91,7 @@ export function App() {
     <TextProvider language={saved.language ?? "id"}>
       <Shell page={route.page} canSave={canSave} onLanguage={(language) => update({ language })}>
         {route.page === "home" && (
-          <Home places={places} onNew={startNew} onOpen={openPlace} onRemove={removePlace} onExample={(name) => { addPlace(examplePlace(name)); go("calculator"); }} />
+          <Home places={places} onSolve={solveArea} onNew={startNew} onOpen={openPlace} onRemove={removePlace} onExample={(name) => { addPlace(examplePlace(name)); go("calculator"); }} />
         )}
         {route.page === "calculator" && shared === undefined && <Calculator key={place.id} place={place} onChange={changePlace} />}
         {route.page === "calculator" && shared && (

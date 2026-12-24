@@ -1,4 +1,4 @@
-// Contoh sekolah di Beranda. Luasnya sama dengan gambar di components/School.jsx.
+// Contoh sekolah yang bisa dibuka dari Beranda.
 export const EXAMPLE_AREAS = [
   { id: "a1", surface: "roof", size: 60 },
   { id: "a2", surface: "paved", size: 68 },

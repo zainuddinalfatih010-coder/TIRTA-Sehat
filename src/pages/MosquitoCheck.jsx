@@ -81,7 +81,7 @@ export function MosquitoCheck({ place, places, onChange, onSelect }) {
         {status === "ready" && week.length > 0 ? <ForecastWeek days={week} today={today} place={place} /> : (
           <div className="week-message" role="status">
             <p>{{ idle: t.check.askCity, loading: t.check.loading }[status] ?? t.check.failed}</p>
-            {(status === "failed" || status === "ready") && <button type="button" className="button light" onClick={retry}>{t.check.retry}</button>}
+            {(status === "failed" || status === "ready") && <button type="button" className="button" onClick={retry}>{t.check.retry}</button>}
           </div>
         )}
         <a className="week-source" href="https://open-meteo.com/">{t.check.weatherSource}</a>

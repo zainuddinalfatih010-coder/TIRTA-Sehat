@@ -2,15 +2,14 @@ import { useState } from "react";
 import { formatDay } from "../logic/dates.js";
 import { hasSolutions } from "../logic/names.js";
 import { useText } from "../text/useText.js";
-import { useSize } from "./useSize.js";
-import { WeekClouds } from "./WeekClouds.jsx";
+import { MegaMendung } from "./MegaMendung.jsx";
+import { layersFor } from "./waterTone.js";
 
 const wettest = (days) => days.reduce((best, day) => (day.rain > best.rain ? day : best));
 
 /** Tujuh hari ke depan. Pilih satu hari untuk melihat airnya tanpa dan dengan solusi. */
 export function ForecastWeek({ days, today, place }) {
   const { t, number, litres, locale } = useText();
-  const [sky, size] = useSize();
   const [chosen, setChosen] = useState("");
   const day = days.find((item) => item.date === chosen) ?? wettest(days);
   const dayName = (date, weekday) => (date === today ? t.check.dayNow : formatDay(date, locale, { weekday }));
@@ -24,7 +23,13 @@ export function ForecastWeek({ days, today, place }) {
 
   return (
     <div className="week">
-      <div className="week-sky" ref={sky}><WeekClouds days={days} width={size.width} height={size.height} /></div>
+      <div className="week-sky">
+        {days.map((item, order) => (
+          <div key={item.date} style={{ "--size": Math.min(1, 0.5 + item.rain / 120) }}>
+            {item.rain >= 1 && <MegaMendung shape={order % 3} layers={layersFor(item.rain)} />}
+          </div>
+        ))}
+      </div>
       <fieldset className="week-days">
         <legend className="visually-hidden">{t.check.week}</legend>
         {days.map((item) => (

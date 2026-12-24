@@ -62,9 +62,9 @@ Menu sama di semua perangkat: logo (Beranda), Hitung, Cek Jentik, Kamus, dan ID/
 
 ### Beranda
 
-- Kalimat utama berubah mengikuti penggeser: "Hujan 50 mm di sekolah ini menyisakan 6.315 liter air."
-- Gambar sekolah berlabel **Contoh**. Tombol "Pasang solusi" memakai paket Seimbang dari aplikasi sendiri, jadi angkanya selalu sama dengan halaman Hitung.
-- Tombol utama: "Hitung halamanku". Kalau sudah ada tempat tersimpan, daftarnya muncul lebih dulu, lengkap dengan buka dan hapus. Hapus selalu minta konfirmasi.
+- Layar pertama adalah satu kalimat yang bisa diisi: "**Atap** seluas **60** m² kena **hujan lebat**". Jawabannya langsung keluar di bawahnya dalam liter, dengan pembanding galon air minum.
+- Tombol "Cari solusinya" menyimpan area itu sebagai tempat baru dan membuka halaman Hitung. Jadi satu area saja sudah cukup untuk mulai.
+- Di bawahnya ada contoh sekolah yang siap dibuka. Kalau sudah ada tempat tersimpan, daftarnya muncul di sana, lengkap dengan buka dan hapus. Hapus selalu minta konfirmasi.
 
 ### Hitung
 
@@ -73,18 +73,17 @@ Satu halaman, tiga bagian, tanpa langkah yang terkunci. Hasil muncul sejak area 
 ```text
 DESKTOP                                         HP
 ┌ TIRTA   Hitung  Cek Jentik  Kamus  ID/EN ┐    ┌ TIRTA Hitung Cek Kamus EN ┐
-│ awan mengikuti hujan │ Halaman SMA 1     │    │ awan                      │
-│                      │ 1 Area            │    │ 1.550 liter tersisa       │
-│ 1.550 liter tersisa  │   Atap      60 m² │    │ [balok Atap]              │
-│                      │   + Tambah area   │    │ hujan ──●────── 50 mm     │
-│ [balok Atap]         │ 2 Solusi          │    ├───────────────────────────┤
-│                      │   Tangki   1 unit │    │ 1 Area                    │
-│ hujan ──●──── 50 mm  │ 3 Rencana         │    │ 2 Solusi                  │
-└──────────────────────┴───────────────────┘    │ 3 Rencana                 │
+│ 1.173 liter tersisa  │ SMA Negeri 1      │    │ 1.173 liter tersisa       │
+│ ████████░░ ditahan   │ Area              │    │ ████████░░ ditahan        │
+│                      │   Atap      60 m² │    │ hujan ──●────── 50 mm     │
+│ hujan ──●──── 50 mm  │   + Tambah area   │    ├───────────────────────────┤
+│                      │ Solusi            │    │ Area                      │
+│ awan mengikuti hujan │ Rencana           │    │ Solusi                    │
+└──────────────────────┴───────────────────┘    │ Rencana                   │
                                                 └───────────────────────────┘
 ```
 
-1. **Area.** Pilih permukaan (Atap, Beton atau aspal, Paving berpori, Tanah, Taman atau rumput), lalu isi luas, atau panjang kali lebar. Nama terisi otomatis dan boleh diganti.
+1. **Area.** Pilih permukaan (Atap, Beton atau aspal, Paving berpori, Tanah, Taman atau rumput), lalu isi luas. Yang belum tahu luasnya bisa membuka isian panjang dan lebar. Nama terisi otomatis dan boleh diganti saat mengubah area.
 2. **Solusi.** Ada tiga paket siap pakai:
    - **Hemat:** paket termurah yang menahan paling sedikit 50% air.
    - **Seimbang:** paket termurah yang menahan paling sedikit 80%.
@@ -93,7 +92,7 @@ DESKTOP                                         HP
    Paket yang isinya sama, atau yang lebih mahal tanpa menahan lebih banyak air, tidak ditampilkan. Kalau target tidak tercapai, aplikasi menulis persentase terbaik yang bisa dicapai. Pada hujan 0 mm, bagian ini meminta pengguna menggeser hujan dulu. Pengguna boleh mengubah jumlah dan harga, atau menyusun sendiri dari nol.
 3. **Rencana.** Ringkasan solusi, biaya, sisa air, dan syarat aman tiap solusi. Tombolnya "Cetak atau simpan PDF" dan "Salin tautan".
 
-**Gambar balok:** satu area menjadi satu balok terpisah. Luas atas balok sebanding dengan m², dan genangannya sebanding dengan sisa liter. Balok tidak pernah disambung supaya tidak dikira denah. Nama dan liter juga ditulis sebagai teks.
+**Tanpa gambar halaman.** Hitungan hanya memakai luas, jenis permukaan, dan hujan. Bentuk halaman pengguna tidak diketahui, jadi menggambarnya malah bisa dikira denah asli.
 
 **Tautan bersama:** nama tempat, area, solusi, harga yang diubah, dan hujan disimpan di bagian alamat setelah tanda #, jadi tidak dikirim ke server. Penerima melihat rencana itu dulu, lalu memilih "Simpan ke perangkatku". Datanya sendiri tidak ditimpa. Tautan rusak menampilkan pesan dan tombol ke Beranda.
 
@@ -118,11 +117,12 @@ Rumus, sumber, batasan, privasi, dan tim. Nama anggota diisi oleh tim.
 
 ## 5. Tampilan: Mega Mendung
 
-- **Ide utama:** awan batik Cirebon di atas halaman. Setiap 10 mm hujan menambah satu lapis, dibulatkan ke atas. Hanya hujan 0 mm yang langitnya bersih.
-- **Warna:** merah `#a71d2a`, nila `#14215a`, langit `#101a4c`, biru air `#2c6be0`, putih `#fbfcff`, kunyit `#e8a820`, hijau `#1c7a5a`. Bagian kerja berlatar putih, merah hanya untuk bagian gambar.
-- **Huruf:** Alegreya Sans (lisensi OFL), disimpan di proyek.
-- **Bentuk:** sudut siku dan bidang warna rata. Tanpa gradasi, bayangan, kaca, kartu seragam, atau label hiasan.
-- **Gerak:** satu pembuka singkat di Beranda (hujan naik dari 10 ke 50 mm), selebihnya hanya sebagai jawaban atas tindakan pengguna. Semua gerak berhenti kalau perangkat meminta gerak dikurangi.
+- **Rasa yang dicari:** bersih, sederhana, elegan, dan modern. Satu hal besar di tiap layar, sisanya tenang.
+- **Ide utama:** satu awan batik Cirebon. Setiap 10 mm hujan menambah satu lapis warna, dibulatkan ke atas. Hanya hujan 0 mm yang tanpa awan.
+- **Warna:** putih `#ffffff`, tinta `#111c3d`, biru nila `#2a48ad` untuk semua yang bisa ditekan, dan biru pucat `#f3f7fd` untuk bidang hasil. Merah dan hijau hanya untuk salah, benar, dan hapus.
+- **Huruf:** Plus Jakarta Sans, buatan perancang Indonesia (lisensi OFL), disimpan di proyek. Angka besar memakai ketebalan sedang, bukan tebal.
+- **Bentuk:** sudut melengkung kecil pada tombol dan isian, garis tipis sebagai pemisah. Tanpa gradasi, bayangan, kaca, atau label hiasan.
+- **Gerak:** hanya sebagai jawaban atas tindakan pengguna. Semua gerak berhenti kalau perangkat meminta gerak dikurangi.
 - **Akses:** kontras teks minimal 4,5:1, target sentuh minimal 44 px, fokus terlihat, dan semuanya bisa dipakai dengan keyboard.
 - **Satuan:** liter, bukan m³. Tidak ada istilah persil, koefisien, atau limpasan di layar kerja. Istilah itu hanya ada di Kamus dan Tentang.
 
@@ -157,7 +157,7 @@ Harga adalah perkiraan awal, bukan hasil survei. Aplikasi menulisnya begitu, dan
 
 - Tangki hanya menampung air atap dan dihitung lebih dulu.
 - Solusi lain menampung sisa air dari area mana pun, dengan anggapan air dialirkan ke sana. Rencana menulis syarat ini supaya pengguna mengecek salurannya.
-- Air yang ditampung tidak pernah melebihi daya tampung atau air yang ada. Sisa air dibagi rata menurut porsi tiap area untuk menggambar genangan.
+- Air yang ditampung tidak pernah melebihi daya tampung atau air yang ada.
 - Sumur dan biopori tidak bisa dipasang di atap. Sumur paling banyak satu per 20 m² area selain atap. Taman hujan tidak melebihi luas Tanah ditambah Taman. Biopori paling banyak satu per m² area selain atap. Aturan ini juga berlaku saat pengguna menyusun sendiri.
 - Paket otomatis mencoba paling banyak 20 tangki, 50 sumur, 50 m² taman hujan, dan 20 biopori, lalu memilih menurut harga yang berlaku, termasuk harga yang sudah diubah pengguna.
 - Paket dihitung untuk hujan yang sedang dipilih. Paket yang sudah dipakai tidak berubah sendiri saat hujan digeser.
@@ -179,7 +179,7 @@ src/
   main.jsx            Titik awal
   App.jsx             Menu dan pemilihan halaman
   pages/              Satu file per halaman: Home, Calculator, MosquitoCheck, Glossary, About
-  components/         Bagian yang dipakai ulang: awan, balok, penggeser hujan, dialog
+  components/         Bagian yang dipakai ulang: kalimat isian, awan, penggeser hujan, dialog
   logic/              Fungsi murni tanpa tampilan: water, packages, forecast, schedule, shareLink, storage
   data/               Angka dan isi: surfaces, solutions, cities, terms, example, sources
   text/               id.js dan en.js
@@ -223,4 +223,4 @@ Kalau waktunya mepet, yang dilepas lebih dulu adalah kalender, lalu mode offline
 
 ## 10. Diserahkan ke pembuat
 
-Ukuran huruf dan jarak yang tepat, bentuk detail awan dan balok, susunan komponen kecil, kalimat di layar selama artinya sama, dan alat uji.
+Ukuran huruf dan jarak yang tepat, bentuk detail awan, susunan komponen kecil, kalimat di layar selama artinya sama, dan alat uji.

@@ -29,21 +29,10 @@ export function waterBalance(areas, room, rain) {
 
   const heldBy = { tank: Math.min(room.tank, roofWater) };
   let rest = total - heldBy.tank;
-  const afterTanks = rest;
   for (const id of ["well", "garden", "biopore"]) {
     heldBy[id] = Math.min(room[id], rest);
     rest -= heldBy[id];
   }
 
-  // Untuk gambar genangan: sisa air dibagi menurut porsi tiap area.
-  const roofShare = roofWater > 0 ? 1 - heldBy.tank / roofWater : 0;
-  const otherShare = afterTanks > 0 ? rest / afterTanks : 0;
-  const leftByArea = Object.fromEntries(
-    areas.map((area) => {
-      const water = areaWater(area, rain) * (area.surface === "roof" ? roofShare : 1);
-      return [area.id, water * otherShare];
-    }),
-  );
-
-  return { total, held: total - rest, left: rest, heldBy, leftByArea };
+  return { total, held: total - rest, left: rest, heldBy };
 }

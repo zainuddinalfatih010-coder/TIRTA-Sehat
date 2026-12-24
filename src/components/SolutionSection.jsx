@@ -19,7 +19,7 @@ export function SolutionSection({ place, onChange }) {
 
   return (
     <section className="step" aria-labelledby="step-solutions">
-      <h2 id="step-solutions"><b>2</b> {t.packs.title}</h2>
+      <h2 id="step-solutions">{t.packs.title}</h2>
       {areas.length === 0 && <p>{t.packs.needArea}</p>}
       {areas.length > 0 && rain === 0 && <p>{t.packs.needRain}</p>}
       {best && (

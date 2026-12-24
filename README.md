@@ -6,13 +6,13 @@ Web untuk menghitung air hujan di halaman sekolah atau rumah, memilih solusinya,
 
 Karya untuk **IDN IT Fest 2026, Web Design and Development**, tema *Young Innovators, Global Explorers*.
 
-![Beranda TIRTA Sehat: awan Mega Mendung di atas gambar sekolah](docs/gambar/beranda.png)
+![Beranda TIRTA Sehat: satu kalimat isian, jawabannya dalam liter, dan awan Mega Mendung](docs/gambar/beranda.png)
 
 ## Kenapa dibuat
 
-Setelah hujan, orang tahu halamannya tergenang, tetapi jarang tahu **berapa liter** airnya. Tanpa angka itu, sulit memilih solusi yang cukup. TIRTA Sehat mengubah ukuran halaman dan hujan menjadi liter, lalu menunjukkan solusi beserta perkiraan biayanya.
+Setelah hujan, orang tahu halamannya tergenang, tetapi jarang tahu **berapa liter** airnya. Tanpa angka itu, sulit memilih solusi yang cukup. Di TIRTA Sehat cukup pilih permukaan dan ketik luasnya, literannya langsung keluar, lalu menunjukkan solusi beserta perkiraan biayanya.
 
-Awan di atas halaman memakai pola batik **Mega Mendung** dari Cirebon. Setiap 10 mm hujan menambah satu lapis awan, jadi motifnya ikut menunjukkan data.
+Awannya memakai pola batik **Mega Mendung** dari Cirebon. Setiap 10 mm hujan menambah satu lapis warna, jadi motifnya ikut menunjukkan data.
 
 ## Kaitan dengan tema
 
@@ -23,7 +23,7 @@ Awan di atas halaman memakai pola batik **Mega Mendung** dari Cirebon. Setiap 10
 
 | Halaman | Isinya |
 | --- | --- |
-| Beranda | Contoh sekolah yang berubah saat hujan digeser, dan daftar tempat yang tersimpan |
+| Beranda | Satu kalimat isian yang langsung menjawab dalam liter, contoh sekolah, dan daftar tempat yang tersimpan |
 | Hitung | Isi area, lihat airnya, pilih paket Hemat, Seimbang, atau Paling kering, lalu cetak atau bagikan rencananya |
 | Cek Jentik | Tanggal cek berikutnya, prakiraan hujan 7 hari untuk 26 kota, pencatatan hasil, dan langkah kalau ada masalah |
 | Kamus | 12 istilah air Indonesia dan Inggris, suara, dan kuis |
@@ -90,7 +90,7 @@ Folder `dist` hasil `npm run build` juga bisa dipasang di Vercel atau Netlify ta
 
 ## Sumber dan lisensi
 
-Sumber hitungan dan kesehatan ditulis di halaman Tentang dan di [src/data/sources.js](src/data/sources.js). Data cuaca dari [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Huruf Alegreya Sans memakai SIL Open Font License, salinannya ada di [src/fonts](src/fonts/LICENSE-Alegreya-Sans.txt).
+Sumber hitungan dan kesehatan ditulis di halaman Tentang dan di [src/data/sources.js](src/data/sources.js). Data cuaca dari [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Huruf Plus Jakarta Sans memakai SIL Open Font License, salinannya ada di [src/fonts](src/fonts/LICENSE-Plus-Jakarta-Sans.txt).
 
 ## Penggunaan AI
 

@@ -1,0 +1,41 @@
+/* Kamus Air dan kuisnya */
+
+.glossary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); min-height: calc(100svh - var(--header)); }
+.word { display: grid; align-content: center; gap: 28px; padding: 48px var(--edge); background: var(--air-pucat); }
+.word h2 { font-size: clamp(54px, 8.4vw, 136px); line-height: 0.98; overflow-wrap: anywhere; }
+.word-pair { margin: 8px 0 20px; font-size: clamp(24px, 2.6vw, 38px); font-weight: 700; color: var(--air); }
+.word p { max-width: 52ch; }
+.word > div > p:not(.word-pair) { font-size: 22px; }
+.word blockquote { margin-top: 20px; padding-left: 18px; border-left: 6px solid var(--merah); }
+.word blockquote p:first-child { font-size: 22px; font-weight: 700; }
+
+.word-list { position: relative; padding: 28px clamp(16px, 2.4vw, 36px) 48px; }
+.word-list legend { float: left; width: 100%; margin-bottom: 12px; font-size: 24px; font-weight: 900; }
+.word-list label { display: block; clear: both; border-bottom: 2px solid var(--garis); cursor: pointer; }
+.word-list input { position: absolute; opacity: 0; pointer-events: none; }
+.word-list label > span { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; min-height: 48px; padding: 6px 10px; line-height: 1.25; }
+.word-list label:hover > span { background: var(--air-pucat); }
+.word-list :checked + span { background: var(--nila) !important; color: var(--putih); }
+.word-list :focus-visible + span { outline: 3px solid var(--nila); outline-offset: 2px; }
+
+.quiz { display: grid; grid-template-columns: minmax(0, 900px); align-content: center; justify-items: start; gap: 18px; min-height: calc(100svh - var(--header)); padding: 48px var(--edge); background: var(--air-pucat); }
+.quiz h1 { font-size: clamp(30px, 3.4vw, 46px); }
+.quiz-end h1 { font-size: clamp(48px, 8vw, 110px); }
+.quiz-meaning { font-size: clamp(24px, 2.8vw, 36px); line-height: 1.25; }
+.quiz-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.quiz-choices button { min-height: 84px; padding: 10px; border: 2px solid var(--nila); background: var(--putih); font-size: 23px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; cursor: pointer; }
+.quiz-choices button:hover { background: #fff; box-shadow: inset 0 0 0 2px var(--nila); }
+.quiz-choices button[aria-disabled="true"] { box-shadow: none; cursor: default; }
+.quiz-choices .right { background: var(--hijau) !important; border-color: var(--hijau); color: var(--putih); }
+.quiz-choices .wrong { background: var(--merah) !important; border-color: var(--merah); color: var(--putih); }
+.quiz-result { min-height: 1.5em; font-size: 21px; font-weight: 700; }
+
+@media (max-width: 900px) {
+  .glossary { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .word { padding-block: 40px; min-height: 400px; }
+  .quiz { align-content: start; }
+}
+@media (max-width: 560px) {
+  .quiz-choices { grid-template-columns: 1fr; }
+  .quiz-choices button { min-height: 58px; }
+}

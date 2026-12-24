@@ -1,0 +1,110 @@
+/* Warna, huruf, dan bentuk dasar yang dipakai semua halaman. */
+
+@font-face { font-family: "Alegreya Sans"; src: url("../fonts/alegreya-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("../fonts/alegreya-sans-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("../fonts/alegreya-sans-900.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+
+:root {
+  --merah: #a71d2a;
+  --merah-tua: #7b111c;
+  --nila: #14215a;
+  --langit: #101a4c;
+  --air: #2b62c9;
+  --air-pucat: #dcebfb;
+  --putih: #fbfcff;
+  --kunyit: #e8a820;
+  --hijau: #1c7a5a;
+  --garis: #b9c6e4;
+  --teks-lembut: #46527f;
+
+  --focus: var(--nila);
+  --header: 64px;
+  --edge: clamp(16px, 4.4vw, 72px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font: 500 18px/1.5 "Alegreya Sans", "Segoe UI", sans-serif; scroll-padding-top: calc(var(--header) + 16px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--putih);
+  color: var(--nila);
+  /* Dipisah dari "font" di html, karena singkatan itu mengembalikan bentuk angka ke bawaan. */
+  font-variant-numeric: lining-nums;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, fieldset { margin: 0; padding: 0; }
+h1, h2, h3 { font-weight: 900; line-height: 1.1; text-wrap: balance; }
+h2 { font-size: clamp(26px, 2.4vw, 34px); }
+h3 { font-size: 21px; }
+p { text-wrap: pretty; overflow-wrap: anywhere; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+legend { padding: 0; }
+svg { display: block; }
+strong { font-weight: 700; }
+input, button, select { font-family: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; color: inherit; font-variant-numeric: inherit; border-radius: 0; }
+main { outline: none; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.skip { position: fixed; z-index: 20; left: 8px; top: 8px; padding: 10px 16px; border: 0; background: var(--putih); color: var(--nila); transform: translateY(-80px); }
+.skip:focus { transform: none; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 8px 18px;
+  border: 2px solid var(--nila); background: transparent; color: var(--nila);
+  font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer;
+}
+.button:hover { background: var(--air-pucat); }
+.button:active { transform: translateY(1px); }
+.button.solid { background: var(--nila); color: var(--putih); }
+.button.solid:hover { background: #22358a; border-color: #22358a; }
+.button.light { background: var(--putih); border-color: var(--putih); }
+.button.light:hover { background: var(--air-pucat); border-color: var(--air-pucat); }
+.button.on-red { border-color: var(--putih); color: var(--putih); }
+.button.on-red:hover { background: var(--merah-tua); }
+.button.danger { background: var(--merah); border-color: var(--merah); color: var(--putih); }
+.button.danger:hover { background: var(--merah-tua); border-color: var(--merah-tua); }
+
+.link { padding: 10px 0; border: 0; background: none; color: var(--nila); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
+.link:hover { color: var(--air); }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+
+.header { position: sticky; top: 0; z-index: 10; display: flex; align-items: stretch; height: var(--header); padding: 0 var(--edge); background: var(--nila); color: var(--putih); --focus: var(--kunyit); }
+.header a, .header button { display: flex; align-items: center; padding: 0 clamp(8px, 1.4vw, 20px); border: 0; background: none; color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.header a:hover, .header button:hover { background: var(--langit); }
+.header nav { display: flex; margin-left: auto; }
+.header nav a[aria-current] { box-shadow: inset 0 -5px 0 var(--putih); }
+.header .logo { margin-left: calc(-1 * clamp(8px, 1.4vw, 20px)); font-size: 25px; font-weight: 900; }
+.header .logo span, .menu-more { white-space: pre; }
+.menu-short { display: none; }
+.header :focus-visible { outline-offset: -4px; }
+
+.footer { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 32px; padding: 28px var(--edge); background: var(--nila); color: var(--putih); --focus: var(--kunyit); }
+.footer strong { font-size: 22px; font-weight: 900; }
+.footer a { padding: 10px 0; color: inherit; font-weight: 700; text-underline-offset: 4px; }
+
+.storage-off { padding: 12px var(--edge); background: var(--kunyit); color: var(--langit); font-weight: 700; }
+
+.message-page { display: grid; justify-items: start; align-content: center; gap: 20px; min-height: 60vh; padding: 48px var(--edge); }
+.message-page h1 { font-size: clamp(36px, 5vw, 60px); }
+
+@media (max-width: 720px) {
+  :root { --header: 56px; }
+  html { font-size: 17px; }
+  .header a, .header button { padding: 0 9px; font-size: 17px; }
+  .header .logo { margin-left: -9px; font-size: 21px; }
+  .header .logo span, .menu-more { display: none; }
+  .menu-short { display: inline; }
+  .header button { margin-right: -9px; min-width: 44px; justify-content: center; }
+  .footer { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

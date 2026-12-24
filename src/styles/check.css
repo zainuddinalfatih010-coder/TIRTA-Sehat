@@ -1,0 +1,58 @@
+/* Halaman Cek Jentik */
+
+.check-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 340px); align-items: end; gap: 28px clamp(24px, 6vw, 96px); padding: clamp(32px, 5vw, 64px) var(--edge); }
+.check-top h1 { max-width: 16ch; font-size: clamp(38px, 5.4vw, 84px); line-height: 1; }
+.check-top p { max-width: 56ch; margin: 14px 0 18px; font-size: 20px; }
+.check-pick { display: grid; gap: 14px; }
+
+.check-week { position: relative; padding-bottom: 20px; background: var(--merah); color: var(--putih); --focus: var(--putih); }
+.week { padding: 0 var(--edge); }
+/* Hanya tepi atas yang dipotong, supaya awan seperti menggantung dari garis atas. */
+.week-sky { height: clamp(100px, 10.5vw, 160px); clip-path: inset(0 -100vw -100px); }
+.week-clouds { overflow: visible; }
+.week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.week-days legend { position: absolute; }
+.week-days label { display: grid; cursor: pointer; }
+.week-days input { position: absolute; opacity: 0; pointer-events: none; }
+.week-days span { display: grid; justify-items: center; padding: 10px 2px 12px; border-top: 4px solid transparent; line-height: 1.25; text-align: center; }
+.week-days strong { font-size: clamp(24px, 3.6vw, 52px); font-weight: 900; line-height: 1; margin-bottom: 4px; }
+.week-days small { font-size: 0.42em; font-weight: 700; }
+.week-days em { font-style: normal; font-size: 16px; }
+.week-days label:hover span { background: var(--merah-tua); }
+.week-days :checked + span { border-color: var(--putih); background: var(--merah-tua); }
+.week-days :focus-visible + span { outline: 3px solid var(--putih); outline-offset: -5px; }
+.week-line { min-height: 3em; max-width: 70ch; padding: 16px 0 0; font-size: 21px; font-weight: 700; }
+.week-source { display: inline-block; margin: 0 var(--edge); padding: 10px 0; color: inherit; font-size: 16px; text-underline-offset: 3px; }
+.week-message { display: grid; justify-items: start; align-content: center; gap: 16px; min-height: 260px; padding: 32px var(--edge) 12px; }
+.week-message p { max-width: 26ch; font-size: clamp(24px, 3vw, 38px); font-weight: 700; line-height: 1.2; }
+
+.check-work { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px clamp(24px, 6vw, 96px); padding: 56px var(--edge) 72px; }
+.check-form { display: grid; align-content: start; justify-items: start; gap: 22px; }
+.yes-no { position: relative; display: flex; flex-wrap: wrap; gap: 0; }
+.yes-no legend { margin-bottom: 8px; font-size: 20px; font-weight: 700; }
+.yes-no label { display: grid; cursor: pointer; }
+.yes-no label + label { margin-left: -2px; }
+.yes-no input { position: absolute; opacity: 0; pointer-events: none; }
+.yes-no span { display: grid; place-items: center; min-width: 104px; min-height: 46px; border: 2px solid var(--nila); font-weight: 700; }
+.yes-no :checked + span { background: var(--nila); color: var(--putih); }
+.yes-no :focus-visible + span { outline: 3px solid var(--nila); outline-offset: 3px; }
+.check-safe { font-size: 21px; font-weight: 700; color: var(--hijau); }
+.check-steps { padding: 18px; background: var(--air-pucat); }
+.check-steps ul { display: grid; gap: 10px; margin: 10px 0; }
+.history { margin-top: 16px; border-top: 2px solid var(--nila); }
+.history li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 12px 0; border-bottom: 2px solid var(--garis); }
+.history span { color: var(--hijau); font-weight: 700; }
+.history .problem span { color: var(--merah); }
+
+@media (max-width: 900px) {
+  .check-top, .check-work { grid-template-columns: minmax(0, 1fr); }
+  .check-work { padding-block: 40px 56px; }
+  .week { padding: 0 6px; }
+  .week-sky { height: 92px; }
+  .week-line { padding-inline: 10px; font-size: 19px; }
+}
+@media (max-width: 560px) {
+  .week-days { font-size: 16px; }
+  .week-days small { display: block; font-size: 14px; }
+  .week-days em { font-size: 14px; }
+}

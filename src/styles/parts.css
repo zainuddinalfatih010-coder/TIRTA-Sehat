@@ -1,0 +1,23 @@
+/* Bagian kecil yang dipakai di beberapa halaman. */
+
+.field { display: grid; gap: 6px; font-weight: 700; }
+.field input, .field select, .place-name input { width: 100%; min-height: 48px; padding: 8px 12px; border: 2px solid var(--nila); background: #fff; font-weight: 500; }
+.field input[aria-invalid="true"] { border-color: var(--merah); }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.fields > :only-child { grid-column: 1 / -1; }
+.error { color: var(--merah); font-weight: 700; }
+.error:empty { display: none; }
+
+.rain-slider { display: grid; gap: 4px; }
+.rain-slider-text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.rain-slider output { font-weight: 700; }
+.rain-slider input { --track: linear-gradient(to right, var(--putih) var(--fill), var(--merah-tua) var(--fill)); width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; appearance: none; }
+.rain-slider input::-webkit-slider-runnable-track { height: 10px; background: var(--track); }
+.rain-slider input::-moz-range-track { height: 10px; background: var(--track); }
+.rain-slider input::-webkit-slider-thumb { width: 22px; height: 38px; margin-top: -14px; border: 3px solid var(--putih); background: var(--nila); appearance: none; }
+.rain-slider input::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 38px; border: 3px solid var(--putih); border-radius: 0; background: var(--nila); }
+
+.dialog { width: min(460px, calc(100vw - 32px)); padding: 28px; border: 3px solid var(--nila); background: var(--putih); color: var(--nila); }
+.dialog::backdrop { background: rgb(16 26 76 / 0.72); }
+.dialog h2 { margin-bottom: 10px; overflow-wrap: anywhere; }
+.dialog .actions { margin-top: 24px; }

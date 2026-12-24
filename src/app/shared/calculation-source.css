@@ -19,8 +19,7 @@
   list-style: disclosure-closed inside;
 }
 .calculation-source.calculation-source[open] > summary { list-style-type: disclosure-open; }
-.calculation-source.calculation-source > summary::after,
-.source-note[open] .calculation-source > summary::after { content: none; }
+.calculation-source.calculation-source > summary::after { content: none; }
 .calculation-source > summary:focus-visible {
   outline: 2px solid #355fc9;
   outline-offset: 3px;

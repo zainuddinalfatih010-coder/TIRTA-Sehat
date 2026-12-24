@@ -1,5 +1,5 @@
 /* Live analytical marks share the Bidang Air workplane; no chart images. */
-.bidang-air .scientific-chart { width:100%; min-width:0; }
+
 .scientific-chart svg { display:block; width:100%; height:auto; overflow:visible; }
 .scientific-chart .plot-label { font-size:14px; font-weight:600; fill:#234c62; }
 .scientific-chart .plot-value { font-size:16px; font-weight:700; fill:#123e56; }
@@ -45,40 +45,40 @@
 .scenario-readings small { display:block; margin-top:4px; color:#476a7b; font-size:13px; }
 .scenario-readings strong { font-size:14px; max-width:105px; }
 .chart-footnote { font-size:13px; line-height:1.6; color:#45697c; margin-bottom:0; }
-.bidang-air .rain-split { display:block; margin:18px 0 8px; }
-.bidang-air .rain-split .volume-chart { padding:0; }
 
-.bidang-air .contribution-scale { display:flex; justify-content:space-between; font-size:13px; color:#45697c; padding:5px 0 9px; }
-.bidang-air .contribution-list { max-height:500px; overflow-y:auto; scrollbar-width:thin; padding-right:4px; }
-.bidang-air .contribution-name { overflow-wrap:anywhere; }
-.bidang-air .contribution-list button { min-height:76px; }
-.bidang-air .contribution-track { height:12px; background:#dcebf2; }
-.bidang-air .contribution-track > span { height:12px; border-radius:0 6px 6px 0; }
-.bidang-air .alternative:focus { outline:3px solid #007eaa; outline-offset:-3px; }
-.bidang-air .water-partition { min-width:0; }
-.bidang-air .partition-caption { margin-bottom:20px; }
-.bidang-air .intervention-preview .volume-chart { border-top:1px solid #9ec8db; padding-top:20px; }
-.bidang-air .decision-canvas { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @media (max-width:1120px) {
- .bidang-air .rain-layout { grid-template-columns:300px minmax(0,1fr); gap:24px; }
+ 
  .volume-legend { grid-template-columns:1fr; }
- .bidang-air .decision-canvas { grid-template-columns:1fr; }
+ 
 }
 @media (max-width:760px) {
- .bidang-air .rain-layout { grid-template-columns:1fr; gap:24px; }
- .bidang-air .rain-input { padding:20px; }
- .bidang-air .rain-equation { padding:18px; }
- .bidang-air .rain-split { padding:18px; }
+ 
+ 
+ 
+ 
  .analysis-region { padding:20px 14px; margin:20px 0; border-radius:16px 30px 16px 16px; }
  .analysis-heading { align-items:flex-start; flex-wrap:wrap; gap:8px; }
  .analysis-heading h2 { font-size:23px; }
  .chart-legend button { padding:8px; }
  .chart-reading { min-height:90px; }
  
- .bidang-air .contribution-list button { grid-template-columns:24px minmax(0,1fr) auto; gap:10px; padding:14px 4px; }
- .bidang-air .contribution-track { grid-column:2 / -1; width:100%; }
- .bidang-air .contribution-list button > strong { grid-column:3; grid-row:1; }
+ 
+ 
+ 
  
 }
 .scenario-data-inline > summary { display:none; }

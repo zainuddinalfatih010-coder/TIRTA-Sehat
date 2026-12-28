@@ -1,226 +1,122 @@
 # Rancangan TIRTA Sehat
 
-Dokumen ini menjelaskan apa yang dibangun dan alasannya. Dibuat 24 Desember 2026 untuk IDN IT Fest 2026, Web Design and Development.
+Dokumen ini menjelaskan apa yang dibangun dan alasannya. Diperbarui 27 Desember 2026 untuk IDN IT Fest 2026, Web Design and Development.
 
 ## 1. Tujuan
 
-TIRTA Sehat membantu pelajar menjawab tiga pertanyaan tentang halaman sekolah atau rumahnya:
+TIRTA Sehat membantu pelajar menjawab tiga pertanyaan tentang lahan sekolah atau rumahnya:
 
 1. Kalau hujan sekian, berapa liter air yang tidak meresap?
-2. Solusi apa yang cukup, dan kira-kira berapa biayanya?
-3. Kapan harus mengecek jentik?
+2. Solusi mana yang cukup, dengan biaya dan lahan yang ada?
+3. Kapan tempat berair harus dicek jentiknya?
 
-**Pengguna utama:** pelajar SMA/SMK/MA yang ikut mengurus halaman sekolah. Hasilnya bisa ditunjukkan ke teman, guru, atau kepala sekolah. Halaman rumah juga bisa dihitung dengan cara yang sama.
+**Berhasil kalau** orang baru paham gunanya dari Beranda tanpa penjelasan, dan setiap anggota tim bisa menunjuk file yang mengatur suatu fitur.
 
-**Sub-tema:** Technology (utama), Language (pendukung).
+**Bukan tujuan:** akun, server, denah lahan, diagnosis penyakit, dan rancangan konstruksi.
 
-**Berhasil kalau:**
-
-- Orang baru melihat angka pertamanya kurang dari satu menit setelah membuka Hitung.
-- Juri paham gunanya dari Beranda tanpa penjelasan.
-- Setiap anggota tim bisa menunjuk file yang mengatur suatu fitur dan menjelaskannya.
-
-**Bukan tujuan:** akun, server, basis data, aplikasi Android, misi, stempel, peringkat tim, denah persil, diagnosis penyakit, dan rancangan konstruksi.
-
-**Gagal kalau:** tampilannya terasa seperti templat, pengguna harus mengisi banyak data sebelum melihat hasil, gambar dikira denah asli, atau tim tidak bisa menjelaskan kodenya.
-
-## 2. Ketentuan lomba yang diikuti
-
-Sumber: guidebook resmi. Studi kasus di brief hanya contoh menurut konfirmasi panitia, jadi tidak dipakai sebagai daftar fitur.
-
-| Ketentuan | Keputusan |
-| --- | --- |
-| Dibuat dengan HTML, CSS, JavaScript, dan boleh memakai React, Vue, Next.js, Tailwind, atau Bootstrap | JavaScript, React, dan CSS biasa |
-| Tanpa no-code | Semua ditulis sebagai kode |
-| Repo publik dengan README | Repo GitHub yang sudah ada |
-| Hosting gratis seperti GitHub Pages, Vercel, atau Netlify | GitHub Pages, karena tidak butuh akun baru |
-| Nyaman di desktop dan HP, jalan di Chrome, Edge, dan Firefox | Diuji di ketiganya, lebar 360 sampai 1920 px |
-| Bahasa Indonesia atau Inggris | Dua-duanya, bisa diganti kapan saja |
-| Bantuan AI disebutkan | Ditulis jujur di README dan proposal |
-| UI 30%, UX 30%, orisinalitas 30%, kode rapi 10% | Bagian 4, 5, dan 6 |
-| Finalis menyiapkan kode sumber dan cadangan offline | Kode pendek, panduan belajar, dan bisa dijalankan lokal |
-
-## 3. Pilihan yang dipertimbangkan
-
-| Cara | Kelebihan | Kekurangan |
-| --- | --- | --- |
-| Merapikan kode lama | Semua fitur utuh | Sekitar 32 ribu baris, sulit dipelajari dan dijelaskan |
-| HTML, CSS, JavaScript polos | Tanpa alat tambahan | Layar yang saling memengaruhi jadi ruwet |
-| **Tulis ulang kecil dengan JavaScript dan React (dipilih)** | Sesuai guidebook, file pendek, logika terpisah dari tampilan | Beberapa pilihan teknis lama dilepas |
-
-Pemilik proyek menyerahkan pilihan ini kepada perancang. TypeScript tidak dilarang, tetapi JavaScript dipilih karena disebut langsung di guidebook dan lebih mudah dipelajari.
-
-## 4. Halaman dan alur
+## 2. Alur
 
 ```text
-Beranda ──> Hitung (Area > Solusi > Rencana) ──> Cek Jentik
-   │                                                 │
-   └── Kamus Air          Tentang (footer) <─────────┘
+Beranda ──> Lahan ──> Solusi ──> Paket ──> Laporan
+   ├── Pantau Bebas Jentik
+   └── Panduan Siaga (Siaga Hujan, Solusi dan Dasar)
 ```
 
-Menu sama di semua perangkat: logo (Beranda), Hitung, Cek Jentik, Kamus, dan ID/EN. Tentang ada di footer.
+Satu tombol jingga di tiap layar menunjukkan langkah berikutnya. Tidak ada langkah yang terkunci.
 
-### Beranda
+- **Lahan contoh** langsung terbuka supaya hasilnya terlihat tanpa mengisi apa pun. Contoh ini baru tersimpan setelah diubah. "Isi lahanku sendiri" memulai dari kosong.
+- **Batas biaya dan lahan** tidak menghalangi pilihan. Yang lewat batas diberi tahu, lengkap dengan selisihnya.
+- **Paket yang layak dipilih** adalah paket yang tidak kalah di biaya, lahan, dan sisa air sekaligus. Paket lain tetap ada di Daftar.
+- **Pantau** dimulai dengan empat tempat yang belum dicek, bukan hasil palsu.
+- **Hapus** selalu bisa diurungkan, jadi tidak perlu pertanyaan konfirmasi.
 
-- Layar pertama adalah satu kalimat yang bisa diisi: "**Atap** seluas **60** m² kena **hujan lebat**". Jawabannya langsung keluar di bawahnya dalam liter, dengan pembanding galon air minum.
-- Tombol "Cari solusinya" menyimpan area itu sebagai tempat baru dan membuka halaman Hitung. Jadi satu area saja sudah cukup untuk mulai.
-- Di bawahnya ada contoh sekolah yang siap dibuka. Kalau sudah ada tempat tersimpan, daftarnya muncul di sana, lengkap dengan buka dan hapus. Hapus selalu minta konfirmasi.
+## 3. Tampilan
 
-### Hitung
+- **Ide utama:** lahan menjadi satu planet kecil. Luas tiap bahan di planet mengikuti luas zonanya, dan cincin air mengikuti limpasannya. Gambarnya menunjukkan data, bukan hiasan.
+- **Warna:** panel teal, tulisan putih, dan satu warna aksi jingga. Semua namanya ada di `src/styles/tokens.css`.
+- **Huruf:** Outfit, disimpan di proyek supaya jalan tanpa internet.
+- **Status** tidak hanya memakai warna, tetapi juga bentuk ikon dan kata.
+- **Gerak** berhenti kalau perangkat meminta gerak dikurangi.
+- **Tulisan dan tombol** selalu HTML biasa. Canvas hanya untuk gambar, dan isinya juga ditulis sebagai teks.
 
-Satu halaman, tiga bagian, tanpa langkah yang terkunci. Hasil muncul sejak area pertama.
+## 4. Perhitungan
 
 ```text
-DESKTOP                                         HP
-┌ TIRTA   Hitung  Cek Jentik  Kamus  ID/EN ┐    ┌ TIRTA Hitung Cek Kamus EN ┐
-│ 1.173 liter tersisa  │ SMA Negeri 1      │    │ 1.173 liter tersisa       │
-│ ████████░░ ditahan   │ Area              │    │ ████████░░ ditahan        │
-│                      │   Atap      60 m² │    │ hujan ──●────── 50 mm     │
-│ hujan ──●──── 50 mm  │   + Tambah area   │    ├───────────────────────────┤
-│                      │ Solusi            │    │ Area                      │
-│ awan mengikuti hujan │ Rencana           │    │ Solusi                    │
-└──────────────────────┴───────────────────┘    │ Rencana                   │
-                                                └───────────────────────────┘
+Limpasan (m³) = hujan (mm) / 1.000 × jumlah (C × luas)
+Sisa = limpasan − ditampung − meresap − dipakai, paling kecil 0
 ```
 
-1. **Area.** Pilih permukaan (Atap, Beton atau aspal, Paving berpori, Tanah, Taman atau rumput), lalu isi luas. Yang belum tahu luasnya bisa membuka isian panjang dan lebar. Nama terisi otomatis dan boleh diganti saat mengubah area.
-2. **Solusi.** Ada tiga paket siap pakai:
-   - **Hemat:** paket termurah yang menahan paling sedikit 50% air.
-   - **Seimbang:** paket termurah yang menahan paling sedikit 80%.
-   - **Paling kering:** paket yang menyisakan air paling sedikit. Kalau sama, dipilih yang termurah.
-
-   Paket yang isinya sama, atau yang lebih mahal tanpa menahan lebih banyak air, tidak ditampilkan. Kalau target tidak tercapai, aplikasi menulis persentase terbaik yang bisa dicapai. Pada hujan 0 mm, bagian ini meminta pengguna menggeser hujan dulu. Pengguna boleh mengubah jumlah dan harga, atau menyusun sendiri dari nol.
-3. **Rencana.** Ringkasan solusi, biaya, sisa air, dan syarat aman tiap solusi. Tombolnya "Cetak atau simpan PDF" dan "Salin tautan".
-
-**Tanpa gambar halaman.** Hitungan hanya memakai luas, jenis permukaan, dan hujan. Bentuk halaman pengguna tidak diketahui, jadi menggambarnya malah bisa dikira denah asli.
-
-**Tautan bersama:** nama tempat, area, solusi, harga yang diubah, dan hujan disimpan di bagian alamat setelah tanda #, jadi tidak dikirim ke server. Penerima melihat rencana itu dulu, lalu memilih "Simpan ke perangkatku". Datanya sendiri tidak ditimpa. Tautan rusak menampilkan pesan dan tombol ke Beranda.
-
-### Cek Jentik
-
-- Halaman ini memakai tempat yang terakhir dibuka. Kalau ada beberapa tempat, pengguna bisa menggantinya. Kota dan riwayat cek disimpan per tempat.
-- Pilih kota, lalu tampil prakiraan hujan 7 hari dari Open-Meteo. Tiap hari digambar sebagai awan kecil dengan milimeternya. Satu hari yang dipilih, awalnya yang paling basah, menampilkan liter tanpa solusi dan liter kalau solusinya terpasang.
-- Daya tampung solusi baru dianggap kosong lagi setelah satu hari hujan di bawah 1 mm. Jadi pada hujan beberapa hari berturut-turut, sisa airnya bertambah.
-- Tanggal cek berikutnya adalah yang paling awal dari: 7 hari setelah cek terakhir, atau sehari setelah rangkaian hujan minimal 20 mm per hari yang berakhir pada atau setelah tanggal cek terakhir. Data hujan 7 hari ke belakang ikut diambil supaya hujan yang baru lewat tetap terhitung. Belum pernah cek berarti hari ini, dan jadwal yang terlewat ditulis "hari ini, terlambat".
-- Pertanyaan cek: ada jentik, ada genangan lebih dari sehari, serta tutup dan kasa tangki rapat (hanya kalau memakai tangki). Kalau ada masalah, langkahnya langsung muncul berdasarkan PSN 3M Plus.
-- Riwayat cek terakhir dan tombol "Tambah ke kalender" (berkas .ics).
-- Tanpa internet, prakiraan diganti pesan yang jelas. Bagian cek tetap bisa dipakai.
-- Tanpa tempat tersimpan, halaman ini mengajak pengguna menghitung dulu, dan prakiraan tetap bisa dilihat dalam mm.
-
-### Kamus Air
-
-12 istilah Indonesia-Inggris dengan arti, suara dari browser, dan kuis. Tombol suara hanya muncul kalau browser mendukung.
-
-### Tentang
-
-Rumus, sumber, batasan, privasi, dan tim. Nama anggota diisi oleh tim.
-
-## 5. Tampilan: Mega Mendung
-
-- **Rasa yang dicari:** bersih, sederhana, elegan, dan modern. Satu hal besar di tiap layar, sisanya tenang.
-- **Ide utama:** satu awan batik Cirebon. Setiap 10 mm hujan menambah satu lapis warna, dibulatkan ke atas. Hanya hujan 0 mm yang tanpa awan.
-- **Warna:** putih `#ffffff`, tinta `#111c3d`, biru nila `#2a48ad` untuk semua yang bisa ditekan, dan biru pucat `#f3f7fd` untuk bidang hasil. Merah dan hijau hanya untuk salah, benar, dan hapus.
-- **Huruf:** Plus Jakarta Sans, buatan perancang Indonesia (lisensi OFL), disimpan di proyek. Angka besar memakai ketebalan sedang, bukan tebal.
-- **Bentuk:** sudut melengkung kecil pada tombol dan isian, garis tipis sebagai pemisah. Tanpa gradasi, bayangan, kaca, atau label hiasan.
-- **Gerak:** hanya sebagai jawaban atas tindakan pengguna. Semua gerak berhenti kalau perangkat meminta gerak dikurangi.
-- **Akses:** kontras teks minimal 4,5:1, target sentuh minimal 44 px, fokus terlihat, dan semuanya bisa dipakai dengan keyboard.
-- **Satuan:** liter, bukan m³. Tidak ada istilah persil, koefisien, atau limpasan di layar kerja. Istilah itu hanya ada di Kamus dan Tentang.
-
-## 6. Perhitungan
-
-Satu milimeter hujan di satu meter persegi sama dengan satu liter.
-
-```text
-air tidak meresap (liter) = luas (m²) × hujan (mm) × angka limpasan permukaan
-```
-
-| Permukaan | Angka limpasan |
+| Permukaan | C awal |
 | --- | --- |
 | Atap | 0,85 |
 | Beton atau aspal | 0,90 |
-| Paving berpori | 0,30 |
-| Tanah | 0,20 |
-| Taman atau rumput | 0,15 |
+| Paving | 0,80 |
+| Permukaan berpori | 0,30 |
+| Tanah terbuka | 0,20 |
+| Vegetasi | 0,15 |
 
-Daya tampung memakai **volume kosong** saja. Air yang meresap selama hujan tidak dihitung, jadi angkanya sengaja hati-hati.
+C bisa diubah di tiap zona, dari 0 sampai 1.
 
-| Solusi | Satuan | Daya tampung | Harga awal | Lahan |
-| --- | --- | --- | --- | --- |
-| Tangki | 1 tangki | 1.000 liter | Rp1.500.000 | 0 m² |
-| Sumur resapan | 1 sumur, diameter 1 m, dalam 2 m | 1.571 liter | Rp2.500.000 | 1 m² |
-| Taman hujan | 1 m², cekungan 15 cm | 150 liter | Rp500.000 | 1 m² |
-| Biopori | 1 lubang, diameter 10 cm, dalam 1 m | 8 liter | Rp75.000 | 0 m² |
+| Solusi | Ruang tampung | Bidang resapan |
+| --- | --- | --- |
+| Tangki | isi tangki | tidak ada |
+| Sumur resapan | π r² H | dinding, 2 π r H |
+| Rain garden | luas × dalam × porositas | luas |
+| Biopori | π r² L | dinding, π D L |
 
-Harga adalah perkiraan awal, bukan hasil survei. Aplikasi menulisnya begitu, dan pengguna bisa mengubahnya. Tim sebaiknya mengecek harga di toko bangunan terdekat lalu memperbarui satu file data.
+Air yang meresap = laju resapan × bidang resapan × lama hujan. Nilai awalnya 20 mm/jam selama 1 jam, dan keduanya asumsi yang bisa diubah.
 
-**Aturan air:**
+**Aturan:**
 
-- Tangki hanya menampung air atap dan dihitung lebih dulu.
-- Solusi lain menampung sisa air dari area mana pun, dengan anggapan air dialirkan ke sana. Rencana menulis syarat ini supaya pengguna mengecek salurannya.
-- Air yang ditampung tidak pernah melebihi daya tampung atau air yang ada.
-- Sumur dan biopori tidak bisa dipasang di atap. Sumur paling banyak satu per 20 m² area selain atap. Taman hujan tidak melebihi luas Tanah ditambah Taman. Biopori paling banyak satu per m² area selain atap. Aturan ini juga berlaku saat pengguna menyusun sendiri.
-- Paket otomatis mencoba paling banyak 20 tangki, 50 sumur, 50 m² taman hujan, dan 20 biopori, lalu memilih menurut harga yang berlaku, termasuk harga yang sudah diubah pengguna.
-- Paket dihitung untuk hujan yang sedang dipilih. Paket yang sudah dipakai tidak berubah sendiri saat hujan digeser.
+- Tangki hanya mendapat air atap dan dihitung lebih dulu.
+- Solusi lain mendapat sisa airnya, dengan anggapan air dialirkan ke sana.
+- Air yang ditampung tidak pernah melebihi air yang ada.
+- Permukaan berpori tidak dihitung sebagai solusi lagi, karena C-nya yang kecil sudah memuat air yang meresap.
+- Uji biopori tim (110 menit jadi 2 menit) hanya ditampilkan, tidak masuk hitungan.
 
-**Batas isian:** 1 sampai 8 area, total maksimal 1.000 m², hujan 0 sampai 150 mm. Untuk sekolah yang lebih luas, aplikasi menyarankan menghitung per bagian. Angka yang salah dijelaskan di samping isiannya, dan nilai terakhir yang benar tetap dipakai.
+**Lahan contoh 300 m² pada hujan 50 mm:**
 
-**Contoh sekolah pada hujan 50 mm:** atap 60 m², beton 68 m², tanah 30 m², taman 30 m², dan paving berpori 12 m² menghasilkan 6.315 liter.
+| Zona | Luas | C | Limpasan |
+| --- | --- | --- | --- |
+| Atap | 120 m² | 0,90 | 5.400 liter |
+| Beton | 60 m² | 0,90 | 2.700 liter |
+| Tanah | 40 m² | 0,40 | 800 liter |
+| Vegetasi | 50 m² | 0,20 | 500 liter |
+| Paving | 10 m² | 0,80 | 400 liter |
+| Berpori | 20 m² | 0,30 | 300 liter |
+| **Jumlah** | **300 m²** | | **10.100 liter** |
 
-| Paket | Isi | Biaya | Air tertahan | Sisa |
-| --- | --- | --- | --- | --- |
-| Hemat | 2 sumur, 5 biopori | Rp5.375.000 | 50% | 3.133 liter |
-| Seimbang | 2 tangki, 2 sumur | Rp8.000.000 | 81% | 1.173 liter |
-| Paling kering | 4 sumur, 5 biopori | Rp10.375.000 | 100% | 0 liter |
+Satu tangki 2 m³ menahan 2.000 liter, satu sumur 1.696 liter, dan rain garden 6 m² 1.170 liter. Sisanya 5.234 liter, turun 48%, dengan Rp8,5 juta dan lahan 12 m².
 
-## 7. Kode
+## 5. Pantau
 
-```text
-src/
-  main.jsx            Titik awal
-  App.jsx             Menu dan pemilihan halaman
-  pages/              Satu file per halaman: Home, Calculator, MosquitoCheck, Glossary, About
-  components/         Bagian yang dipakai ulang: kalimat isian, awan, penggeser hujan, dialog
-  logic/              Fungsi murni tanpa tampilan: water, packages, forecast, schedule, shareLink, storage
-  data/               Angka dan isi: surfaces, solutions, cities, terms, example, sources
-  text/               id.js dan en.js
-  styles/             base.css dan satu file per halaman atau komponen besar
-tests/                Tes logika dan tes browser
-docs/                 Rancangan ini dan panduan belajar kode
-```
+Status dihitung dari hasil cek, bukan dipilih pengguna:
 
-**Aturan penulisan:**
+| Status | Artinya |
+| --- | --- |
+| Rawan | Cek terakhir menemukan jentik |
+| Perlu Cek | Belum pernah dicek, atau sudah 7 hari |
+| Membaik | Cek terakhir aman, tetapi ada masalah dalam empat minggu ini |
+| Aman | Aman selama empat minggu ini |
 
-- Satu file satu tugas, dan sebisa mungkin di bawah 200 baris.
+Cek pertama menutup Minggu 1. Setelah 28 hari, siklusnya mulai lagi. Pengingat berupa berkas kalender mingguan (.ics), karena web tanpa server tidak bisa mengirim notifikasi sendiri.
+
+## 6. Kode
+
+- Satu file satu tugas, di bawah 200 baris kecuali data tulisan.
 - Nama file dan fungsi memakai Bahasa Inggris sederhana. Komentar memakai Bahasa Indonesia dan menjelaskan alasan.
-- Hitungan hanya ada di `logic/`. Angka hanya ada di `data/`. Tulisan di layar hanya ada di `text/`.
+- Hitungan hanya ada di `logic/`, angka di `data/`, dan tulisan di `text/teks.json`.
 - Pustaka yang ikut ke pengguna hanya `react` dan `react-dom`.
-- Data disimpan di `localStorage` lewat satu file. Kalau penyimpanan gagal, aplikasi tetap jalan dan memberi tahu pengguna.
-- Alamat halaman memakai tanda # (`#/hitung`), jadi bisa dimuat ulang di GitHub Pages.
-- Mode offline memakai service worker pendek yang selalu mencoba versi terbaru dulu.
+- Proyek disimpan di IndexedDB lewat `logic/projectStore.js`. Data yang rusak dilaporkan, tidak dihapus. Tempat dari versi lama dipindahkan sekali, dan simpanan lamanya dibiarkan.
+- Service worker menyimpan semua file versi itu. Versi baru baru dipakai setelah pengguna menekan "Muat ulang".
 
-**Dokumen untuk tim:** `docs/belajar-kode.md` berisi urutan membaca, tabel "mau ubah apa, buka file mana", dan latihan menjawab pertanyaan juri.
+## 7. Ketentuan lomba
 
-**Yang dihapus dari versi baru:** kode TypeScript lama, folder Android, panduan langkah lama, gambar 3D persil, pembuat PDF lama, dan gambar serta font yang tidak dipakai. Semuanya tetap ada di riwayat Git, dan ikut tersimpan di GitHub saat branch ini diunggah. Rilis Android di GitHub tidak disentuh. Data dari versi lama tidak dipindahkan.
-
-## 8. Pengujian
-
-- **Logika:** rumus air, batas daya tampung, tiga paket, tanggal cek, tautan bersama, dan kelengkapan dua bahasa. Hitungan air dibandingkan dengan mesin lama: dengan angka yang sama, contoh lama harus tetap menghasilkan 6.270 liter tanpa solusi dan 3.720 liter dengan satu tangki 3.500 liter.
-- **Browser:** alur dari Beranda sampai Cek Jentik di Chrome, Edge, dan Firefox, pada lebar 360, 390, 768, 1366, dan 1920 px.
-- **Lainnya:** aksesibilitas dengan axe, keyboard, offline, prakiraan gagal, cetak, penyimpanan diblokir, dan konfirmasi hapus.
-- Hasil dan perbaikannya dicatat supaya bisa dipakai di proposal.
-
-## 9. Urutan pengerjaan
-
-Batas kumpul adalah 30 Desember 2026, 23.59 WIB. Setiap tahap menghasilkan aplikasi yang bisa dibuka.
-
-1. Logika dan data, lengkap dengan tesnya.
-2. Kerangka, Beranda, dan Hitung di desktop dan HP.
-3. Cek Jentik dan prakiraan hujan.
-4. Kamus, Tentang, cetak, dan tautan bersama.
-5. Offline, kalender, tes lengkap, README, dan panduan belajar.
-
-Kalau waktunya mepet, yang dilepas lebih dulu adalah kalender, lalu mode offline. Hitung, Cek Jentik, dan dua bahasa tidak boleh dilepas.
-
-## 10. Diserahkan ke pembuat
-
-Ukuran huruf dan jarak yang tepat, bentuk detail awan, susunan komponen kecil, kalimat di layar selama artinya sama, dan alat uji.
+| Ketentuan | Keputusan |
+| --- | --- |
+| HTML, CSS, JavaScript, boleh React | JavaScript, React, dan CSS biasa |
+| Tanpa no-code | Semua ditulis sebagai kode |
+| Repo publik dengan README | Repo GitHub |
+| Hosting gratis | GitHub Pages |
+| Nyaman di desktop dan HP | Diuji pada tujuh ukuran, 320 sampai 1440 px |
+| Bantuan AI disebutkan | Ditulis di README |

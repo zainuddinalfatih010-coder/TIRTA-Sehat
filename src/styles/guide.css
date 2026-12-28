@@ -1,0 +1,73 @@
+.guide { --cx: 47.8%; --cy: 49.5%; }
+.guide-hero { position: absolute; left: var(--cx); top: var(--cy); width: calc(600 * var(--u)); aspect-ratio: 1; transform: translate(-50%, -50%); }
+.guide-hero img { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * var(--u)); max-width: none; translate: -50% -50%; filter: drop-shadow(0 calc(22 * var(--u)) calc(20 * var(--u)) rgba(1, 28, 27, 0.6)); animation: hero-in 600ms var(--pantul); }
+@keyframes hero-in { from { opacity: 0; transform: scale(0.9); } }
+.arcs { width: 100%; }
+.arcs path { fill: none; stroke: rgba(169, 230, 223, 0.38); stroke-width: 10; stroke-linecap: round; }
+.arcs .is-done { stroke: var(--isi); }
+.arcs .is-now { stroke: var(--aksi); stroke-width: 14; }
+
+.guide-warnings { display: grid; gap: 14px; }
+.guide-warnings button { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 78px; padding: 12px 20px; border: 1.25px solid var(--garis); border-radius: 28px; background: var(--lekuk); color: var(--aqua); font: var(--kecil); text-align: left; }
+.guide-warnings strong { display: block; color: var(--putih); font-size: 18px; }
+.guide-warnings .status-icon { color: var(--rawan); }
+
+.guide-card { display: flex; flex-direction: column; gap: 14px; }
+.guide-steps { display: grid; gap: 8px; }
+.guide-steps label { display: grid; grid-template-columns: 80px 1fr 32px; align-items: center; gap: 14px; min-height: 102px; padding: 0 14px 0 8px; border-radius: 28px; cursor: pointer; }
+.guide-steps .is-now label { background: #dcebe5; }
+.guide-steps img { justify-self: center; max-width: 74px; max-height: 76px; }
+.step-text { color: var(--tinta-redup); font: var(--kecil); }
+.step-text strong { display: block; color: var(--tinta); font-size: 18px; line-height: 1.3; }
+.guide-steps input { appearance: none; width: 32px; height: 32px; margin: 0; border: 2px solid #7d9a96; border-radius: 50%; background: var(--putih); }
+.guide-steps .is-now input { border-color: var(--teal); }
+.guide-steps input:checked { border-color: var(--teal); background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center / 24px no-repeat; }
+.guide-card .card-title { font: var(--judul-kartu); }
+.guide-card h2 { margin: 6px 0 4px; font: 600 20px/1.3 Outfit, sans-serif; }
+.guide-card h2 + p { margin-bottom: 12px; }
+.basics-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; padding: 0; border: 0; }
+.basics-picker label { display: grid; place-items: center; height: 82px; border-radius: 22px; background: var(--kertas-isi); cursor: pointer; }
+.basics-picker label:has(:checked) { background: #dcebe5; box-shadow: inset 0 0 0 2px var(--teal); }
+.basics-picker label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.basics-picker img { max-width: 76%; max-height: 64px; }
+
+@media (min-width: 760px) {
+  .guide { display: grid; min-height: min(768px, max(560px, 100dvh - 132px)); padding: 28px 32px 36px 28px; grid-template: "tabs card" auto "head card" 1fr "warn card" auto / minmax(0, 1fr) minmax(300px, 372px); }
+  .guide-tabs { grid-area: tabs; z-index: 1; }
+  .guide > .headline { grid-area: head; z-index: 1; padding: calc(64 * var(--u)) 0 0 28px; pointer-events: none; }
+  .guide > .headline .big-number { font: 600 clamp(60px, 7vw, 100px)/1.15 Outfit, sans-serif; margin-left: -0.03em; }
+  .guide-warnings { grid-area: warn; z-index: 1; width: 282px; margin: 0 0 36px 28px; }
+  .guide-card { grid-area: card; align-self: center; z-index: 1; padding: 20px 14px; }
+  .guide-card > .main-button { width: calc(100% - 12px); margin: 0 6px; }
+  .step-now { display: none; }
+  .guide-card.is-basics { padding: 24px; }
+}
+@media (min-width: 760px) and (max-height: 760px) { .guide > .headline { padding-top: 24px; } .guide-steps label { min-height: 84px; } .guide-steps img { max-height: 62px; } .guide-warnings { margin-bottom: 0; } .guide-warnings button { min-height: 66px; } }
+@media (min-width: 760px) and (max-width: 1080px) { .guide { --cx: 30%; --cy: 50%; } .guide-hero { width: 46vw; } .guide-hero img { width: calc(var(--w) * 0.075vw); } }
+
+@media (max-width: 759px) {
+  .guide { --cx: 68%; }
+  .guide-tabs { width: 100%; }
+  .guide-tabs button { flex: 1; }
+  .guide > .headline { position: relative; z-index: 1; padding: 14px 6px 0; pointer-events: none; }
+  .guide > .headline .big-number { margin: 0; font: 600 54px/1.1 Outfit, sans-serif; }
+  .guide-hero { top: calc(64px + 196 * var(--u)); width: calc(262 * var(--u)); }
+  .guide-hero img { width: calc(var(--w) * 0.45 * var(--u)); }
+  .guide .stage { overflow-x: clip; }
+  .guide-warnings { position: relative; z-index: 1; align-content: center; gap: 8px; width: min(136px, 40%); min-height: calc(236 * var(--u)); margin: 6px 0 14px; }
+  .guide-warnings button { min-height: 60px; gap: 8px; padding: 8px 10px; border-radius: 22px; font-size: 14px; }
+  .guide-warnings strong { font-size: 14.5px; line-height: 1.2; }
+  .guide-warnings .status-icon { width: 18px; }
+  .guide-card { position: relative; z-index: 1; margin-top: auto; padding: 12px; }
+  .guide:has(.is-basics) .headline { min-height: calc(286 * var(--u)); }
+  .guide-steps { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .guide-steps label { position: relative; display: grid; grid-template-columns: 1fr; justify-items: center; min-height: 74px; padding: 0; border-radius: 20px; background: var(--kertas-isi); }
+  .guide-steps .is-now label { box-shadow: inset 0 0 0 2px var(--teal); }
+  .guide-steps img { max-width: 56px; max-height: 56px; }
+  .step-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .guide-steps input { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 20px; background: none; }
+  .guide-steps input:checked { background-color: rgba(11, 86, 83, 0.55); }
+  .step-now { padding: 4px 10px; }
+  .basics-picker label { height: 70px; }
+}
+@media (max-width: 359px) { .guide { --cx: 74%; } .guide > .headline .big-number { font-size: 44px; } .guide-hero { top: calc(84px + 196 * var(--u)); } .guide-warnings { width: 46%; } }

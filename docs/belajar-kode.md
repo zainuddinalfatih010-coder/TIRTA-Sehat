@@ -4,92 +4,92 @@ Panduan ini untuk anggota tim. Tujuannya dua: kamu bisa mengubah aplikasi ini se
 
 ## Gambaran besar
 
-Aplikasi ini hanya punya tiga lapisan:
-
 ```text
 data/  (angka)  ──>  logic/  (hitungan)  ──>  pages/ dan components/  (tampilan)
+                                                     │
+                              gambar/ (canvas)  <────┘
 ```
 
 - **data** berisi angka dan daftar. Tidak ada hitungan di sini.
 - **logic** berisi fungsi biasa: masuk angka, keluar angka. Tidak tahu apa-apa soal layar.
-- **pages dan components** menggambar hasilnya. Tidak ada rumus di sini.
+- **pages dan components** menampilkan hasilnya. Tidak ada rumus di sini.
+- **state** mengingat proyek yang terbuka dan halaman yang dipilih.
+- **gambar** menggambar planet, tiang, dan siklus di canvas.
 
-Semua tulisan di layar ada di `text/id.js` dan `text/en.js`.
+Semua tulisan di layar ada di `text/teks.json`. Isinya selalu sepasang: `["Indonesia", "Inggris"]`.
 
 ## Urutan membaca
 
-Baca satu file per hari kalau masih baru. Semuanya pendek.
-
-1. [src/data/surfaces.js](../src/data/surfaces.js) dan [src/data/solutions.js](../src/data/solutions.js): angka yang dipakai.
-2. [src/logic/water.js](../src/logic/water.js): inti aplikasi, menghitung air dan sisanya.
-3. [tests/logic/water.test.js](../tests/logic/water.test.js): contoh hitungan yang bisa dicek dengan kalkulator.
-4. [src/App.jsx](../src/App.jsx): memilih halaman dan menyimpan data.
-5. [src/pages/Calculator.jsx](../src/pages/Calculator.jsx): halaman Hitung.
-6. [src/components/MegaMendung.jsx](../src/components/MegaMendung.jsx): awan Mega Mendung.
-7. [src/logic/packages.js](../src/logic/packages.js): cara memilih tiga paket. Ini yang paling panjang pikirannya, jadi terakhir.
+1. [src/data/surfaces.js](../src/data/surfaces.js) dan [src/data/sample.js](../src/data/sample.js): angka yang dipakai.
+2. [src/logic/formulas.js](../src/logic/formulas.js): rumus limpasan dan daya tampung.
+3. [tests/logic/land.test.js](../tests/logic/land.test.js): contoh hitungan yang bisa dicek dengan kalkulator.
+4. [src/logic/balance.js](../src/logic/balance.js): sisa air setelah solusi dipasang.
+5. [src/App.jsx](../src/App.jsx): memilih halaman.
+6. [src/pages/Land.jsx](../src/pages/Land.jsx): halaman Lahan.
+7. [src/logic/compare.js](../src/logic/compare.js): cara membandingkan paket.
+8. [src/logic/monitor.js](../src/logic/monitor.js): status dan siklus Pantau.
 
 ## Mau ubah apa, buka file mana
 
 | Mau ubah | Buka |
 | --- | --- |
-| Harga atau ukuran solusi | `src/data/solutions.js` |
-| Bagian air yang tidak meresap | `src/data/surfaces.js` |
-| Tulisan di layar | `src/text/id.js` dan `src/text/en.js` (dua-duanya) |
-| Nama anggota tim di halaman Tentang | `src/data/team.js` |
-| Kota | `src/data/cities.js` |
-| Istilah di Kamus | `src/data/terms.js` |
-| Contoh sekolah di Beranda | `src/data/example.js` |
-| Kalimat isian di Beranda | `src/components/QuickCount.jsx` |
-| Warna dan huruf | bagian `:root` di `src/styles/base.css` |
-| Bentuk awan | `SHAPES` di `src/components/MegaMendung.jsx` |
-| Batas hujan yang memajukan jadwal cek | `CHECK_RAIN` di `src/logic/schedule.js` |
+| Tulisan di layar | `src/text/teks.json`, dua bahasanya sekaligus |
+| C awal tiap permukaan | `src/data/surfaces.js` |
+| Harga dan ukuran awal solusi | `src/data/projectDefaults.js` |
+| Lahan contoh | `src/data/sample.js` |
+| Sumber yang dikutip | `src/data/sources.js` |
+| Langkah di Siaga Hujan | `src/data/guide.js`, tulisannya di `teks.json` |
+| Tempat awal di Pantau | `src/data/sites.js` |
+| Warna, huruf, dan ukuran | `src/styles/tokens.css` |
+| Gambar | `public/gambar/` |
 
-Setelah mengubah, jalankan `npm test`. Kalau kamu mengganti harga atau daya tampung, beberapa tes akan gagal karena angka contohnya ikut berubah. Itu wajar: cek angka barunya, lalu perbarui tesnya.
+Jangan ubah urutan permukaan di `surfaces.js`: mesin gambar memakai urutan yang sama.
+
+Setelah mengubah, jalankan `npm test`. Kalau kamu mengganti angka contoh, beberapa tes gagal karena jawabannya ikut berubah. Hitung angka barunya dulu, lalu perbarui tesnya.
 
 ## Latihan
 
-Lakukan di laptop masing-masing. Batalkan dengan `git checkout .` kalau selesai.
+Simpan pekerjaanmu dengan commit dulu, supaya bisa kembali.
 
-1. Ganti warna `--nila` di `base.css`, lalu lihat apa saja yang ikut berubah.
-2. Tambah satu kota di `cities.js`.
-3. Tambah satu istilah di `terms.js`, lalu cari di halaman Kamus.
-4. Hitung sendiri air dari atap 80 m² saat hujan 40 mm, lalu cocokkan dengan aplikasi. Jawabannya 2.720 liter.
+1. Ganti warna aksi di `tokens.css`, lalu lihat apa saja yang ikut berubah.
+2. Ganti satu kalimat di `teks.json`, lalu cek di dua bahasa.
+3. Hitung sendiri limpasan atap 80 m² dengan C 0,85 saat hujan 40 mm, lalu cocokkan dengan aplikasi. Jawabannya 2.720 liter.
 
 ## Istilah React yang dipakai
 
 | Istilah | Artinya di sini |
 | --- | --- |
-| Komponen | Fungsi yang mengembalikan bagian layar, misalnya `RainSlider` |
+| Komponen | Fungsi yang mengembalikan bagian layar, misalnya `ZoneCard` |
 | Props | Data yang diberikan ke komponen, misalnya `rain={50}` |
 | `useState` | Ingatan komponen. Kalau nilainya berubah, layarnya digambar ulang |
-| `useEffect` | Menjalankan sesuatu di luar gambar, misalnya mengambil prakiraan hujan |
-| `useMemo` | Menyimpan hasil hitungan supaya tidak diulang kalau datanya sama |
+| `useEffect` | Menjalankan sesuatu di luar gambar, misalnya menggeser gelembung ke tengah |
+| `useRef` | Pegangan ke elemen di layar, misalnya canvas |
 
 ## Pertanyaan yang mungkin ditanyakan juri
 
-**Dari mana angka 6.315 liter?**
-Setiap area dihitung: luas × hujan × bagian yang tidak meresap. Atap 60 × 50 × 0,85 = 2.550. Beton 68 × 50 × 0,90 = 3.060. Tanah 30 × 50 × 0,20 = 300. Taman 30 × 50 × 0,15 = 225. Paving berpori 12 × 50 × 0,30 = 180. Jumlahnya 6.315.
+**Dari mana angka 10.100 liter?**
+Tiap zona dihitung: luas × hujan × C. Atap 120 × 50 × 0,90 = 5.400. Beton 60 × 50 × 0,90 = 2.700. Tanah 40 × 50 × 0,40 = 800. Vegetasi 50 × 50 × 0,20 = 500. Paving 10 × 50 × 0,80 = 400. Berpori 20 × 50 × 0,30 = 300. Jumlahnya 10.100.
 
 **Apakah angkanya akurat?**
-Ini perkiraan awal, bukan hasil ukur. Angka atap dan beton ada di rentang manual resmi yang kami kutip. Angka paving berpori, tanah, dan taman adalah asumsi kami, dan itu kami tulis di halaman Tentang.
+Ini perkiraan awal, bukan hasil ukur. Harga dan ukuran di lahan contoh adalah angka contoh. Laju resapan 20 mm/jam dan lama hujan 1 jam adalah asumsi, jadi sebaiknya diganti dengan hasil ukur.
 
 **Bagaimana memilih paketnya?**
-Program mencoba kombinasi jumlah tangki, sumur, taman hujan, dan biopori yang boleh dipasang. Hemat adalah yang termurah dengan minimal 50% air tertahan, Seimbang yang termurah dengan minimal 80%, dan Paling kering yang sisanya paling sedikit.
+Program mencoba semua gabungan solusi yang dipilih, lalu menandai paket yang tidak kalah di biaya, lahan, dan sisa air sekaligus.
 
-**Kenapa cek jentiknya 7 hari?**
-Menurut CDC, telur nyamuk butuh 7 sampai 10 hari untuk menjadi dewasa, dan WHO menyarankan wadah air dibersihkan setiap minggu. Jadwalnya maju kalau ada hujan 20 mm atau lebih, karena genangan baru bisa muncul. Batas 20 mm itu pilihan kami.
+**Kenapa hasil uji biopori tidak dipakai menghitung?**
+Uji itu mengukur lama genangan surut di satu titik. Mengubahnya menjadi laju resapan untuk seluruh lahan butuh pengukuran lain.
 
-**Kenapa memakai Mega Mendung?**
-Motifnya memang awan dan berlapis. Kami memakai lapisannya sebagai data: 10 mm hujan sama dengan satu lapis.
+**Kenapa ceknya setiap 7 hari?**
+Menurut CDC, telur nyamuk butuh 7 sampai 10 hari untuk menjadi dewasa, dan WHO menyarankan wadah air dibersihkan setiap minggu.
+
+**Apakah planetnya 3D?**
+Bukan 3D langsung. Gambar bolanya sudah dirender lebih dulu, lalu dipotong dan digabung di canvas menurut luas tiap zona. Karena itu ringan dan tidak butuh pustaka 3D.
 
 **Kenapa tidak ada akun atau server?**
-Datanya sedikit dan pribadi, jadi cukup disimpan di perangkat. Web juga jadi tetap jalan tanpa internet.
+Datanya sedikit dan pribadi, jadi cukup disimpan di perangkat. Web juga tetap jalan tanpa internet.
 
 **Apa yang dilakukan AI, dan apa yang dilakukan tim?**
-Jawab sesuai kenyataan. Tuliskan bagian tiap anggota di sini sebelum final, supaya jawabannya sama dengan proposal.
-
-**Apa yang akan dikembangkan berikutnya?**
-Isi dengan rencana tim, misalnya survei harga di toko bangunan atau uji coba di sekolah.
+Jawab sesuai kenyataan, sama dengan pembagian kerja di proposal. Bagian AI ditulis di [README](../README.md#penggunaan-ai).
 
 ## Kalau internet mati saat final
 
@@ -99,4 +99,4 @@ npm run build
 npm run preview
 ```
 
-Buka <http://127.0.0.1:4173>. Semua fitur jalan kecuali prakiraan hujan.
+Buka <http://127.0.0.1:4173>. Semua halaman jalan tanpa internet.

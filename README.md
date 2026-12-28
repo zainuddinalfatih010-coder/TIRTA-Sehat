@@ -1,39 +1,34 @@
 # TIRTA Sehat
 
-Web untuk menghitung air hujan di halaman sekolah atau rumah, memilih solusinya, dan mengingat jadwal cek jentik. Tersedia dalam Bahasa Indonesia dan Inggris.
+Web untuk menghitung limpasan air hujan di lahan sekolah atau rumah, membandingkan solusinya, dan memantau jentik setiap minggu. Tersedia dalam Bahasa Indonesia dan Inggris.
 
-> **English:** TIRTA Sehat helps students measure the rain in a school or home yard, choose affordable solutions, and remember to check for mosquito larvae. Use the button in the menu to switch languages.
+> **English:** TIRTA Sehat helps students estimate rain runoff on a school or home yard, compare ways to hold or absorb it, and check for mosquito larvae every week. Use the ID/EN button in the menu to switch languages.
 
 Karya untuk **IDN IT Fest 2026, Web Design and Development**, tema *Young Innovators, Global Explorers*.
 
-![Beranda TIRTA Sehat: satu kalimat isian, jawabannya dalam liter, dan awan Mega Mendung](docs/gambar/beranda.png)
+![Beranda TIRTA Sehat: planet dari enam bahan permukaan dan limpasan 10.100 liter](docs/gambar/beranda.png)
 
 ## Kenapa dibuat
 
-Setelah hujan, orang tahu halamannya tergenang, tetapi jarang tahu **berapa liter** airnya. Tanpa angka itu, sulit memilih solusi yang cukup. Di TIRTA Sehat cukup pilih permukaan dan ketik luasnya, literannya langsung keluar, lalu menunjukkan solusi beserta perkiraan biayanya.
+Setelah hujan, orang tahu halamannya tergenang, tetapi jarang tahu **berapa liter** airnya. Tanpa angka itu, sulit memilih solusi yang cukup. Solusi yang sudah dipasang pun bisa jadi tempat jentik kalau tidak dicek. TIRTA Sehat menyambung keduanya: hitung, pilih, lalu pantau.
 
-Awannya memakai pola batik **Mega Mendung** dari Cirebon. Setiap 10 mm hujan menambah satu lapis warna, jadi motifnya ikut menunjukkan data.
-
-## Kaitan dengan tema
-
-- **Technology (utama):** hitungan air, pilihan paket solusi, dan prakiraan hujan 7 hari yang diubah menjadi liter. Semuanya berjalan di browser.
-- **Language (pendukung):** semua layar tersedia dalam dua bahasa, ditambah Kamus Air berisi 12 istilah dengan suara dan kuis.
-
-## Fitur
+## Halaman
 
 | Halaman | Isinya |
 | --- | --- |
-| Beranda | Satu kalimat isian yang langsung menjawab dalam liter, contoh sekolah, dan daftar tempat yang tersimpan |
-| Hitung | Isi area, lihat airnya, pilih paket Hemat, Seimbang, atau Paling kering, lalu cetak atau bagikan rencananya |
-| Cek Jentik | Tanggal cek berikutnya, prakiraan hujan 7 hari untuk 26 kota, pencatatan hasil, dan langkah kalau ada masalah |
-| Kamus | 12 istilah air Indonesia dan Inggris, suara, dan kuis |
-| Tentang | Rumus, angka, sumber, batasan, dan privasi |
+| Beranda | Planet dari bahan lahanmu, penggeser hujan 0 sampai 100 mm, dan daftar proyek |
+| Lahan | Zona menurut permukaannya, luas dan koefisien C, limpasan tiap zona |
+| Solusi | Tangki, sumur resapan, rain garden, dan biopori, dengan batas biaya dan lahan |
+| Paket | Semua gabungan solusi dibandingkan menurut biaya, lahan, dan sisa air |
+| Laporan | Ringkasan rencana, pemeriksaan, sumber, dan unduhan PDF, HTML, atau jadwal ICS |
+| Pantau Bebas Jentik | Siklus cek 28 hari untuk tiap tempat, statusnya, dan pengingat 7 hari |
+| Panduan Siaga | Empat langkah setelah hujan, serta syarat aman tiap solusi |
 
-Data disimpan di perangkat pengguna, tanpa akun dan tanpa server. Setelah kunjungan pertama, web tetap bisa dibuka tanpa internet. Hanya prakiraan hujan yang butuh koneksi.
+Data disimpan di perangkat pengguna, tanpa akun dan tanpa server. Setelah kunjungan pertama, semua halaman bisa dibuka tanpa internet.
 
 ## Teknologi
 
-JavaScript, React, dan CSS biasa, dibangun dengan Vite. Pustaka yang ikut ke pengguna hanya `react` dan `react-dom`. Pengujian memakai Vitest, Playwright, dan axe.
+JavaScript, React, dan CSS biasa, dibangun dengan Vite. Pustaka yang ikut ke pengguna hanya `react` dan `react-dom`. Planet, tiang bahan, dan siklus hari digambar di canvas 2D dari gambar yang sudah dirender, tanpa pustaka 3D. Pengujian memakai Vitest, Playwright, dan axe.
 
 ## Menjalankan di komputer
 
@@ -51,13 +46,16 @@ Lalu buka <http://127.0.0.1:5173>.
 ```text
 src/
   main.jsx       Titik awal
-  App.jsx        Memilih halaman dan menyimpan data
+  App.jsx        Memilih halaman dan membagikan data
   pages/         Satu file untuk setiap halaman
-  components/    Bagian layar yang dipakai ulang, misalnya awan dan penggeser hujan
+  components/    Bagian layar yang dipakai ulang
   logic/         Hitungan tanpa tampilan
-  data/          Angka dan isi: permukaan, solusi, kota, istilah, sumber
-  text/          Semua tulisan di layar, id.js dan en.js
-  styles/        CSS
+  data/          Angka dan daftar: permukaan, solusi, contoh, sumber
+  state/         Ingatan aplikasi: proyek, alamat halaman, mode offline
+  gambar/        Mesin gambar untuk canvas
+  text/          Semua tulisan di layar, dua bahasa dalam satu file teks.json
+  styles/        CSS, dengan warna dan ukuran di tokens.css
+public/          Gambar, huruf, dan service worker
 tests/           Tes hitungan (logic) dan tes di browser (browser)
 docs/            Rancangan dan panduan belajar kode
 ```
@@ -73,25 +71,24 @@ npm run build          # versi jadi di folder dist
 npm run test:browser   # tes di Chrome, Edge, dan Firefox, setelah build
 ```
 
-Tes browser butuh Chrome dan Edge terpasang, serta Firefox dari `npx playwright install firefox`. Yang diperiksa: alur dari Beranda sampai Cek Jentik, lebar layar 360 sampai 1920 px, aksesibilitas, keyboard, mode offline, cetak, tautan rusak, dan prakiraan yang gagal dimuat.
+Tes browser butuh Chrome dan Edge terpasang, serta Firefox dari `npx playwright install firefox`. Yang diperiksa: alur dari Beranda sampai laporan, tujuh ukuran layar dari 320 sampai 1440 px dalam dua bahasa, aksesibilitas dengan axe, papan ketik, penyimpanan, unduhan, dan mode offline.
 
 ## Memasang di internet
 
-Setiap perubahan di branch `main` dites lalu dipasang ke GitHub Pages oleh [.github/workflows/deploy.yml](.github/workflows/deploy.yml). Aktifkan sekali di **Settings > Pages > Source: GitHub Actions**.
-
-Folder `dist` hasil `npm run build` juga bisa dipasang di Vercel atau Netlify tanpa pengaturan tambahan.
+Setiap perubahan di branch `main` dites lalu dipasang ke GitHub Pages oleh [.github/workflows/deploy.yml](.github/workflows/deploy.yml). Aktifkan sekali di **Settings > Pages > Source: GitHub Actions**. Folder `dist` hasil `npm run build` juga bisa dipasang di Vercel atau Netlify.
 
 ## Batasan
 
 - Hasilnya perkiraan untuk rencana awal. Minta orang yang paham bangunan memeriksa sebelum menggali atau memasang sesuatu.
-- Air yang meresap selama hujan, arah aliran, dan jenis tanah tidak dihitung.
-- Harga solusi adalah perkiraan awal dan bisa diganti di halaman Hitung.
-- Cek jentik bukan diagnosis penyakit.
+- Arah aliran, kemiringan, dan genangan antarzona tidak dihitung.
+- Harga dan ukuran di proyek contoh adalah angka contoh, bukan hasil survei.
+- Uji biopori di halaman Laporan diukur di satu titik dan tidak ikut masuk ke hitungan liter.
+- Status aman tidak menjamin bebas jentik, dan pantauan ini bukan diagnosis penyakit.
 
 ## Sumber dan lisensi
 
-Sumber hitungan dan kesehatan ditulis di halaman Tentang dan di [src/data/sources.js](src/data/sources.js). Data cuaca dari [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Huruf Plus Jakarta Sans memakai SIL Open Font License, salinannya ada di [src/fonts](src/fonts/LICENSE-Plus-Jakarta-Sans.txt).
+Sumber hitungan dan kesehatan ditulis di halaman Laporan, bagian Sumber, dan di [src/data/sources.js](src/data/sources.js). Huruf Outfit memakai SIL Open Font License, salinannya ada di [public/font/OFL-Outfit.txt](public/font/OFL-Outfit.txt).
 
 ## Penggunaan AI
 
-Kode, gambar, tulisan, dan tes di proyek ini dibuat dengan bantuan Claude dari Anthropic, dengan arahan dan pemeriksaan tim. Aplikasinya sendiri tidak memakai AI: semua angka berasal dari rumus yang bisa dibaca di [src/logic](src/logic).
+Rancangan tampilan, gambar, kode, tulisan, dan tes di proyek ini dibuat dengan bantuan Claude dari Anthropic, dengan arahan tim. Aplikasinya sendiri tidak memakai AI: semua angka berasal dari rumus yang bisa dibaca di [src/logic](src/logic).

@@ -1,124 +1,216 @@
 import { expect, test } from "@playwright/test";
-import { SCHOOL, fakeWeather, withPlaces } from "./helpers.js";
+import { download, visit, watchErrors, withPlan } from "./helpers.js";
 
-test("dari Beranda sampai cek jentik", async ({ page }) => {
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  await fakeWeather(page);
-  await page.goto("./");
-  await expect(page.locator(".answer")).toHaveText("2.550 liter");
-  await page.getByLabel("Luas (m²)").fill("");
-  await expect(page.getByText("Isi luasnya dengan angka")).toBeVisible();
-  await page.getByLabel("Luas (m²)").fill("50");
-  await expect(page.locator(".answer")).toHaveText("2.125 liter");
-  await page.getByRole("button", { name: "Cari solusinya" }).click();
-  await expect(page.locator(".left-number")).toHaveText("2.125\u00a0liter tersisa");
-  await expect(page.locator(".area-list li")).toHaveCount(1);
+test.use({ serviceWorkers: "block", contextOptions: { reducedMotion: "reduce" } });
 
-  await page.getByRole("button", { name: "Tambah area" }).click();
-  await page.getByText("Beton atau aspal").click();
-  await page.getByRole("button", { name: "Isi panjang dan lebar" }).click();
-  await page.getByLabel("Panjang (m)").fill("12,5");
-  await page.getByLabel("Lebar (m)").fill("3,2");
-  await expect(page.getByText("Luasnya 40 m²")).toBeVisible();
-  await page.getByRole("button", { name: "Tambah area" }).click();
-  await expect(page.locator(".left-number")).toHaveText("3.925\u00a0liter tersisa");
+// Angka besar ditulis dua kali: yang beranimasi untuk mata, dan nilai akhirnya untuk pembaca layar.
+const big = (page) => page.locator("h1 .big-number .sr-only");
+const word = (page) => page.locator("h1 .big-number");
 
-  await page.getByRole("button", { name: "Pakai paket Seimbang" }).click();
-  await expect(page.getByRole("button", { name: "Pakai paket Seimbang" })).toHaveText("Dipakai");
-  await expect(page.locator(".plan-numbers")).toContainText("Rp");
-  await page.getByLabel("Nama tempat").fill("Kelas 11");
+test("lahan contoh: 10.100 liter di 50 mm, 20.200 di 100 mm, dan 0 di 0 mm", async ({ page }) => {
+  await page.goto("/");
+  await expect(big(page)).toHaveText("10.100");
+  const slider = page.getByRole("slider");
+  await slider.fill("100");
+  await expect(big(page)).toHaveText("20.200");
+  await slider.fill("0");
+  await expect(big(page)).toHaveText("0");
+  await slider.fill("1");
+  await expect(big(page)).toHaveText("202");
+});
+
+test("C dan luas yang salah ditolak, dan hitungan tetap memakai nilai sah terakhir", async ({ page }) => {
+  await page.goto("/#lahan");
+  const c = page.getByLabel("Koefisien C", { exact: true }).first();
+  for (const wrong of ["1,2", "abc", ""]) {
+    await c.fill(wrong);
+    await expect(c).toHaveAttribute("aria-invalid", "true");
+    await expect(big(page)).toHaveText("10.100");
+  }
+  await c.fill("1");
+  await expect(big(page)).toHaveText("10.700");
+  await c.fill("0");
+  await expect(big(page)).toHaveText("4.700");
+});
+
+test("lahan sendiri: kosong, tambah zona, hujan lain, hapus, dan urungkan", async ({ page }) => {
+  await page.goto("/#lahan");
+  await page.getByRole("button", { name: "Isi lahanku sendiri" }).click();
+  await page.getByRole("button", { name: "Tambah zona" }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel("Luas").fill("0");
+  await sheet.getByRole("button", { name: "Tambah zona" }).click();
+  await expect(sheet).toBeVisible();
+  await sheet.getByLabel("Luas").fill("0,5");
+  await sheet.getByRole("button", { name: "Tambah zona" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(big(page)).toHaveText("21");
+
+  await page.getByLabel("Luas").fill("10000");
+  await expect(big(page)).toHaveText("425.000");
+  await page.getByRole("radio", { name: "Lainnya" }).click();
+  await sheet.getByRole("textbox").first().fill("73,5");
+  await sheet.getByRole("textbox").nth(1).fill("BMKG");
+  await sheet.getByRole("button", { name: "Selesai" }).click();
+  await expect(big(page)).toHaveText("624.750");
+
+  await page.getByRole("button", { name: /^Hapus/ }).click();
+  await expect(big(page)).toHaveText("0");
+  await page.getByRole("button", { name: "Urungkan" }).click();
+  await expect(big(page)).toHaveText("624.750");
+});
+
+test("batas yang lewat diberi tahu, dan proyek tetap ada setelah dimuat ulang", async ({ page }) => {
+  await page.goto("/#solusi");
+  await expect(big(page)).toHaveText("5.234");
+  await page.getByRole("button", { name: "Tambah tangki" }).click();
+  await expect(page.locator(".warnings")).toContainText("Lewat batas biaya");
+  await expect(page.locator(".warnings")).toContainText("Lewat batas lahan");
+  await expect(big(page)).toHaveText("3.234");
+  await page.waitForTimeout(300);
   await page.reload();
-  await expect(page.getByLabel("Nama tempat")).toHaveValue("Kelas 11");
-  await expect(page.getByRole("button", { name: "Pakai paket Seimbang" })).toHaveText("Dipakai");
+  await expect(big(page)).toHaveText("3.234");
+  await page.getByRole("button", { name: "Ubah tangki" }).click();
+  await page.getByRole("dialog").getByLabel("Isi, m³").fill("1");
+  await expect(big(page)).toHaveText("5.234");
+});
 
-  await page.getByRole("link", { name: "Lanjut ke jadwal cek jentik" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cek berikutnya hari ini.");
-  await page.getByLabel("Kota terdekat").selectOption("bandung");
-  await expect(page.locator(".week-line")).toContainText("hujan 80 mm membawa 6.280\u00a0liter");
+test("daftar paket bisa diurutkan, dipilih, dan dijadikan rencana", async ({ page }) => {
+  await page.goto("/#paket-daftar");
+  await expect(page.locator("tbody tr")).toHaveCount(7);
+  await page.getByRole("button", { name: "Urutkan menurut biaya" }).click();
+  await expect(page.locator("tbody tr").first()).toContainText("Rp2,5 jt");
+  await page.getByRole("button", { name: "Pilih Tangki, sumur", exact: true }).click();
+  await expect(big(page)).toHaveText("6.404");
+  await page.getByRole("button", { name: "Jadikan rencana" }).click();
+  await expect(page.locator(".report-card")).toContainText("Tangki dan sumur");
+  await expect(big(page)).toHaveText("37%");
+});
+
+test("geser gelembung di HP dengan tombol panah", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#paket");
+  await expect(big(page)).toHaveText("5.234");
+  await page.getByRole("button", { name: "Sebelumnya" }).click();
+  await expect(big(page)).toHaveText("6.404");
+  await expect(page.getByRole("img", { name: "Paket 3 dari 4" })).toBeVisible();
+});
+
+test("laporan: HTML dan ICS terunduh, PDF membuka jendela cetak", async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => { window.top.printed = document.body.innerText; }; });
+  await withPlan(page);
+  await expect(big(page)).toHaveText("48%");
+  const html = await download(page, () => page.getByRole("button", { name: "HTML" }).click());
+  expect(html.name).toMatch(/^tirta-.*\.html$/);
+  expect(html.text).toContain("5.234 liter");
+  const ics = await download(page, () => page.getByRole("button", { name: /ICS/ }).click());
+  expect(ics.text).toContain("RRULE:FREQ=WEEKLY");
+  await page.getByRole("button", { name: "Unduh PDF" }).click();
+  await expect.poll(() => page.evaluate(() => window.printed ?? "")).toContain("5.234 liter");
+  await visit(page, "laporan-cek");
+  await expect(page.locator(".report-checks")).not.toContainText("Perlu dilengkapi");
+});
+
+test("cadangan JSON kembali utuh, dan berkas rusak ditolak", async ({ page }) => {
+  await withPlan(page);
+  await visit(page, "beranda");
+  await page.getByRole("button", { name: /^Kelola|^Atur/ }).click();
+  const backup = await download(page, () => page.getByRole("dialog").getByRole("button", { name: /cadangan/i }).click());
+  await page.getByRole("dialog").getByRole("button", { name: /^Hapus/ }).click();
+  await expect(page.locator(".project-open")).toHaveCount(0);
+  const input = page.locator("input[type=file]");
+  await input.setInputFiles({ name: "rusak.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+  await expect(page.locator(".projects [role=alert]")).not.toBeEmpty();
+  await input.setInputFiles({ name: backup.name, mimeType: "application/json", buffer: Buffer.from(backup.text) });
+  await expect(page.locator(".project-open")).toHaveCount(1);
+  await page.getByRole("button", { name: /^Kelola|^Atur/ }).click();
+  const again = await download(page, () => page.getByRole("dialog").getByRole("button", { name: /cadangan/i }).click());
+  expect(JSON.parse(again.text)).toEqual(JSON.parse(backup.text));
+});
+
+test("pantau: catat hasil, urungkan, ada jentik, tambah dan hapus tempat", async ({ page }) => {
+  await page.goto("/#pantau");
+  await expect(word(page)).toHaveText("Cek dulu");
+  await page.getByRole("button", { name: "Catat hasil cek" }).click();
+  await page.getByRole("button", { name: "Bebas jentik", exact: true }).click();
+  await expect(word(page)).toHaveText("7 hari");
+  await expect(page.locator(".watch-status")).toHaveText("Aman · Bebas Jentik");
+  await page.getByRole("button", { name: "Urungkan" }).click();
+  await expect(word(page)).toHaveText("Cek dulu");
+  await page.getByRole("button", { name: "Catat hasil cek" }).click();
+  await page.getByRole("button", { name: "Ada jentik", exact: true }).click();
+  await expect(word(page)).toHaveText("Kuras");
+  await expect(page.getByRole("button", { name: "Alas pot, Rawan" })).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.reload();
+  await expect(word(page)).toHaveText("Kuras");
+
+  await page.getByRole("button", { name: "Atur tempat" }).click();
+  await page.getByLabel("Nama tempat").fill("Bak mandi");
+  await page.getByRole("button", { name: "Tambah tempat" }).click();
+  await expect(page.getByRole("button", { name: "Bak mandi, Perlu Cek" })).toBeVisible();
+  await page.getByRole("button", { name: "Atur tempat" }).click();
+  await page.getByRole("button", { name: "Hapus Bak mandi" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Bak mandi, Perlu Cek" })).toHaveCount(0);
+});
+
+test("panduan: empat langkah, mulai lagi, dan peringatan", async ({ page }) => {
+  await page.goto("/#panduan");
+  for (const step of [1, 2, 3, 4]) await page.getByRole("button", { name: `Langkah ${step} selesai` }).click();
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(4);
+  await page.waitForTimeout(300);
+  await page.reload();
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(4);
+  await page.getByRole("button", { name: "Mulai lagi" }).click();
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await page.getByRole("button", { name: /Jalan basah/ }).click();
+  await expect(page.getByText("Lewat jalan lain")).toBeVisible();
+});
+
+test("papan ketik saja, dari Beranda sampai Unduh PDF", async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => { window.top.printed = true; }; });
+  const errors = watchErrors(page);
+  await page.goto("/");
+  const press = async (name) => {
+    const target = page.getByRole("button", { name });
+    for (let count = 0; count < 60; count += 1) {
+      if (await target.evaluate((element) => element === document.activeElement).catch(() => false)) break;
+      await page.keyboard.press("Tab");
+    }
+    await expect(target).toBeFocused();
+    await page.keyboard.press("Enter");
+  };
+  for (const name of ["Hitung lahanku", "Pilih solusi", "Bandingkan paket", "Jadikan rencana", "Unduh PDF"]) await press(name);
+  await expect.poll(() => page.evaluate(() => window.printed)).toBe(true);
   expect(errors).toEqual([]);
 });
 
-test("pilihan di kalimat Beranda langsung mengubah jawabannya", async ({ page }) => {
-  await page.goto("./");
-  await page.getByLabel("Permukaan").selectOption("paved");
-  await page.getByLabel("Hujannya").selectOption("100");
-  await page.getByLabel("Luas (m²)").fill("12,5");
-  await expect(page.locator(".answer")).toHaveText("1.125 liter");
-  await page.getByLabel("Luas (m²)").fill("1001");
-  await expect(page.locator(".answer")).toHaveText("0 liter");
-  await page.getByRole("button", { name: "Cari solusinya" }).click();
-  await expect(page).toHaveURL(/#?\/?$/);
-});
-
-test("mencatat hasil cek mengubah jadwal dan riwayat", async ({ page }) => {
-  await fakeWeather(page);
-  await withPlaces(page, [SCHOOL]);
-  await page.goto("./#/cek");
-  await page.getByRole("button", { name: "Simpan hasil cek" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Jawab semua pertanyaan dulu.");
-  const answer = (question, choice) => page.getByRole("group", { name: question }).getByText(choice, { exact: true }).click();
-  await answer(/Ada jentik/, "Ya");
-  await answer(/menggenang/, "Tidak");
-  await answer(/Tutup dan kasa/, "Ya");
-  await page.getByRole("button", { name: "Simpan hasil cek" }).click();
-  await expect(page.getByText("Kuras dan sikat wadahnya")).toBeVisible();
-  await expect(page.locator(".history li")).toHaveText(/ada jentik/);
-  await expect(page.getByRole("heading", { level: 1 })).not.toContainText("hari ini");
-
-  const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Tambah ke kalender" }).click();
-  expect((await download).suggestedFilename()).toBe("cek-jentik.ics");
-});
-
-test("hapus tempat selalu minta konfirmasi, hapus area bisa dikembalikan", async ({ page }) => {
-  await withPlaces(page, [SCHOOL]);
-  await page.goto("./");
-  await page.getByRole("button", { name: "Hapus SMA Negeri 1" }).click();
-  await expect(page.getByRole("dialog")).toContainText("tidak bisa dikembalikan");
-  await page.getByRole("button", { name: "Batal" }).click();
-  await expect(page.getByRole("button", { name: "Buka SMA Negeri 1" })).toBeVisible();
-
-  await page.getByRole("button", { name: "Buka SMA Negeri 1" }).click();
-  await page.getByRole("button", { name: "Hapus Beton atau aspal" }).click();
-  await expect(page.locator(".area-list li")).toHaveCount(4);
-  await page.getByRole("button", { name: "Kembalikan" }).click();
-  await expect(page.locator(".area-list li")).toHaveCount(5);
-  await expect(page.locator(".left-number")).toHaveText("1.173\u00a0liter tersisa");
-
-  await page.goto("./#/");
-  await page.getByRole("button", { name: "Hapus SMA Negeri 1" }).click();
-  await page.getByRole("button", { name: "Hapus tempat" }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByText("Mau lihat contoh yang lengkap?")).toBeVisible();
-});
-
-test("bahasa Inggris berlaku di semua halaman dan tersimpan", async ({ page }) => {
-  await fakeWeather(page);
-  await withPlaces(page, [SCHOOL]);
-  await page.goto("./");
-  await page.getByRole("button", { name: "Switch to English" }).click();
+test("bahasa Inggris tersimpan dan mengubah atribut lang", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".language").click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.locator(".answer")).toHaveText("2,550 litres");
+  await expect(big(page)).toHaveText("10,100");
+  await page.waitForTimeout(300);
   await page.reload();
-  await expect(page.getByRole("button", { name: "Open SMA Negeri 1" })).toBeVisible();
-  const indonesian = /\b(hujan|tersisa|halaman|kamus|jentik|solusi|biaya|tambah|hapus|simpan)\b/i;
-  for (const path of ["#/", "#/hitung", "#/cek", "#/tentang"]) {
-    await page.goto(`./${path}`);
-    const text = await page.locator("main").innerText();
-    expect(text.replace("Kementerian Kesehatan RI, Waspada DBD di Musim Penghujan", ""), path).not.toMatch(indonesian);
-  }
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
-test("kamus dan kuis", async ({ page }) => {
-  await page.goto("./#/kamus");
-  await page.getByText("Mosquito larvae", { exact: true }).click();
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText("Mosquito larvae");
-  await page.getByRole("button", { name: "Mulai kuis" }).click();
-  for (let round = 0; round < 6; round++) {
-    await page.locator(".quiz-choices button").first().click();
-    await expect(page.locator(".quiz-choices .right")).toHaveCount(1);
-    await page.locator(".quiz .solid").click();
+test("dua tekanan panah yang cepat pindah dua langkah", async ({ page }) => {
+  await page.goto("/#lahan");
+  await page.getByRole("tab", { name: "Lahan" }).evaluate((tab) => {
+    tab.focus();
+    for (let count = 0; count < 2; count += 1) document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+  });
+  await expect(page).toHaveURL(/#paket$/);
+  await expect(page.locator("main.page-paket").getByRole("tab", { name: "Paket" })).toBeFocused();
+});
+
+test("tombol panah berpindah langkah dan fokusnya tetap di tab", async ({ page }) => {
+  await page.goto("/#lahan");
+  await page.getByRole("tab", { name: "Lahan" }).focus();
+  for (const name of ["Solusi", "Paket", "Laporan"]) {
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("tab", { name })).toBeFocused();
   }
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/\d dari 6 benar\./);
 });

@@ -1,0 +1,33 @@
+/* TIRTA: warna, huruf, dan ukuran. Pakai nama ini, jangan menulis kode warna langsung di komponen. */
+@font-face{font-family:Outfit;font-weight:500;font-display:swap;src:url(/font/outfit-500.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(/font/outfit-600.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:700;font-display:swap;src:url(/font/outfit-700.woff2) format("woff2")}
+:root{
+  /* latar terang di luar panel */
+  --langit:radial-gradient(620px at 92% 2%,rgba(255,214,176,.75),transparent),linear-gradient(135deg,#8fd3cb,#cfe8df 45%,#f3ecdc);
+  /* panel utama */
+  --panel:#063f3e; --panel-gradasi:linear-gradient(150deg,#0a5452,#064341 55%,#043231);
+  --cahaya:rgba(14,176,164,.74);          /* lingkaran cahaya di belakang gambar utama */
+  --halo:rgba(190,255,247,.05);           /* lingkaran tipis bertumpuk di belakang gambar */
+  --lekuk:#063a39;                        /* tab, pil, jalur penggeser */
+  --blok:#0c5f5b; --garis:rgba(178,240,232,.28);
+  /* tulisan */
+  --putih:#fff; --aqua:#a9e6df; --tinta:#08312f; --tinta-redup:#4d6c69;
+  /* aksi: hanya satu tombol aprikot per layar */
+  --aksi:#ffb383; --aksi-tinta:#3a1a08;
+  /* kartu terang */
+  --kertas:#f7f6f0; --kertas-isi:#e6eeea; --kertas-garis:#d9e3de;
+  --teal:#0b5653; --isi:#c5fff7;
+  /* status: bentuk ikon dan kata selalu ikut, warna hanya membantu */
+  --aman:#8fe3b4; --membaik:#ffd38a; --rawan:#ff9b86; --cek:#e8f6f3;
+  /* bentuk */
+  --r-panel:48px; --r-kartu:34px; --r-blok:36px; --r-kotak:24px; --r-pil:999px;
+  --bayang-panel:0 22px 80px rgba(5,54,52,.34); --bayang-kartu:0 16px 52px rgba(0,20,20,.38);
+  /* huruf */
+  --angka-besar:600 clamp(82px,10.5vw,152px)/.95 Outfit,sans-serif; --angka-sedang:600 clamp(62px,8.5vw,122px)/.95 Outfit,sans-serif;
+  --judul-kartu:600 28px/1.2 Outfit,sans-serif; --label:500 22px/1.35 Outfit,sans-serif; --isi-teks:500 18px/1.45 Outfit,sans-serif; --kecil:500 16px/1.4 Outfit,sans-serif;
+  /* gerak */
+  --halus:cubic-bezier(.22,.8,.3,1); --pantul:cubic-bezier(.3,1.35,.5,1);
+}
+@media(max-width:759px){:root{--r-panel:38px;--r-kartu:30px;--r-kotak:18px;--label:500 16.5px/1.35 Outfit,sans-serif;--isi-teks:500 15.5px/1.45 Outfit,sans-serif;--kecil:500 14.5px/1.4 Outfit,sans-serif;--judul-kartu:600 20px/1.2 Outfit,sans-serif}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

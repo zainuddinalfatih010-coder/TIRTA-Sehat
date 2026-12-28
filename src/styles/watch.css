@@ -75,29 +75,25 @@
 }
 
 @media (max-width: 759px) {
-  .watch { --cx: 52%; --cy: 41%; padding: 16px 12px 12px; }
+  .watch { --cx: 52%; --cy: 41%; --fixed: 360px; --stage: clamp(120px, var(--room) - var(--fixed), 318 * var(--wide)); --u: calc(var(--stage) / 318); padding: 14px var(--side) calc(var(--dock) + 16px); }
+  .watch:has(.watch-reason) { --fixed: 386px; }
   .watch > .headline { padding-left: 6px; }
   .headline.word .big-number { font-size: 62px; line-height: 1.02; margin-block: 0; }
   .watch-status { font-size: 18px; }
-  .watch .stage { position: relative; inset: auto; flex: 1 0 auto; height: calc(318 * var(--u)); margin: 0 -12px; overflow-x: clip; }
+  .watch .stage { position: relative; inset: auto; flex: none; height: var(--stage); margin: 0 calc(-1 * var(--side)); overflow-x: clip; }
   .cycle { left: 51%; top: 50%; width: calc(478 * var(--u)); }
   .week { font-size: 14.5px; }
   .week.is-now { font-size: 14.5px; }
   .week-3 { transform: translate(-42%, -70%); }
   .week-2 { transform: translate(-55%, 0); }
   .week-4 { transform: translate(-30%, -170%); }
-  .watch-actions { display: flex; gap: 8px; width: auto; margin: 0 -12px; padding: 14px 12px 12px; border-radius: 0; }
-  .watch-actions .main-button { width: auto; flex: 1; min-width: 0; gap: 8px; padding: 6px 18px 6px 22px; font-size: 18px; white-space: nowrap; }
-  .answer { flex: 1; gap: 8px; }
-  .answer p { font-size: 18px; }
-  .watch-actions .answer .main-button { padding: 6px 12px; font-size: 18px; }
+  .watch-actions { order: 3; width: auto; margin: 14px 0 0; }
   .watch-reason { margin: 2px 0 0; max-width: none; }
-  .watch-plan { width: auto; margin: 0 4px 12px; }
+  .watch-plan { order: 2; width: auto; margin: 30px 4px 0; }
   .watch-plan strong { display: inline; }
-  .watch-links { display: flex; gap: 8px; margin: 0; }
-  .watch-links button { justify-content: center; width: 54px; height: 54px; border: 1.25px solid var(--garis); border-radius: 50%; background: var(--lekuk); color: var(--putih); }
-  .watch-links span { display: none; }
-  .site-cards { gap: 6px; margin-top: 0; scrollbar-width: none; }
+  .watch-links { grid-auto-flow: column; grid-auto-columns: 1fr; justify-items: stretch; gap: 8px; margin: 0; }
+  .watch-links button { justify-content: center; gap: 8px; min-height: 48px; padding: 6px 10px; border: 1.25px solid var(--garis); border-radius: 24px; background: var(--lekuk); color: var(--putih); font: var(--kecil); }
+  .site-cards { order: 1; gap: 6px; margin: 0 -4px; scrollbar-width: none; }
   .watch { container-type: inline-size; }
   .site-cards li { flex: 0 0 calc((100cqw - 30px) / 4.35); }
   .site-card { column-gap: 0; position: relative; grid-template: "picture" 62px "name" auto "state" auto / minmax(0, 1fr); align-items: center; justify-items: center; height: 118px; padding: 8px 3px; border-radius: 24px; text-align: center; }
@@ -106,9 +102,8 @@
   .site-card > span { padding: 0; font: 500 13px/1.2 Outfit, sans-serif; }
   .site-card .status-icon { position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; }
   .manage-sites button { height: 118px; width: 48px; }
-  .watch-note { margin: 8px 4px 0; }
+  .watch-note { order: 4; margin: 12px 4px 0; }
 }
-@media (max-width: 379px) { .watch-actions .main-button { justify-content: center; padding: 6px 12px; } .watch-actions .main-button .icon { display: none; } }
 @media (min-width: 760px) and (max-width: 1080px) { .site-card { column-gap: 8px; } .site-card > span { gap: 4px; font-size: 14px; } .site-card .status-icon { width: 18px; height: 18px; } }
 @media (max-width: 359px) { .site-card { padding-inline: 0; } .site-card > span { font-size: 12px; } .site-card strong { font-size: 13.5px; } }
 /* Judul selalu di bawah langkah kerja dan kalimat arahnya. */

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Announce } from "../components/Announce.jsx";
 import { CheckQuestions } from "../components/CheckQuestions.jsx";
+import { DockAction } from "../components/DockAction.jsx";
 import { Headline } from "../components/Headline.jsx";
 import { Icon } from "../components/Icon.jsx";
 import { MainButton } from "../components/MainButton.jsx";
@@ -68,7 +69,7 @@ export function Watch({ steps, sites, fromPlan, waiting, onOpenJobs, onSites, on
       <section className="panel watch is-empty">
         <WorkTabs page="pantau" steps={steps} />
         <h1 className="headline-label">{t.pantau.kosong}</h1>
-        <MainButton onClick={() => setManaging(true)}>{t.pantau.tambah}</MainButton>
+        <DockAction><MainButton onClick={() => setManaging(true)}>{t.pantau.tambah}</MainButton></DockAction>
         {manage}
       </section>
     );
@@ -100,10 +101,10 @@ export function Watch({ steps, sites, fromPlan, waiting, onOpenJobs, onSites, on
       </Headline>
       <Announce text={`${label} ${word}. ${statusText}. ${reason}`} />
       <div className="stage"><SiklusHari key={site.id} kind={site.kind} cycle={dayCycle(site.checks, today)} name={name} /></div>
-      <div className="watch-actions sticky-action">
-        {asking ? <CheckQuestions kind={site.kind} onDone={log} onCancel={() => setAsking(false)} />
+      <div className="watch-actions">
+        <DockAction>{asking ? <CheckQuestions kind={site.kind} onDone={log} onCancel={() => setAsking(false)} />
           : isLater ? <MainButton onClick={() => onOpenJobs(site)}>{t.pantau.keKerja}</MainButton>
-            : <MainButton onClick={() => setAsking(true)}>{t.pantau.utama}</MainButton>}
+            : <MainButton onClick={() => setAsking(true)}>{t.pantau.utama}</MainButton>}</DockAction>
         {!asking && <div className="watch-links">
           {!isLater && <button type="button" onClick={remind} aria-label={t.pantau.pengingat}><Icon name="calendar" /><span>{t.pantau.pengingat}</span></button>}
           <button type="button" onClick={exportReport} aria-label={t.pantau.ekspor}><Icon name="download" /><span>{t.pantau.ekspor}</span></button>

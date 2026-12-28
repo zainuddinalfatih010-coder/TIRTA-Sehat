@@ -93,8 +93,6 @@
   .pill strong { font-size: 18px; }
   .planet { width: calc(506 * var(--u)); }
   .pointer-dot { width: 9px; height: 9px; margin: -4.5px; }
-  /* Tombol utama menempel di atas menu bawah selama halaman lebih tinggi dari layar. */
-  .sticky-action { position: sticky; z-index: 3; bottom: calc(60px + env(safe-area-inset-bottom)); margin: 0 -12px -14px; padding: 14px 12px; border-radius: 0 0 var(--r-panel) var(--r-panel); background: linear-gradient(transparent, #043231 26px); }
 }
 .print-frame { position: fixed; right: 0; bottom: 0; width: 1px; height: 1px; border: 0; visibility: hidden; }
 .only-narrow { display: none; }

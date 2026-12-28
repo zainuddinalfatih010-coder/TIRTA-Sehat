@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Announce } from "../components/Announce.jsx";
+import { DockAction } from "../components/DockAction.jsx";
 import { Headline } from "../components/Headline.jsx";
 import { Limits } from "../components/Limits.jsx";
 import { MainButton } from "../components/MainButton.jsx";
@@ -34,7 +35,7 @@ export function Solutions({ project, steps, onChange }) {
     return (
       <section className="panel plain solutions is-empty">
         <WorkTabs page="solusi" steps={steps} />
-        <div className="empty"><h1>{t.solusi.kosong}</h1><MainButton onClick={() => go("lahan")}>{t.solusi.keLahan}</MainButton></div>
+        <div className="empty"><h1>{t.solusi.kosong}</h1><DockAction><MainButton onClick={() => go("lahan")}>{t.solusi.keLahan}</MainButton></DockAction></div>
       </section>
     );
   }
@@ -58,10 +59,10 @@ export function Solutions({ project, steps, onChange }) {
         <ul className="warnings" role="status">
           {warnings.map((warning) => <li key={warning.code + (warning.id ?? "")}>{warningText(warning, tools)}</li>)}
         </ul>
-        <div className="sticky-action">
+        <DockAction className="sticky-action">
           {ready ? <MainButton onClick={() => go("paket")}>{t.solusi.utama}</MainButton>
             : <MainButton onClick={() => setCount(first, 1)}>{fill(t.solusi.pasang, { nama: t.solusi[SOLUTIONS[first].text].toLowerCase() })}</MainButton>}
-        </div>
+        </DockAction>
       </div>
       <p className="solution-note">{t.solusi.catatan}</p>
       <ul className="solution-items">

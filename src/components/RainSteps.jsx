@@ -2,6 +2,7 @@ import { useState } from "react";
 import { GUIDE_STEPS, GUIDE_WARNINGS } from "../data/guide.js";
 import { pictureUrl } from "../gambar/assets.js";
 import { useText } from "../text/useText.js";
+import { DockAction } from "./DockAction.jsx";
 import { Headline } from "./Headline.jsx";
 import { MainButton } from "./MainButton.jsx";
 import { StatusIcon } from "./Status.jsx";
@@ -53,9 +54,9 @@ export function RainSteps({ done, onDone }) {
           <p className="paper-label">{finished ? g.beres : fill(g.langkah, { n: current + 1 })}</p>
           <p className="card-title">{finished ? g.semuaBeres : parts(shown.text).join(" ")}</p>
         </div>
-        <MainButton onClick={() => (finished ? onDone([]) : toggle(current))}>
+        <DockAction><MainButton onClick={() => (finished ? onDone([]) : toggle(current))}>
           {finished ? g.ulang : <><span className="only-wide">{fill(g.selesaiLangkah, { n: current + 1 })}</span><span className="only-narrow">{g.lanjut}</span></>}
-        </MainButton>
+        </MainButton></DockAction>
       </div>
     </>
   );

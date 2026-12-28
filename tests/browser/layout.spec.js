@@ -15,6 +15,16 @@ const problems = () => [...document.querySelectorAll("main button, main a, main 
     return Math.min(width, height) < 24 ? [`kecil: ${name}`] : [];
   });
 
+/** Tombol yang keluar dari panel di kiri atau kanan. Panel memotong isinya, jadi halaman tidak ikut bergulir. */
+const outside = () => [...document.querySelectorAll("main .panel button")]
+  .filter((element) => element.checkVisibility() && !element.closest(".columns, .site-cards, .carousel, .package-table, .land-rain"))
+  .filter((element) => {
+    const box = element.getBoundingClientRect();
+    const panel = element.closest(".panel").getBoundingClientRect();
+    return box.left < panel.left || box.right > panel.right;
+  })
+  .map((element) => element.textContent);
+
 for (const [width, height] of SIZES) {
   for (const language of ["id", "en"]) {
     test(`${width} x ${height} ${language}: semua halaman muat dan tombol utamanya terjangkau`, async ({ page }) => {
@@ -25,6 +35,7 @@ for (const [width, height] of SIZES) {
       for (const hash of PAGES) {
         await visit(page, hash);
         await expectNoSideScroll(page, hash);
+        expect(await page.evaluate(outside), hash).toEqual([]);
         expect(await page.evaluate(problems), hash).toEqual([]);
         const main = page.locator("main .main-button:visible");
         if (hash !== "panduan-dasar") {
@@ -87,10 +98,14 @@ for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     const errors = watchErrors(page);
     await page.goto("/#lahan");
-    await page.getByRole("button", { name: "Isi lahanku sendiri" }).click({ timeout: 3000 });
+    const own = page.getByRole("button", { name: "Pakai lahanku" });
+    await expect(own).toBeVisible({ timeout: 15_000 });
+    await own.click({ timeout: 3000 });
     for (const hash of ["lahan", "solusi", "paket", "laporan"]) {
       await visit(page, hash);
       await expectNoSideScroll(page, hash);
+      expect(await page.evaluate(problems), hash).toEqual([]);
+      if (hash === "lahan" && [390, 1440].includes(width)) expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
       await page.locator("main .main-button:visible").first().click({ trial: true, timeout: 3000 });
     }
     expect(errors).toEqual([]);

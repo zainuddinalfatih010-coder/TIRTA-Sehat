@@ -17,14 +17,14 @@ TIRTA membantu pelajar menjawab tiga pertanyaan tentang lahan sekolah atau rumah
 ## 2. Alur
 
 ```text
-Beranda ──> Lahan ──> Solusi ──> Paket ──> Laporan
-   ├── Pantau Bebas Jentik
+Beranda ──> 1 Lahan ──> 2 Solusi ──> 3 Paket ──> 4 Laporan ──> 5 Pantau Bebas Jentik
    └── Panduan Siaga (Siaga Hujan, Solusi dan Dasar)
 ```
 
-Satu tombol jingga di tiap layar menunjukkan langkah berikutnya. Tidak ada langkah yang terkunci.
+Satu tombol jingga di tiap layar menunjukkan langkah berikutnya, dan satu kalimat pendek menjelaskan apa yang dikerjakan di sana. Langkah yang beres bertanda centang. Yang masih menunggu bergaris putus dan menyebut apa yang kurang, tetapi tidak dikunci. Aturannya ada di `src/logic/steps.js`.
 
-- **Lahan contoh** langsung terbuka supaya hasilnya terlihat tanpa mengisi apa pun. Contoh ini baru tersimpan setelah diubah. "Isi lahanku sendiri" memulai dari kosong.
+- **Lahan sendiri** adalah jalan utama. "Hitung lahanku" membuka lahan yang tersimpan, atau lahan kosong yang langsung menanyakan permukaan dan luasnya.
+- **Lahan contoh** adalah pilihan kedua lewat "Coba contoh dulu". Contoh ini baru tersimpan setelah diubah, dan selama terbuka ada tombol "Pakai lahanku" di atas.
 - **Batas biaya dan lahan** tidak menghalangi pilihan. Yang lewat batas diberi tahu, lengkap dengan selisihnya.
 - **Paket yang layak dipilih** adalah paket yang tidak kalah di biaya, lahan, dan sisa air sekaligus. Paket lain tetap ada di Daftar.
 - **Pantau** dimulai dengan empat tempat yang belum dicek, bukan hasil palsu.

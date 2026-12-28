@@ -18,7 +18,7 @@ import { useText } from "../text/useText.js";
 const LABEL_AT = { laptop: { x: 27, y: 8 }, phone: { x: 66, y: 0 } };
 const REST_AT = { x: 13, y: 56 };
 
-export function Home({ project, onStart, list }) {
+export function Home({ project, onStart, onSample, list }) {
   const { t, fill, number, litres } = useText();
   // Penggeser di sini hanya untuk mencoba. Hujan proyek yang tersimpan diubah di Lahan.
   const [rain, setRain] = useState(Math.min(100, Math.round(project.rain.mm)));
@@ -62,7 +62,7 @@ export function Home({ project, onStart, list }) {
         <Materials volumes={volumes} sizes={sizes} selected={selected} onSelect={setPicked} />
         <div className="home-control">
           <RainSlider value={rain} onChange={setRain} />
-          <div className="sticky-action"><MainButton onClick={() => onStart(rain)}>{t.beranda.utama}</MainButton></div>
+          <div className="sticky-action"><MainButton onClick={() => onStart(rain)}>{t.beranda.utama}</MainButton><button type="button" className="quiet-button" onClick={() => onSample(rain)}>{t.beranda.contoh}</button></div>
         </div>
       </section>
       <ProjectList {...list} />

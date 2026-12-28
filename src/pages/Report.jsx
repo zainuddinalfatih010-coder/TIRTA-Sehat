@@ -17,11 +17,13 @@ import { hasSamplePrice, planIds, reportChecks } from "../logic/plan.js";
 import { projectReport, rainText } from "../logic/projectReport.js";
 import { printHtml, reportHtml } from "../logic/reportFile.js";
 import { calendarFile } from "../logic/schedule.js";
+import { PHONE, useMedia } from "../state/useMedia.js";
 import { go } from "../state/useRoute.js";
 import { useText } from "../text/useText.js";
 
-export function Report({ project, name, tab, reminder, onReminder, onToast }) {
+export function Report({ project, name, tab, steps, reminder, onReminder, onToast }) {
   const tools = useText();
+  const phone = useMedia(PHONE);
   const { t, fill, number, litres, money } = tools;
   const l = t.laporan;
   const ids = planIds(project);
@@ -41,11 +43,21 @@ export function Report({ project, name, tab, reminder, onReminder, onToast }) {
     [t.solusi.biaya, hasSamplePrice(project, ids) ? fill(l.contohNilai, { n: money(cost) }) : money(cost)],
     [t.solusi.lahan, `${number(land, 2)} m²`],
   ];
-  const pdfButton = ids && <div className="report-actions"><MainButton onClick={pdf}>{l.pdf}</MainButton></div>;
+  const downloads = ids && (
+    <div className="report-files">
+      <button type="button" className="soft-button" onClick={pdf}>{l.pdf}</button>
+      {tab === "" && <button type="button" className="soft-button" onClick={() => downloadFile(fileName(name, "html"), html(), "text/html")}>{l.html}</button>}
+      {tab === "" && <button type="button" className="soft-button" onClick={calendar}>{l.icsPendek}</button>}
+    </div>
+  );
+  const missing = steps.find((step) => step.id === "laporan").missing;
+  const nextText = { lahan: t.solusi.keLahan, solusi: t.paket.keSolusi, paket: l.pilihPaket }[missing] ?? l.utama;
+  // Di HP tombolnya di luar kartu, supaya bisa menempel di bawah layar.
+  const next = <div className="sticky-action report-next"><MainButton onClick={() => go(missing ?? "pantau")}>{nextText}</MainButton></div>;
 
   return (
     <section className={`panel report ${tab === "sumber" ? "is-source" : ""}`}>
-      <WorkTabs page="laporan" />
+      <WorkTabs page="laporan" steps={steps} />
       {tab === "sumber" ? (
         <div className="headline test-headline">
           <h1>
@@ -68,11 +80,13 @@ export function Report({ project, name, tab, reminder, onReminder, onToast }) {
       <div className="paper report-card">
         <Segments label={l.bagian} value={tab} onChange={(id) => go("laporan", id)} options={[{ id: "", label: l.ringkasan }, { id: "cek", label: l.cek }, { id: "sumber", label: l.sumber }]} />
         {tab === "" && (ids
-          ? <ReportSummary ids={ids} rows={rows} onPdf={pdf} onHtml={() => downloadFile(fileName(name, "html"), html(), "text/html")} onCalendar={calendar} />
-          : <div className="report-empty"><h2 className="card-title">{hasLand ? l.kosong : l.kosongLahan}</h2><MainButton onClick={() => go(hasLand ? "paket" : "lahan")}>{hasLand ? l.pilihPaket : t.solusi.keLahan}</MainButton></div>)}
-        {tab === "cek" && <><ReportChecks checks={reportChecks(project, reminder)} />{pdfButton}</>}
-        {tab === "sumber" && <><ReportSources soil={project.soil} />{pdfButton}</>}
+          ? <ReportSummary ids={ids} rows={rows} />
+          : <h2 className="card-title report-empty">{hasLand ? l.kosong : l.kosongLahan}</h2>)}
+        {tab === "cek" && <ReportChecks checks={reportChecks(project, reminder)} />}
+        {tab === "sumber" && <ReportSources soil={project.soil} />}
+        <div className="report-actions">{!phone && next}{downloads}</div>
       </div>
+      {phone && next}
     </section>
   );
 }

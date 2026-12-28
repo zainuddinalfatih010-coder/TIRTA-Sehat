@@ -45,34 +45,34 @@
 .package-state span { display: flex; align-items: center; gap: 8px; }
 
 @media (min-width: 760px) {
-  .packages { min-height: min(768px, max(560px, 100dvh - 132px)); padding: 28px; display: grid; grid-template: "tabs rain view" auto "count count head" auto ". . head" auto ". . action" auto ". . ." 1fr / auto 1fr auto; column-gap: 16px; }
+  .packages { min-height: min(768px, max(560px, 100dvh - 132px)); padding: 28px; display: grid; grid-template: "tabs rain view" auto "count head head" auto ". head head" auto ". action action" auto ". . ." 1fr / auto 1fr auto; column-gap: 16px; }
   .packages > * { position: relative; }
   .packages > .chart { position: absolute; }
-  .packages > .work-tabs { grid-area: tabs; }
+  .packages > .work-steps { grid-area: tabs; }
   .packages > .rain-picker { grid-area: rain; }
   .packages > .view-tabs { grid-area: view; justify-self: end; }
-  .package-count { grid-area: count; padding: 24px 0 0 20px; font-size: 21px; pointer-events: none; }
-  .packages > .headline { grid-area: head; z-index: 2; padding-top: 34px; width: min(500px, 42vw); pointer-events: none; }
+  .package-count { grid-area: count; padding: 42px 0 0 20px; font-size: 21px; pointer-events: none; }
+  .packages > .headline { grid-area: head; z-index: 2; justify-self: end; padding-top: 34px; width: min(500px, 42vw); pointer-events: none; }
   .is-chart > .headline h1 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
   .is-chart > .headline .headline-label { width: 100%; }
   .is-chart > .headline .big-number { font-size: calc(114 * var(--u)); }
   .package-sum { font-size: 20px; }
   .package-action { grid-area: action; z-index: 2; justify-self: end; margin-top: calc(26 * var(--u)); }
-  .package-action .main-button { width: 256px; }
+  .package-action .main-button { width: 284px; }
   .packages.is-list { grid-template: "tabs rain view" auto "count count head" auto "table table head" auto "table table action" auto "table table ." 1fr / auto minmax(0, 1fr) auto; column-gap: 24px; }
   .is-list .package-table { grid-area: table; margin-top: 18px; max-height: calc(max(560px, min(768px, 100dvh - 132px)) - 210px); }
   .is-list > .headline { width: min(330px, 28vw); }
   .is-list > .headline .big-number { font-size: clamp(56px, 6vw, 84px); }
   .is-list .main-button { width: min(330px, 28vw); }
 }
-@media (min-width: 760px) and (max-width: 1080px) { .packages > .rain-picker { grid-area: count; margin-top: 20px; } .package-count { margin-top: 64px; } .is-chart > .headline, .is-list > .headline { width: 38vw; } .packages.is-list { grid-template: "tabs tabs view" auto "count count head" auto "count count action" auto "table table table" 1fr / auto minmax(0, 1fr) auto; } .bubble-name, .chart-cost, .chart-line { font-size: 15px; } .package-count { font-size: 18px; } }
+@media (min-width: 760px) and (max-width: 1080px) { .packages > .rain-picker { grid-area: count; margin-top: 20px; } .package-count { margin-top: 64px; } .is-chart > .headline, .is-list > .headline { width: 38vw; } .packages.is-chart { grid-template: "tabs tabs tabs" auto "count count view" auto "count count head" auto ". . action" auto ". . ." 1fr / auto 1fr auto; } .packages.is-list { grid-template: "tabs tabs tabs" auto "count count view" auto "count count head" auto "count count action" auto "table table table" 1fr / auto minmax(0, 1fr) auto; } .bubble-name, .chart-cost, .chart-line { font-size: 15px; } .package-count { font-size: 18px; } }
 
 @media (max-width: 759px) {
   .packages { --cx: 50%; --cy: 42%; }
   .packages > .rain-picker { margin-top: 8px; }
   .packages > .view-tabs { display: flex; align-self: flex-end; margin-top: -52px; }
   .packages .segments { font-size: clamp(14px, 4vw, 15.5px); }
-  .packages .segments button { padding: 0 clamp(6px, 3vw, 14px); }
+  .packages .segments:not(.work-tabs) button { padding: 0 clamp(6px, 3vw, 14px); }
   .package-count { order: 1; padding: 12px 6px 0; }
   .is-chart .package-count p:last-child { display: none; }
   .carousel { order: 2; margin: 0 -12px; }
@@ -100,6 +100,7 @@
   .package-state { margin-top: 6px; font: var(--kecil); }
 }
 .packages.is-empty { display: flex; gap: 40px; }
-@media (min-width: 760px) and (max-height: 760px) { .package-count { padding-top: 8px; } .packages > .headline { padding-top: 24px; } }
+@media (min-width: 760px) and (max-height: 760px) { .package-count { padding-top: 38px; } .packages > .headline { padding-top: 24px; } }
 @media (max-width: 759px) { .package-action { margin-top: auto; } }
-@media (min-width: 760px) and (max-width: 1080px) { .packages > .rain-picker { align-self: start; justify-self: start; margin-top: 8px; } .package-count { margin-top: 62px; padding-top: 6px; } .package-count p:last-child { display: none; } }
+@media (min-width: 760px) and (max-width: 1080px) { .packages > .rain-picker { align-self: start; justify-self: start; margin-top: 44px; } .packages > .view-tabs { margin-top: 44px; } .package-count { margin-top: 98px; padding-top: 6px; } .package-count p:last-child { display: none; } }
+@media (min-width: 1081px) and (max-width: 1320px) { .is-list > .headline, .is-list .main-button { width: min(290px, 23vw); } .is-list > .headline .big-number { font-size: 60px; } }

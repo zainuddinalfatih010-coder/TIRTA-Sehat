@@ -35,15 +35,16 @@ test("C dan luas yang salah ditolak, dan hitungan tetap memakai nilai sah terakh
 
 test("lahan sendiri: kosong, tambah zona, hujan lain, hapus, dan urungkan", async ({ page }) => {
   await page.goto("/#lahan");
-  await page.getByRole("button", { name: "Isi lahanku sendiri" }).click();
-  await page.getByRole("button", { name: "Tambah zona" }).click();
+  await page.getByRole("button", { name: "Pakai lahanku" }).click();
   const sheet = page.getByRole("dialog");
-  await sheet.getByLabel("Luas").fill("0");
-  await sheet.getByRole("button", { name: "Tambah zona" }).click();
-  await expect(sheet).toBeVisible();
-  await sheet.getByLabel("Luas").fill("0,5");
-  await sheet.getByRole("button", { name: "Tambah zona" }).click();
-  await expect(sheet).toBeHidden();
+  const addRoof = page.getByRole("button", { name: "Tambah atap" });
+  await addRoof.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Isi luas lebih dari 0." })).toBeVisible();
+  await page.getByLabel("Luas atap").fill("0");
+  await addRoof.click();
+  await expect(addRoof).toBeVisible();
+  await page.getByLabel("Luas atap").fill("0,5");
+  await addRoof.click();
   await expect(big(page)).toHaveText("21");
 
   await page.getByLabel("Luas").fill("10000");
@@ -55,7 +56,7 @@ test("lahan sendiri: kosong, tambah zona, hujan lain, hapus, dan urungkan", asyn
   await expect(big(page)).toHaveText("624.750");
 
   await page.getByRole("button", { name: /^Hapus/ }).click();
-  await expect(big(page)).toHaveText("0");
+  await expect(page.getByRole("heading", { name: "Apa yang ada di lahanmu?" })).toBeVisible();
   await page.getByRole("button", { name: "Urungkan" }).click();
   await expect(big(page)).toHaveText("624.750");
 });
@@ -250,21 +251,31 @@ test("panduan: empat langkah, mulai lagi, dan peringatan", async ({ page }) => {
   await expect(page.getByText("Lewat jalan lain")).toBeVisible();
 });
 
-test("papan ketik saja, dari Beranda sampai Unduh PDF", async ({ page }) => {
+test("papan ketik saja, dari Beranda sampai Unduh PDF dan Pantau", async ({ page }) => {
   await page.addInitScript(() => { window.print = () => { window.top.printed = true; }; });
   const errors = watchErrors(page);
   await page.goto("/");
-  const press = async (name) => {
+  const press = async (name, key = "Tab") => {
     const target = page.getByRole("button", { name });
     for (let count = 0; count < 60; count += 1) {
       if (await target.evaluate((element) => element === document.activeElement).catch(() => false)) break;
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(key);
     }
     await expect(target).toBeFocused();
     await page.keyboard.press("Enter");
   };
-  for (const name of ["Hitung lahanku", "Pilih solusi", "Bandingkan paket", "Jadikan rencana", "Unduh PDF"]) await press(name);
+  await press("Hitung lahanku");
+  await page.getByRole("radio", { name: "Atap" }).waitFor();
+  for (let count = 0; count < 60 && !(await page.getByLabel("Luas atap").evaluate((element) => element === document.activeElement)); count += 1) await page.keyboard.press("Tab");
+  await page.keyboard.type("80");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Tambah zona" })).toBeFocused();
+  // Tombol lanjut ada sebelum deretan tiang. Firefox tidak kembali ke awal halaman kalau Tab diteruskan.
+  await press("Lanjut: pilih solusi", "Shift+Tab");
+  for (const name of ["Pasang tangki dulu", "Lanjut: bandingkan paket", "Jadikan rencana", "Unduh PDF"]) await press(name);
   await expect.poll(() => page.evaluate(() => window.printed)).toBe(true);
+  await press("Pantau lahanku", "Shift+Tab");
+  await expect(page).toHaveURL(/#pantau$/);
   expect(errors).toEqual([]);
 });
 
@@ -285,14 +296,77 @@ test("dua tekanan panah yang cepat pindah dua langkah", async ({ page }) => {
     for (let count = 0; count < 2; count += 1) document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
   });
   await expect(page).toHaveURL(/#paket$/);
-  await expect(page.locator("main.page-paket").getByRole("tab", { name: "Paket" })).toBeFocused();
+  await expect(page.locator("main.page-paket").getByRole("tab", { name: /Paket/ })).toBeFocused();
 });
 
 test("tombol panah berpindah langkah dan fokusnya tetap di tab", async ({ page }) => {
   await page.goto("/#lahan");
   await page.getByRole("tab", { name: "Lahan" }).focus();
-  for (const name of ["Solusi", "Paket", "Laporan"]) {
+  for (const name of [/Solusi/, /Paket/, /Laporan/, /Pantau/]) {
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("tab", { name })).toBeFocused();
+  }
+});
+for (const [width, height] of [[1366, 768], [390, 844], [360, 640]]) {
+  test(`${width} x ${height}: pengguna baru mengisi lahannya sendiri, dari Beranda sampai Pantau`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const errors = watchErrors(page);
+    const step = (name) => page.getByRole("tab", { name });
+    const next = async (name) => {
+      const button = page.locator("main .main-button:visible");
+      await expect(button).toHaveText(name);
+      await expect(button).toBeInViewport({ ratio: 1 });
+      await button.click();
+    };
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Coba contoh dulu" })).toBeInViewport({ ratio: 1 });
+    await page.getByRole("slider").fill("100");
+    await page.evaluate(() => scrollTo(0, 0));
+    await next("Hitung lahanku");
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Apa yang ada di lahanmu?");
+    await expect(page.getByText("Lahan contoh")).toHaveCount(0);
+    await expect(step("Paket")).toHaveAccessibleName(/3 Paket ?, isi lahan dulu/);
+    await expect(page.getByLabel("Luas atap")).toBeInViewport({ ratio: 1 });
+    // Isiannya tidak boleh tertutup tombol yang menempel di bawah.
+    await page.getByLabel("Luas atap").click({ trial: true, timeout: 3000 });
+    await page.getByRole("radio", { name: "Beton" }).check();
+    await page.getByLabel(/^Luas beton/).fill("60");
+    await next("Tambah beton atau aspal");
+    await expect(big(page)).toHaveText("5.400");
+    await page.getByRole("button", { name: "Tambah zona" }).click();
+    await page.getByRole("dialog").getByLabel("Luas").fill("80");
+    await page.getByRole("dialog").getByRole("button", { name: "Tambah zona" }).click();
+    await expect(big(page)).toHaveText("12.200");
+
+    await next("Lanjut: pilih solusi");
+    await expect(step("Lahan")).toHaveAccessibleName(/selesai/);
+    await next("Pasang tangki dulu");
+    await next("Lanjut: bandingkan paket");
+    await next("Jadikan rencana");
+    await next("Pantau lahanku");
+    await expect(page.getByRole("button", { name: "Tangki hujan, Perlu Cek" })).toHaveAttribute("aria-pressed", "true");
+    await expect(step("Laporan")).toHaveAccessibleName(/selesai/);
+
+    // Kembali ke Beranda, tombolnya membuka lahan yang tadi, juga setelah melihat contoh.
+    await visit(page, "beranda");
+    await page.getByRole("button", { name: "Coba contoh dulu" }).click();
+    await expect(page.locator(".sample-bar")).toContainText("Lahan contoh");
+    await visit(page, "beranda");
+    await page.getByRole("button", { name: "Hitung lahanku" }).click();
+    await expect(big(page)).toHaveText("12.200");
+    await expect(page.locator(".sample-bar")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("Beranda menampilkan lahan sendiri dan lahan contoh di layar pertama", async ({ page }) => {
+  for (const [width, height] of [[360, 640], [390, 844], [1366, 768]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    for (const name of ["Hitung lahanku", "Coba contoh dulu"]) {
+      await expect(page.getByRole("button", { name })).toBeInViewport({ ratio: 1 });
+      await page.getByRole("button", { name }).click({ trial: true });
+    }
   }
 });

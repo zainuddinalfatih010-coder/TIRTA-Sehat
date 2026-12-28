@@ -7,10 +7,10 @@ import { NumberField } from "./NumberField.jsx";
 import { Sheet } from "./Sheet.jsx";
 import { SurfaceSelect } from "./SurfaceSelect.jsx";
 
-/** Menambah zona: pilih bahan dan isi luasnya. room: sisa luas yang masih boleh diisi. */
-export function AddZoneSheet({ room, onAdd, onClose }) {
+/** Menambah zona: pilih bahan dan isi luasnya. start: bahan yang dipilih lebih dulu. room: sisa luas yang masih boleh diisi. */
+export function AddZoneSheet({ start, room, onAdd, onClose }) {
   const { t, fill, number } = useText();
-  const [surface, setSurface] = useState("roof");
+  const [surface, setSurface] = useState(start);
   const [size, setSize] = useState(null);
   const [name, setName] = useState("");
   const [tried, setTried] = useState(false);

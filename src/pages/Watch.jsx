@@ -8,6 +8,7 @@ import { SiklusHari } from "../components/SiklusHari.jsx";
 import { SiteCards } from "../components/SiteCards.jsx";
 import { SitesSheet } from "../components/SitesSheet.jsx";
 import { StatusIcon } from "../components/Status.jsx";
+import { WorkTabs } from "../components/WorkTabs.jsx";
 import { STATUS_KEYS } from "../data/sites.js";
 import { addDays, toDay } from "../logic/dates.js";
 import { downloadFile, fileName } from "../logic/download.js";
@@ -30,11 +31,16 @@ function headlineOf({ status, wait, name, onlyLid, t, fill }) {
 }
 
 /** fromPlan: id tempat yang berasal dari rencana. onSites menerima fungsi yang mengubah daftar tempat terbaru, supaya Urungkan tidak menimpa perubahan lain. */
-export function Watch({ sites, fromPlan, onSites, onReminder, onToast }) {
+export function Watch({ steps, sites, fromPlan, onSites, onReminder, onToast }) {
   const tools = useText();
   const { t, fill } = tools;
   const today = toDay(new Date());
-  const [picked, setPicked] = useState(() => byUrgency(sites, today)[0]?.id);
+  const [picked, setPicked] = useState(() => {
+    // Di antara yang sama mendesaknya, tempat dari rencana dibuka lebih dulu.
+    const sorted = byUrgency(sites, today);
+    const top = sorted.filter((other) => siteStatus(other.checks, today) === siteStatus(sorted[0].checks, today));
+    return (top.find((other) => fromPlan.includes(other.id)) ?? sorted[0])?.id;
+  });
   const [asking, setAsking] = useState(false);
   const [managing, setManaging] = useState(false);
   const site = sites.find((other) => other.id === picked) ?? sites[0];
@@ -59,6 +65,7 @@ export function Watch({ sites, fromPlan, onSites, onReminder, onToast }) {
   if (!site) {
     return (
       <section className="panel watch is-empty">
+        <WorkTabs page="pantau" steps={steps} />
         <h1 className="headline-label">{t.pantau.kosong}</h1>
         <MainButton onClick={() => setManaging(true)}>{t.pantau.tambah}</MainButton>
         {manage}
@@ -84,6 +91,7 @@ export function Watch({ sites, fromPlan, onSites, onReminder, onToast }) {
 
   return (
     <section className="panel watch">
+      <WorkTabs page="pantau" steps={steps} />
       <Headline key={site.id} size="word" label={label} value={word}>
         <p className="watch-status"><StatusIcon status={status} size={26} />{statusText}</p>
         {reason && <p className="watch-reason">{reason}</p>}

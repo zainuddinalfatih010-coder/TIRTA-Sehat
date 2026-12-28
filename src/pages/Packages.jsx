@@ -14,7 +14,7 @@ import { PHONE, useMedia } from "../state/useMedia.js";
 import { go } from "../state/useRoute.js";
 import { useText } from "../text/useText.js";
 
-export function Packages({ project, tab, onChange, onPlan }) {
+export function Packages({ project, tab, steps, onChange, onPlan }) {
   const { t, fill, litres, number, money } = useText();
   const phone = useMedia(PHONE);
   const [picked, setPicked] = useState(project.plan?.join("+") ?? null);
@@ -23,7 +23,7 @@ export function Packages({ project, tab, onChange, onPlan }) {
   if (packages.length === 0) {
     return (
       <section className="panel plain packages is-empty">
-        <WorkTabs page="paket" />
+        <WorkTabs page="paket" steps={steps} />
         <div className="empty"><h1 className="empty-title">{project.areas.length > 0 ? t.paket.kosong : t.solusi.kosong}</h1><MainButton onClick={() => go(project.areas.length > 0 ? "solusi" : "lahan")}>{project.areas.length > 0 ? t.paket.keSolusi : t.solusi.keLahan}</MainButton></div>
       </section>
     );
@@ -44,7 +44,7 @@ export function Packages({ project, tab, onChange, onPlan }) {
 
   return (
     <section className={`panel plain packages ${list ? "is-list" : "is-chart"}`}>
-      <WorkTabs page="paket" />
+      <WorkTabs page="paket" steps={steps} />
       <RainPicker rain={project.rain} onChange={(rain) => onChange({ ...project, rain })} />
       <Segments className="view-tabs" label={t.paket.tampilan} value={tab} onChange={(id) => go("paket", id)} options={[{ id: "", label: t.paket.grafik }, { id: "daftar", label: t.paket.daftar }]} />
       <div className="package-count">

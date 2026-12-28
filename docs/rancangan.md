@@ -23,9 +23,10 @@ Beranda ──> 1 Lahan ──> 2 Solusi ──> 3 Paket ──> 4 Laporan ─�
 
 Satu tombol jingga di tiap layar menunjukkan langkah berikutnya, dan satu kalimat pendek menjelaskan apa yang dikerjakan di sana. Langkah yang beres bertanda centang. Yang masih menunggu bergaris putus dan menyebut apa yang kurang, tetapi tidak dikunci. Aturannya ada di `src/logic/steps.js`.
 
-- **Lahan sendiri** adalah jalan utama. "Hitung lahanku" membuka lahan yang tersimpan, atau lahan kosong yang langsung menanyakan permukaan dan luasnya.
+- **Lahan sendiri** adalah jalan utama. "Hitung lahanku" membuka lahan kosong yang langsung menanyakan permukaan dan luasnya.
+- **Pengguna yang kembali** langsung ditawari proyek yang terakhir diubah: namanya, kapan diubah, langkah yang belum beres, dan tempat yang perlu dipantau. Lahan baru tetap ada di bawahnya.
 - **Lahan contoh** adalah pilihan kedua lewat "Coba contoh dulu". Contoh ini baru tersimpan setelah diubah, dan selama terbuka ada tombol "Pakai lahanku" di atas.
-- **Batas biaya dan lahan** tidak menghalangi pilihan. Yang lewat batas diberi tahu, lengkap dengan selisihnya.
+- **Batas biaya dan lahan** tidak menghalangi pilihan. Yang lewat batas diberi tahu, lengkap dengan selisihnya. Keduanya tombol dengan tanda pensil, dan masing-masing membuka isiannya sendiri.
 - **Paket yang layak dipilih** adalah paket yang tidak kalah di biaya, lahan, dan sisa air sekaligus. Paket lain tetap ada di Daftar.
 - **Laporan** adalah tempat mulai bekerja, bukan akhir. Isinya daftar kerja, usulan, dan bukti (bagian 5).
 - **Pantau** dimulai dengan empat tempat yang belum dicek, bukan hasil palsu.
@@ -131,7 +132,9 @@ Pengingat berupa berkas kalender mingguan (.ics), karena web tanpa server tidak 
 - Nama file dan fungsi memakai Bahasa Inggris sederhana. Komentar memakai Bahasa Indonesia dan menjelaskan alasan.
 - Hitungan hanya ada di `logic/`, angka di `data/`, dan tulisan di `text/teks.json`.
 - Pustaka yang ikut ke pengguna hanya `react` dan `react-dom`.
-- Proyek disimpan di IndexedDB lewat `logic/projectStore.js`. Data yang rusak dilaporkan, tidak dihapus. Tempat dari versi lama dipindahkan sekali, dan simpanan lamanya dibiarkan.
+- Proyek disimpan di IndexedDB lewat `logic/projectStore.js` setiap kali diubah, hanya di browser itu. Kalau gagal, peringatannya tetap tampil sampai proyek itu berhasil disimpan, dengan tombol unduh cadangan.
+- Waktu ubah (`editedAt`) hanya maju kalau isi proyek berubah, bukan saat dibuka, dipulihkan, atau diimpor. Proyek dari versi lama tidak diberi waktu karangan. Aturannya di `logic/recent.js`.
+- Data yang rusak dilaporkan, tidak dihapus. Tempat dari versi lama dipindahkan sekali, dan simpanan lamanya dibiarkan.
 - Service worker menyimpan semua file versi itu. Versi baru baru dipakai setelah pengguna menekan "Muat ulang".
 
 ## 8. Ketentuan lomba

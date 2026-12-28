@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useKeyboard } from "../state/useKeyboard.js";
 import { useText } from "../text/useText.js";
 
@@ -19,6 +19,16 @@ export function Dock({ onSlot, children }) {
     measure();
     return () => { observer.disconnect(); root.style.removeProperty("--action"); };
   }, [onSlot]);
+  // Firefox tidak menggulir ke tombol yang sudah terlihat sebagian, padahal sisanya bisa tertutup dok.
+  useEffect(() => {
+    const reveal = ({ target }) => {
+      const dock = slot.current.closest(".dock");
+      if (!dock.checkVisibility() || !target.closest("main") || target.closest("dialog") || !target.matches(":focus-visible")) return;
+      if (target.getBoundingClientRect().bottom > dock.getBoundingClientRect().top) target.scrollIntoView({ block: "nearest" });
+    };
+    document.addEventListener("focusin", reveal);
+    return () => document.removeEventListener("focusin", reveal);
+  }, []);
   return (
     <div className={`dock ${keyboard ? "is-away" : ""}`}>
       <div className="dock-action"><section ref={slot} aria-label={t.umum.tindakan} /></div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
-const SECONDS = 8;
+// Yang punya tombol Urungkan tampil lebih lama.
+const SECONDS = { action: 8, text: 4 };
 
 /** Satu pesan kecil di bawah layar, misalnya "Atap dihapus." dengan tombol Urungkan. */
 export function useToast() {
@@ -9,7 +10,7 @@ export function useToast() {
   const close = useCallback(() => setToast(null), []);
   useEffect(() => {
     if (!toast) return undefined;
-    const timer = setTimeout(close, SECONDS * 1000);
+    const timer = setTimeout(close, SECONDS[toast.action ? "action" : "text"] * 1000);
     return () => clearTimeout(timer);
   }, [toast, close]);
   return { toast, show, close };

@@ -6,9 +6,10 @@ import { useText } from "../text/useText.js";
  * Isian angka yang menerima koma dan titik. Nilai yang salah tidak diteruskan:
  * pesannya tampil di bawah, dan hitungan kembali ke nilai sebelum diketik.
  * read(tulisan, bahasa) membaca tulisannya menjadi angka, atau null kalau salah.
+ * first: isian ini yang aktif saat lembarnya terbuka.
  * check(angka) menjawab pesan salah, atau null kalau boleh. emptyValue dipakai kalau isian boleh kosong.
  */
-export function NumberField({ label, value, format, read = readNumber, unit, check, onChange, emptyValue, invalid, action, placeholder }) {
+export function NumberField({ label, value, format, read = readNumber, unit, check, onChange, emptyValue, invalid, action, placeholder, first }) {
   const { language, number: write } = useText();
   const [text, setText] = useState(null);
   const before = useRef(value);
@@ -35,7 +36,7 @@ export function NumberField({ label, value, format, read = readNumber, unit, che
       <div className={`paper-field ${problem ? "wrong" : ""}`}>
         <div className="field-top"><label htmlFor={id}>{label}</label>{action}</div>
         <div className="field-value">
-          <input id={id} placeholder={placeholder} inputMode="decimal" autoComplete="off" value={text ?? shown} aria-invalid={problem !== null} aria-describedby={`${id}-error`}
+          <input id={id} ref={(input) => { if (first) input?.setAttribute("autofocus", ""); }} placeholder={placeholder} inputMode="decimal" autoComplete="off" value={text ?? shown} aria-invalid={problem !== null} aria-describedby={`${id}-error`}
             onFocus={(event) => event.target.select()} onChange={(event) => type(event.target.value)} onBlur={() => { if (!problem) setText(null); }} />
           {unit && <span>{unit}</span>}
         </div>

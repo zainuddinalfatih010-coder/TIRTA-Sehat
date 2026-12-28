@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { expectNoSideScroll, installAll, MAIN, PAGES, SIZES, visit, watchErrors, withPlan } from "./helpers.js";
+import { expectNoSideScroll, installAll, MAIN, ownLand, PAGES, SIZES, visit, watchErrors, withPlan } from "./helpers.js";
 
 test.use({ serviceWorkers: "block", contextOptions: { reducedMotion: "reduce" } });
 
@@ -82,6 +82,33 @@ for (const [width, height] of SIZES) {
       await expect(page.locator(".watch-reason")).toBeVisible();
       await expectNoSideScroll(page, "hasil");
     }
+  });
+}
+
+for (const [width, height] of SIZES) {
+  test(`${width} x ${height}: Beranda untuk pengguna yang kembali dan tombol batas muat di layar`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const errors = watchErrors(page);
+    await ownLand(page, "Halaman belakang sekolah kami yang luas sekali");
+    for (const language of ["id", "en"]) {
+      if (language === "en") await page.locator(".language").click();
+      for (const hash of ["beranda", "solusi"]) {
+        await visit(page, hash);
+        await page.evaluate(() => scrollTo(0, 0));
+        await expectNoSideScroll(page, hash);
+        expect(await page.evaluate(outside), hash).toEqual([]);
+        expect(await page.evaluate(problems), hash).toEqual([]);
+        await expect(page.locator(MAIN)).toBeInViewport({ ratio: 1 });
+        await page.locator(MAIN).click({ trial: true, timeout: 3000 });
+        if (width === 390 || width === 1440) expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+        const parts = hash === "beranda" ? [".continue-card strong", ".continue-watch", ...(height >= 640 ? [".home .quiet-button"] : [])] : [".meter >> nth=0", ".meter >> nth=1"];
+        for (const part of parts) {
+          await expect(page.locator(part), part).toBeInViewport({ ratio: 1 });
+          await page.locator(part).click({ trial: true, timeout: 6000 });
+        }
+      }
+    }
+    expect(errors).toEqual([]);
   });
 }
 

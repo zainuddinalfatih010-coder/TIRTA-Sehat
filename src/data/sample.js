@@ -17,3 +17,6 @@ export function sampleProject() {
 }
 
 export const isSample = (project) => project.id.startsWith(SAMPLE);
+
+/** Contoh yang diberi nama sudah dianggap lahan pengguna. */
+export const isPlainSample = (project) => isSample(project) && !project.name;

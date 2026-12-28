@@ -97,7 +97,7 @@ for (const [width, height] of [[1366, 650], [390, 844]]) {
     const limits = page.locator(".limits");
     await expect(limits).toContainText("Rp9 jt");
 
-    await limits.click();
+    await limits.getByRole("button", { name: "Biaya" }).click();
     const budget = sheet.getByLabel("Batas biaya, rupiah");
     await type(budget, "3.000.000.000");
     await expect(budget).toHaveAttribute("aria-invalid", "true");
@@ -491,10 +491,11 @@ for (const [width, height] of [[1366, 768], [390, 844], [360, 640]]) {
 
     // Kembali ke Beranda, tombolnya membuka lahan yang tadi, juga setelah melihat contoh.
     await visit(page, "beranda");
-    await page.getByRole("button", { name: "Coba contoh dulu" }).click();
+    await page.getByRole("button", { name: "Buka proyek contoh" }).click();
     await expect(page.locator(".sample-bar")).toContainText("Lahan contoh");
     await visit(page, "beranda");
-    await page.getByRole("button", { name: "Hitung lahanku" }).click();
+    await next("Lanjutkan di Pantau");
+    await visit(page, "lahan");
     await expect(big(page)).toHaveText("12.200");
     await expect(page.locator(".sample-bar")).toHaveCount(0);
     expect(errors).toEqual([]);

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Announce } from "../components/Announce.jsx";
+import { ContinueCard } from "../components/ContinueCard.jsx";
 import { DockAction } from "../components/DockAction.jsx";
 import { Headline } from "../components/Headline.jsx";
 import { MainButton } from "../components/MainButton.jsx";
@@ -19,7 +20,8 @@ import { useText } from "../text/useText.js";
 const LABEL_AT = { laptop: { x: 27, y: 8 }, phone: { x: 66, y: 0 } };
 const REST_AT = { x: 13, y: 56 };
 
-export function Home({ project, onStart, onSample, list }) {
+/** back: isi ContinueCard kalau pengguna sudah punya lahan sendiri, atau null untuk pengguna baru. */
+export function Home({ project, onStart, onSample, back, list }) {
   const { t, fill, number, litres } = useText();
   // Penggeser di sini hanya untuk mencoba. Hujan proyek yang tersimpan diubah di Lahan.
   const [rain, setRain] = useState(Math.min(100, Math.round(project.rain.mm)));
@@ -42,7 +44,7 @@ export function Home({ project, onStart, onSample, list }) {
 
   return (
     <>
-      <section className="panel home">
+      <section className={`panel home ${back ? "is-back" : ""}`}>
         <Headline label={title} value={runoff} format={litres} unit={t.beranda.satuan} />
         <Announce text={`${title}: ${litres(runoff)} ${t.beranda.satuan}`} />
         <div className="stage">
@@ -62,8 +64,12 @@ export function Home({ project, onStart, onSample, list }) {
         </div>
         <Materials volumes={volumes} sizes={sizes} selected={selected} onSelect={setPicked} />
         <div className="home-control">
-          <RainSlider value={rain} onChange={setRain} />
-          <div className="sticky-action"><DockAction><MainButton onClick={() => onStart(rain)}>{t.beranda.utama}</MainButton></DockAction><button type="button" className="quiet-button" onClick={() => onSample(rain)}>{t.beranda.contoh}</button></div>
+          {back ? <ContinueCard {...back} /> : (
+            <>
+              <RainSlider value={rain} onChange={setRain} />
+              <div className="sticky-action"><DockAction><MainButton onClick={() => onStart(rain)}>{t.beranda.utama}</MainButton></DockAction><button type="button" className="quiet-button" onClick={() => onSample(rain)}>{t.beranda.contoh}</button></div>
+            </>
+          )}
         </div>
       </section>
       <ProjectList {...list} />

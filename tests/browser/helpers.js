@@ -27,6 +27,22 @@ export async function withPlan(page) {
   await expect(page).toHaveURL(/#laporan$/);
 }
 
+/** Membuat lahan sendiri dengan atap 80 m², lewat Proyek baru di Beranda. */
+export async function ownLand(page, name) {
+  await page.goto("/");
+  await addLand(page, name);
+}
+
+export async function addLand(page, name) {
+  await visit(page, "beranda");
+  await page.getByRole("button", { name: "Proyek baru" }).click();
+  await page.getByLabel("Nama proyek").fill(name);
+  await page.getByRole("button", { name: "Mulai isi lahan" }).click();
+  await page.getByLabel("Luas atap").fill("80");
+  await page.locator(MAIN).click();
+  await expect(page.locator(MAIN)).toHaveText("Lanjut: pilih solusi");
+}
+
 /** Menandai semua solusi di rencana terpasang, satu per satu lewat tombol utamanya. */
 export async function installAll(page) {
   await visit(page, "laporan");

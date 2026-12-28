@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { readNumber, readRupiah } from "../../src/logic/numbers.js";
+import { readNumber, readRupiah, withoutUnit } from "../../src/logic/numbers.js";
 import { textTools } from "../../src/text/textTools.js";
 
 test("rupiah: titik, koma, dan spasi di antara tiga angka adalah pemisah ribuan", () => {
@@ -28,4 +28,11 @@ test("yang ditampilkan isian terbaca lagi sebagai angka yang sama, di dua bahasa
     for (const value of [0, 0.35, 1]) expect(readNumber(coefficient(value), language)).toBe(value);
     for (const value of [0, 750, 75_000, 1_500_000, 1_000_000_000]) expect(readRupiah(number(value, 3)), `${language} ${value}`).toBe(value);
   }
+});
+
+test("satuan yang ikut diketik dibuang, satuan lain tidak", () => {
+  for (const typed of ["80", "80 m2", "80m²", " 80 M2 "]) expect(withoutUnit(typed, "m²")).toBe("80");
+  expect(readNumber(withoutUnit("1.200,5 m2", "m²"))).toBe(1200.5);
+  expect(readNumber(withoutUnit("80 cm", "m²"))).toBeNull();
+  expect(withoutUnit("80 m2", undefined)).toBe("80 m2");
 });

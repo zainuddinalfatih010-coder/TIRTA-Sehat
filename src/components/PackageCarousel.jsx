@@ -44,7 +44,7 @@ export function PackageCarousel({ packages, selected, onSelect }) {
           </li>
         ))}
       </ul>
-      <div className="carousel-steps">
+      <div className="carousel-steps" hidden={packages.length < 2}>
         <button type="button" className="round-button" aria-label={t.umum.sebelumnya} disabled={index <= 0} onClick={() => move(-1)}><Icon name="back" size={20} /></button>
         <span className="carousel-dots" role="img" aria-label={fill(t.paket.ke, { n: index + 1, total: packages.length })}>{packages.map((pack) => <i key={pack.id} className={pack.id === selected.id ? "is-chosen" : ""} />)}</span>
         <button type="button" className="round-button" aria-label={t.umum.berikutnya} disabled={index >= packages.length - 1} onClick={() => move(1)}><Icon name="next" size={20} /></button>

@@ -41,6 +41,7 @@
 .soft-button { min-height: 48px; padding: 8px 22px; border-radius: var(--r-pil); background: var(--kertas-isi); color: var(--tinta); font-weight: 600; transition: transform 100ms; }
 .text-button { min-height: 44px; color: var(--aqua); text-decoration: underline; text-underline-offset: 4px; }
 .round-button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.13); color: var(--putih); transition: transform 100ms; }
+.round-button:disabled { opacity: 0.35; }
 .round-button.on-paper { background: var(--kertas-isi); color: var(--tinta); }
 
 .paper-field { display: block; padding: 12px 20px 10px; border-radius: var(--r-kotak); background: var(--kertas-isi); color: var(--tinta-redup); }

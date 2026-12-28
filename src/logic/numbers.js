@@ -17,6 +17,13 @@ export function readNumber(text, language = "id") {
   return /^\d+([.,]\d+)?$/.test(clean) ? Number(clean.replace(",", ".")) : null;
 }
 
+/** Satuan yang ikut diketik di belakang angka dibuang, misalnya "80 m2" di isian m². */
+export function withoutUnit(text, unit) {
+  const clean = String(text).trim();
+  const tail = [unit, unit?.replace("²", "2").replace("³", "3")].find((word) => word && clean.toLowerCase().endsWith(word.toLowerCase()));
+  return tail ? clean.slice(0, -tail.length).trim() : clean;
+}
+
 /**
  * Rupiah selalu bulat, jadi titik, koma, dan spasi di antara tiap tiga angka adalah pemisah ribuan.
  * Yang meragukan, misalnya "500.00", hasilnya null.

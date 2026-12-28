@@ -108,6 +108,7 @@
   .zone-card { order: 4; margin-top: 10px; padding: 10px 12px 12px; }
   .columns { --slot: max(52px, 100cqw / 6); --canvas: calc(196 * var(--u)); --below: calc(43px + 7px - 20 * var(--u)); container-type: inline-size; margin: 0 -4px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; }
   .columns ul { padding-top: 34px; }
+  .zone-label.is-long strong { font-size: 10.5px; letter-spacing: -0.02em; }
   .zone-column { height: calc(152 * var(--u) + 50px); padding: 0; }
   .zone-label { height: 43px; align-content: center; border-radius: 14px; font: 500 13px/1.15 Outfit, sans-serif; }
   .zone-label strong { font-size: 14.5px; }

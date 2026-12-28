@@ -24,7 +24,8 @@ export function Dock({ onSlot, children }) {
     const reveal = ({ target }) => {
       const dock = slot.current.closest(".dock");
       if (!dock.checkVisibility() || !target.closest("main") || target.closest("dialog") || !target.matches(":focus-visible")) return;
-      if (target.getBoundingClientRect().bottom > dock.getBoundingClientRect().top) target.scrollIntoView({ block: "nearest" });
+      const covered = target.getBoundingClientRect().bottom - dock.getBoundingClientRect().top;
+      if (covered > 0) window.scrollBy(0, covered + 14);
     };
     document.addEventListener("focusin", reveal);
     return () => document.removeEventListener("focusin", reveal);

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { SITE_KINDS, STATUS_KEYS } from "../data/sites.js";
 import { pictureUrl } from "../gambar/assets.js";
-import { siteStatus } from "../logic/monitor.js";
+import { statusOf } from "../logic/rounds.js";
 import { siteName } from "../logic/sites.js";
 import { useText } from "../text/useText.js";
 import { Icon } from "./Icon.jsx";
@@ -19,7 +19,7 @@ export function SiteCards({ sites, waiting, today, selected, onSelect, onManage 
   return (
     <ul ref={list} className={`site-cards ${sites.length > 4 ? "is-many" : ""}`} aria-label={t.pantau.daftar}>
       {sites.map((site) => {
-        const status = waiting.includes(site.id) ? "waiting" : siteStatus(site.checks, today);
+        const status = waiting.includes(site.id) ? "waiting" : statusOf(site, today);
         const word = t.pantau[STATUS_KEYS[status].short];
         const name = siteName(sites, site, t);
         return (

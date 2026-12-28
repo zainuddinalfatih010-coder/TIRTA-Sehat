@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { byUrgency, dayCycle, daysToCheck, fourWeeks, siteStatus } from "../../src/logic/monitor.js";
+import { daysToCheck, fourWeeks, siteStatus } from "../../src/logic/monitor.js";
+import { byUrgency } from "../../src/logic/rounds.js";
 
 // 27 Desember 2026 adalah hari Minggu, jadi minggunya mulai Senin 21 Desember.
 const today = "2026-12-27";
@@ -38,21 +39,6 @@ test("masalah yang belum dicek ulang tetap Rawan walaupun sudah lewat 7 hari", (
 });
 
 const on = (date, larvae = false) => ({ date, larvae });
-
-test("cek pertama langsung menutup Minggu 1, lalu menunggu Minggu 2", () => {
-  expect(dayCycle([], "2026-12-27").weeks.map((week) => week.state)).toEqual(["now", "next", "next", "next"]);
-  const cycle = dayCycle([on("2026-12-27")], "2026-12-27");
-  expect(cycle.filled).toBe(7);
-  expect(cycle.weeks.map((week) => week.state)).toEqual(["done", "now", "next", "next"]);
-});
-
-test("siklus mencatat jentik, minggu yang terlewat, dan mulai lagi setelah 28 hari", () => {
-  const checks = [on("2026-12-01"), on("2026-12-15", true)];
-  expect(dayCycle(checks, "2026-12-20").weeks.map((week) => week.state)).toEqual(["done", "missed", "issue", "now"]);
-  const next = dayCycle(checks, "2026-12-24");
-  expect(next.filled).toBe(1);
-  expect(next.weeks.map((week) => week.state)).toEqual(["now", "next", "next", "next"]);
-});
 
 test("hari ke cek berikutnya dan urutan yang paling perlu perhatian", () => {
   const today = "2026-12-27";

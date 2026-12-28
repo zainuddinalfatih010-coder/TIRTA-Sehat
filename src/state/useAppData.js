@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sampleProject } from "../data/sample.js";
 import { deleteProject, loadProjects, readSetting, saveProject, writeSetting } from "../logic/projectStore.js";
+import { firstNotes } from "../logic/rainNotes.js";
 import { startingSites } from "../logic/sites.js";
 
-const SETTINGS = ["language", "activeId", "sites", "reminder", "steps"];
-const EMPTY = { projects: [], broken: 0, language: null, activeId: null, sites: null, reminder: false, steps: null };
+const SETTINGS = ["language", "activeId", "sites", "reminder", "steps", "rainNotes"];
+const EMPTY = { projects: [], broken: 0, language: null, activeId: null, sites: null, reminder: false, steps: null, rainNotes: null };
 
 async function load() {
   const { projects, broken } = await loadProjects();
@@ -24,7 +25,7 @@ export function useAppData() {
   useEffect(() => {
     load()
       .catch(() => { setSaved(false); return EMPTY; })
-      .then((found) => setData({ ...found, sites: found.sites ?? startingSites(found.projects) }));
+      .then((found) => setData({ ...found, sites: found.sites ?? startingSites(found.projects), rainNotes: found.rainNotes ?? firstNotes(found.steps) }));
   }, []);
 
   const keep = useCallback((work) => { work.then(() => setSaved(true), () => setSaved(false)); }, []);

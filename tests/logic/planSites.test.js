@@ -55,6 +55,6 @@ test("yang ditemukan disebut, juga untuk catatan lama", () => {
   expect(findingsText({ larvae: false }, t)).toBe("");
   const checks = [{ date: "2026-12-27", larvae: false, puddle: false }, { date: "2026-12-20", larvae: false, puddle: true }];
   expect(siteStatus(checks, today)).toBe("improving");
-  expect(statusReason({ checks, status: "improving", today, t, fill })).toBe("Sebelumnya masih ada genangan");
-  expect(statusReason({ checks: [], status: "due", today, t, fill })).toBe("");
+  expect(statusReason({ site: { checks }, status: "improving", t, fill })).toBe("Sudah kering, cek terus sampai 4 minggu aman. Telur jadi nyamuk sekitar 7–10 hari.");
+  expect(statusReason({ site: { checks: [] }, status: "due", t, fill })).toBe("");
 });

@@ -71,3 +71,6 @@
   .basics-picker label { height: 70px; }
 }
 @media (max-width: 359px) { .guide { --cx: 74%; } .guide > .headline .big-number { font-size: 44px; } .guide-hero { top: calc(84px + 196 * var(--u)); } .guide-warnings { width: 46%; } }
+.step-now.is-finished { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 4px 10px; }
+.step-now.is-finished .card-title { font: 600 17px/1.35 Outfit, sans-serif; }
+.step-now.is-finished .link-button { flex: none; }

@@ -108,12 +108,22 @@ Status dihitung dari hasil cek, bukan dipilih pengguna:
 | Perlu Cek | Belum pernah dicek, atau sudah 7 hari |
 | Membaik | Cek terakhir aman, tetapi ada masalah dalam empat minggu ini |
 | Aman | Aman selama empat minggu ini |
+| Selesai | Empat minggu aman sudah tercapai, atau pengguna sudah berhenti memantau |
 
 Hasil cek dicatat dengan menjawab Ya atau Tidak: ada jentik, masih ada genangan, dan untuk tangki juga tutupnya rapat. Yang ditemukan ditulis di bawah status dan di laporan. Catatan lama yang hanya berisi jentik tetap berlaku.
 
 "Jadikan rencana" ikut mengisi Pantau: tiap solusi menjadi tempat pantauan kalau jenisnya belum ada, dan tempat yang sudah ada ditandai "Dari rencana". Yang belum terpasang berstatus Belum dipasang dan belum diminta dicek. Tempat yang ditambah, dinamai, atau pernah dicek pengguna dianggap sudah ada. Kalau rencananya diganti, yang dibuang hanya tempat buatan rencana yang belum pernah dicek.
 
-Cek pertama menutup Minggu 1. Setelah 28 hari, siklusnya mulai lagi. Pengingat berupa berkas kalender mingguan (.ics), karena web tanpa server tidak bisa mengirim notifikasi sendiri.
+Pantauan punya akhir, dihitung di `logic/rounds.js`:
+
+- **Selesai setelah empat minggu aman.** Beberapa cek di minggu yang sama dihitung sekali. Cek boleh sehari lebih awal, jadi hari ke-6 sampai ke-12 masuk minggu berikutnya.
+- **Temuan baru** membuat hitungan kembali ke 0. **Minggu yang tidak dicek** tidak dihitung aman, tetapi tidak menghapus minggu aman sebelumnya.
+- **Sudah kering di minggu ke-2 atau ke-3** tetap dicek, karena telur menjadi nyamuk dewasa dalam sekitar 7 sampai 10 hari (CDC).
+- Setelah selesai, pengguna memilih berhenti atau lanjut. Tempat yang berhenti tetap ada di daftar dan laporan, dan bisa dipantau lagi dari 0.
+
+**Siaga Hujan** yang keempat langkahnya selesai disimpan sebagai catatan bertanggal, lalu mengarah ke Pantau. Catatannya masuk laporan Pantau, bersama hasil tiap minggu. Laporannya bisa diunduh sebagai PDF atau HTML.
+
+Pengingat berupa berkas kalender mingguan (.ics), karena web tanpa server tidak bisa mengirim notifikasi sendiri.
 
 ## 7. Kode
 

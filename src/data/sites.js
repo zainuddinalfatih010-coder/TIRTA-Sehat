@@ -18,5 +18,6 @@ export const STATUS_KEYS = {
   due: { long: "cek", short: "cek" },
   improving: { long: "membaik", short: "membaikPendek" },
   safe: { long: "aman", short: "amanPendek" },
+  done: { long: "selesaiStatus", short: "selesai" },
   waiting: { long: "belumPasang", short: "belumPasangPendek" },
 };

@@ -21,8 +21,8 @@ Setelah hujan, orang tahu halamannya tergenang, tetapi jarang tahu **berapa lite
 | Solusi | Tangki, sumur resapan, rain garden, dan biopori, dengan batas biaya dan lahan |
 | Paket | Semua gabungan solusi dibandingkan menurut biaya, lahan, dan sisa air |
 | Laporan | Daftar kerja yang menurunkan angka limpasan tiap kali satu solusi terpasang, usulan untuk dikirim lewat WhatsApp, bukti menit genangan sebelum dan sesudah, pemeriksaan, sumber, dan unduhan PDF, HTML, atau jadwal ICS |
-| Pantau Bebas Jentik | Tempat dari rencana menunggu sampai dipasang, lalu siklus cek 28 hari untuk tiap tempat, statusnya, dan pengingat 7 hari |
-| Panduan Siaga | Empat langkah setelah hujan, serta syarat aman tiap solusi |
+| Pantau Bebas Jentik | Tempat dari rencana menunggu sampai dipasang, lalu dicek seminggu sekali sampai empat minggu aman. Ada status, pengingat 7 hari, dan laporan PDF |
+| Panduan Siaga | Empat langkah setelah hujan yang tersimpan sebagai catatan, serta syarat aman tiap solusi |
 
 Data disimpan di perangkat pengguna, tanpa akun dan tanpa server. Usulan baru terkirim kalau pengguna sendiri mengirimnya di WhatsApp. Setelah kunjungan pertama, semua halaman bisa dibuka tanpa internet.
 

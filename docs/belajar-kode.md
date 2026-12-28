@@ -46,6 +46,8 @@ Semua tulisan di layar ada di `text/teks.json`. Isinya selalu sepasang: `["Indon
 | Langkah memasang dan isi usulan | `src/text/teks.json`, bagian `kerja` dan `usulan` |
 | Tempat awal di Pantau | `src/data/sites.js` |
 | Warna, huruf, dan ukuran | `src/styles/tokens.css` |
+| Dok di HP (tombol utama dan menu) | `src/components/Dock.jsx`, `DockAction.jsx`, dan `src/styles/dock.css` |
+| Tampilan di HP pendek | `src/styles/short-phone.css` |
 | Gambar | `public/gambar/` |
 
 Jangan ubah urutan permukaan di `surfaces.js`: mesin gambar memakai urutan yang sama.

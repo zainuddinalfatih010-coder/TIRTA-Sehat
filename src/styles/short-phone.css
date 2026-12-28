@@ -1,0 +1,64 @@
+/* HP pendek: semua dirapatkan, supaya bagian terpenting tiap halaman tetap utuh di atas dok. */
+@media (max-width: 759px) and (max-height: 740px) {
+  :root { --head: 50px; }
+  .panel { padding-top: 10px; }
+  .dock .main-button { min-height: 50px; }
+  .dock .answer-back { width: 50px; height: 50px; }
+  .work-tabs button { min-height: 46px; }
+  .step-hint { padding-top: 5px; }
+  :is(.report, .watch) .step-hint { display: none; }
+  .headline.medium .big-number { font-size: 52px; }
+
+  .home > .headline .big-number { font-size: 68px; }
+  .home .planet { width: calc(640 * var(--u)); }
+  .surface-pill { right: 14px; top: -34px; }
+
+  .land { --u: max(var(--wide) * 0.75, (var(--room) - var(--fixed)) / 152); }
+
+  .solutions > .headline { padding: 6px 6px 2px; }
+  .solutions > .rain-picker { margin: 0 0 8px; }
+  .limits { padding-bottom: 10px; }
+
+  /* Panah di kiri dan kanan gelembung, bukan di bawahnya. */
+  .packages { --u: clamp(var(--wide) * 0.45, (var(--room) - 325px) / 242, var(--wide)); }
+  .carousel { position: relative; }
+  .carousel-steps { position: absolute; inset: 0 0 auto; height: 100%; pointer-events: none; }
+  .carousel-steps button { background: var(--lekuk); pointer-events: auto; }
+  .carousel-dots { visibility: hidden; }
+
+  .report-card { gap: 10px; }
+  .is-work > .headline { padding: 8px 6px 10px; }
+  .is-work > .headline .big-number { font-size: 46px; }
+  .report.is-work .planet { top: 116px; width: calc(230 * var(--u)); }
+  .is-work .report-card { gap: 8px; }
+  .job-pictures button { height: 56px; border-radius: 18px; }
+  .job-pictures img { max-height: 46px; }
+  .job-check { top: 4px; right: 4px; width: 22px; height: 22px; }
+
+  /* Uji genangan: menit sebelum dan sesudah sebaris, gambarnya di kanan. */
+  .report.is-source { --cx: 80%; }
+  .is-source .field-test { top: 126px; width: 122px; }
+  .is-source > .headline { min-height: 134px; padding: 8px 6px 10px; }
+  .is-source > .headline h1 { flex-flow: row wrap; align-items: baseline; column-gap: 12px; max-width: 62%; }
+  .test-headline .headline-label, .test-headline .test-meaning { width: 100%; max-width: none; margin: 0; }
+  .test-before { gap: 8px; font-size: 34px; }
+  .test-before .icon { width: 22px; height: 22px; }
+  .test-after { font-size: 16px; }
+  .test-after strong { margin-right: 4px; font-size: 54px; }
+  .proof-way { order: 1; }
+
+  .watch { --fixed: 296px; padding-top: 10px; }
+  .watch:has(.watch-reason) { --fixed: 322px; }
+  .headline.word .big-number { font-size: 48px; }
+  .cycle { width: calc(570 * var(--u)); }
+  .site-card, .manage-sites button { height: 106px; }
+  .site-card { grid-template-rows: 52px auto auto; }
+  .site-card img { max-height: 46px; }
+
+  .guide > .headline { padding-top: 8px; }
+  .guide > .headline .big-number { font-size: 46px; }
+  .guide-hero { top: calc(44px + 190 * var(--u)); }
+  .guide-warnings { min-height: 128px; margin: 2px 0 8px; }
+  .guide:has(.is-basics) .headline { min-height: calc(240 * var(--u)); }
+}
+@media (max-width: 359px) { .surface-pill { right: 6px; padding: 0 12px; gap: 6px; font-size: 13.5px; } .surface-pill strong { font-size: 15.5px; } }

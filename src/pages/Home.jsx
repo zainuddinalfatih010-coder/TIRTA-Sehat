@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Announce } from "../components/Announce.jsx";
+import { DockAction } from "../components/DockAction.jsx";
 import { Headline } from "../components/Headline.jsx";
 import { MainButton } from "../components/MainButton.jsx";
 import { Materials } from "../components/Materials.jsx";
@@ -62,7 +63,7 @@ export function Home({ project, onStart, onSample, list }) {
         <Materials volumes={volumes} sizes={sizes} selected={selected} onSelect={setPicked} />
         <div className="home-control">
           <RainSlider value={rain} onChange={setRain} />
-          <div className="sticky-action"><MainButton onClick={() => onStart(rain)}>{t.beranda.utama}</MainButton><button type="button" className="quiet-button" onClick={() => onSample(rain)}>{t.beranda.contoh}</button></div>
+          <div className="sticky-action"><DockAction><MainButton onClick={() => onStart(rain)}>{t.beranda.utama}</MainButton></DockAction><button type="button" className="quiet-button" onClick={() => onSample(rain)}>{t.beranda.contoh}</button></div>
         </div>
       </section>
       <ProjectList {...list} />

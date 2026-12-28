@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { download, installAll, visit, watchErrors, withPlan } from "./helpers.js";
+import { download, installAll, MAIN, visit, watchErrors, withPlan } from "./helpers.js";
 
 test.use({ serviceWorkers: "block", contextOptions: { reducedMotion: "reduce" } });
 
@@ -324,7 +324,7 @@ for (const [width, height] of [[1366, 768], [390, 844], [360, 640]]) {
     const errors = watchErrors(page);
     const step = (name) => page.getByRole("tab", { name });
     const next = async (name) => {
-      const button = page.locator("main .main-button:visible");
+      const button = page.locator(MAIN);
       await expect(button).toHaveText(name);
       await expect(button).toBeInViewport({ ratio: 1 });
       await button.click();

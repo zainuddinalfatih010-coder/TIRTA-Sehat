@@ -50,27 +50,23 @@
 
 @media (max-width: 1080px) and (min-width: 760px) { .home { padding-inline: 32px; } .home-control { width: 330px; } .rest-pill, .rest { display: none; } }
 @media (max-width: 759px) {
-  .home { --cx: calc(50% + 6px); --cy: calc(50% - 30px); padding: 16px 12px 14px; gap: 0; }
+  /* Dok menutup layar pertama tepat di bawah tulisan contoh. Daftar proyek menyambung di bawahnya. */
+  .home { --cx: calc(50% + 6px); --cy: calc(50% - 30px); --u: clamp(var(--wide) * 0.5, (var(--room) - 342px) / 320, var(--wide)); min-height: var(--room); padding: 16px var(--side) 8px; gap: 0; }
   .home > .headline { padding-left: 6px; }
-  .home .stage { position: relative; inset: auto; flex: 1 0 auto; height: calc(320 * var(--u)); margin: 0 -12px; overflow-x: clip; }
+  .home .stage { position: relative; inset: auto; flex: 1 0 auto; height: calc(320 * var(--u)); margin: 0 calc(-1 * var(--side)); overflow-x: clip; }
   .home .planet { left: 53%; top: 52%; }
   .surface-pill { left: auto; right: 20%; top: -8%; transform: none; }
   .rest, .rest-pill { display: none; }
   .materials { position: relative; left: auto; bottom: auto; justify-content: space-between; gap: 0; padding: 0 16px; transform: none; }
   .materials button { width: 48px; height: 48px; }
   .home-control { display: contents; }
-  .home .quiet-button { margin: 2px auto -10px; }
+  .home .quiet-button { margin: 0 auto; }
   .home .rain-slider { padding: 0 20px; margin: 4px 0 12px; }
-  .projects { padding: 32px 10px 24px; }
+  .projects { padding: 28px 16px calc(var(--dock) + 16px); color: var(--putih); }
+  .projects li, .projects .soft-button { color: var(--tinta); }
+  .projects :focus-visible { outline-color: var(--aksi); }
 }
 @media (min-width: 760px) and (max-width: 1080px) { .materials { left: auto; right: 24px; gap: 4px; transform: none; } .materials button { width: 48px; height: 48px; } }
-/* HP pendek: contoh di samping tombol utama, supaya planet dan penggeser tetap muat. */
-@media (max-width: 759px) and (max-height: 740px) {
-  .home .sticky-action { display: flex; align-items: center; gap: 4px; }
-  .home .main-button { flex: 1; padding: 6px 18px 6px 22px; gap: 8px; white-space: nowrap; }
-  .home .quiet-button { flex: 0 1 auto; margin: 0; padding: 0 8px; line-height: 1.25; }
-}
-@media (max-width: 379px) and (max-height: 740px) { .home .main-button { justify-content: center; padding: 6px 12px; } .home .main-button .icon { display: none; } }
 /* Laptop pendek: contoh di samping tombol utama, supaya kotaknya tidak menyentuh label di atasnya. */
 @media (min-width: 1081px) and (max-height: 800px) {
   .home .sticky-action { display: flex; align-items: center; }

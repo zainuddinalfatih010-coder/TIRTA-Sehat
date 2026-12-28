@@ -105,6 +105,8 @@
   .report > .headline .big-number { font-size: 74px; margin-block: 0; }
   .report > .headline .headline-unit { max-width: 7.4em; margin-top: auto; font-size: 16.5px; }
   .report-note { display: none; }
+  .is-source > .headline { min-height: 246px; }
+  .is-source > .headline h1 { min-height: 0; }
   .report-card { position: relative; z-index: 1; gap: 14px; padding: 12px; }
   .report-card > :not(.segments, .paper-note, .report-actions) { margin-inline: 8px; }
   .report-card .segments { width: 100%; }
@@ -118,8 +120,14 @@
   .is-work > .headline .headline-unit { margin-top: 0; max-width: none; }
   .report.is-work { --cx: 82%; --cy: 150px; }
   .report.is-work .planet { top: 158px; width: calc(268 * var(--u)); }
-  .job-pictures button { height: 76px; border-radius: 22px; }
-  .job-pictures img { max-height: 60px; }
+  .is-work .report-card { gap: 10px; }
+  .job-pictures button { height: 70px; border-radius: 22px; }
+  /* Sebelum dan sesudah berdampingan, supaya keduanya terbaca sekaligus. */
+  .proof-list { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .proof-list li { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 10px 10px 14px; border: 0; border-radius: 22px; background: var(--kertas-isi); }
+  .proof-list h2 { font-size: 15.5px; }
+  .proof-list .soft-button { min-height: 44px; background: var(--kertas); }
+  .job-pictures img { max-height: 56px; }
   .facts > div { padding: 5px 0; }
   .facts > div:not(:first-child) { border: 0; }
   .report-checks li { min-height: 58px; }
@@ -131,7 +139,7 @@
   .test-after { font-size: 18px; }
   .test-after strong { font-size: 80px; }
   .test-meaning { max-width: 8em; margin-top: 4px; font-size: 15.5px; }
-  .test-headline .pill { position: absolute; left: 4px; bottom: 6px; margin: 0; }
+  .test-headline .pill { margin-top: 10px; }
 }
 @media (min-width: 760px) and (max-width: 1080px) { .report { grid-template: "tabs tabs" auto "head card" 1fr "note card" auto / minmax(0, 1fr) minmax(320px, 428px); } .report-card { margin-top: 16px; } }
 @media (max-width: 359px) { .report-card .segments { font-size: 14.5px; } .report-card .segments button { padding: 0 8px; } }

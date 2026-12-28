@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DockAction } from "../components/DockAction.jsx";
 import { FieldTest } from "../components/FieldTest.jsx";
 import { Headline } from "../components/Headline.jsx";
 import { JobList } from "../components/JobList.jsx";
@@ -24,14 +25,12 @@ import { projectReport } from "../logic/projectReport.js";
 import { proofDots } from "../logic/proof.js";
 import { printHtml, reportHtml } from "../logic/reportFile.js";
 import { calendarFile } from "../logic/schedule.js";
-import { PHONE, useMedia } from "../state/useMedia.js";
 import { go } from "../state/useRoute.js";
 import { useText } from "../text/useText.js";
 
 /** onUpdate(ubah) menerima fungsi yang mengubah proyek terbaru, supaya Urungkan tidak menimpa perubahan lain. */
 export function Report({ project, name, isSample, tab, steps, reminder, onReminder, onUpdate, onToast }) {
   const tools = useText();
-  const phone = useMedia(PHONE);
   const { t, fill, number, litres } = tools;
   const l = t.laporan;
   const [picked, setPicked] = useState(null);
@@ -75,8 +74,6 @@ export function Report({ project, name, isSample, tab, steps, reminder, onRemind
     return [l.utama, () => go("pantau")];
   };
   const [nextText, onNext] = nextAction();
-  // Di HP tombolnya di luar kartu, supaya bisa menempel di bawah layar.
-  const main = <div className="sticky-action report-next"><MainButton onClick={onNext}>{nextText}</MainButton></div>;
   const minutes = (entry) => (entry ? number(entry.minutes, 1) : null);
 
   return (
@@ -101,7 +98,7 @@ export function Report({ project, name, isSample, tab, steps, reminder, onRemind
         {tab === "cek" && <ReportChecks checks={reportChecks(project, reminder)} />}
         {tab === "sumber" && <ReportSources soil={project.soil} />}
         <div className="report-actions">
-          {!phone && main}
+          <DockAction className="report-next"><MainButton onClick={onNext}>{nextText}</MainButton></DockAction>
           {ids && <div className="report-files">
             {tab === "" && <button type="button" className="soft-button" onClick={() => setWriting(true)}>{t.kerja.usulan}</button>}
             <button type="button" className="soft-button" onClick={pdf}>{l.pdf}</button>
@@ -110,7 +107,6 @@ export function Report({ project, name, isSample, tab, steps, reminder, onRemind
           </div>}
         </div>
       </div>
-      {phone && main}
       {writing && <LetterSheet project={project} name={name} isSample={isSample} draft={draft ?? {}} onDraft={setDraft} onClose={() => setWriting(false)} />}
       {measuring && (
         <ProofSheet

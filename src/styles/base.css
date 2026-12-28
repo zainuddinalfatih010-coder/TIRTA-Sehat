@@ -13,7 +13,7 @@ strong { font-weight: 600; }
 .icon { flex: none; display: block; }
 
 :focus-visible { outline: 3px solid var(--aksi); outline-offset: 2px; border-radius: 8px; }
-.top :focus-visible, .bottom-menu :focus-visible, .projects :focus-visible, .paper :focus-visible, .sheet :focus-visible, .main-button:focus-visible { outline-color: var(--tinta); }
+.top :focus-visible, .projects :focus-visible, .paper :focus-visible, .sheet :focus-visible, .main-button:focus-visible { outline-color: var(--tinta); }
 main:focus { outline: none; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -29,7 +29,6 @@ main:focus { outline: none; }
 .top-menu a { display: flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: var(--r-pil); }
 .top-menu a[aria-current] { padding: 0 22px; background: var(--teal); color: var(--putih); }
 .language { min-width: 48px; min-height: 48px; margin-left: 4px; }
-.bottom-menu { display: none; }
 
 .notice button { min-height: 44px; padding: 0 10px; color: var(--aksi); font-weight: 600; }
 .notice { margin: 0 0 12px; padding: 10px 20px; border-radius: var(--r-pil); background: var(--teal); color: var(--putih); }
@@ -61,18 +60,17 @@ main:focus { outline: none; }
 
 @media (max-width: 759px) {
   /* Di HP pendek gambar mengecil paling jauh sampai 70%. */
-  #root { --wide: calc((100vw - 20px) / 370); --u: max(var(--wide) * 0.7, min(var(--wide), (100dvh - 184px) / 660)); --gap: 10px; display: flex; flex-direction: column; padding-bottom: 0; }
-  .top { height: 64px; padding: 4px 14px 0; }
+  #root { --wide: calc(100vw / 390); --u: max(var(--wide) * 0.7, min(var(--wide), (100dvh - 184px) / 660)); --gap: 0px; display: flex; flex-direction: column; padding-bottom: 0; }
+  .top { height: var(--head); padding: 0 20px; }
+  .notice { margin-inline: 10px; }
   .logo { gap: 10px; }
   .logo span { font-size: 21px; }
   .top-menu { display: none; }
   .language { min-width: 44px; min-height: 44px; text-align: center; }
-  .page { flex: 1; display: flex; flex-direction: column; }
-  .panel { --glow: calc(var(--u) * 0.46); flex: 1 0 auto; min-height: 0; padding: 14px 12px; overflow: visible; }
-  .bottom-menu { position: sticky; z-index: 4; bottom: 0; display: flex; justify-content: space-between; margin: 0 calc(-1 * var(--gap)); padding: 8px 22px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #eef0e2 14px); }
-  .bottom-menu a { display: grid; justify-items: center; align-content: center; gap: 2px; width: 104px; min-height: 58px; border-radius: 30px; font: var(--kecil); }
-  .bottom-menu a[aria-current] { background: var(--teal); color: var(--putih); font-weight: 600; }
-  .toast-area { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  /* Panel menyambung sampai tepi bawah layar, dan akhirnya selalu bisa digulir sampai lepas dari dok. */
+  .page { flex: 1; display: flex; flex-direction: column; border-radius: var(--r-panel) var(--r-panel) 0 0; background: #043231; }
+  .panel { --panel-gradasi: linear-gradient(#0a5452, #064341 55%, #043231); --glow: calc(var(--u) * 0.46); --side: 16px; flex: 1 0 auto; min-height: 0; padding: 14px var(--side) calc(var(--dock) + 16px); border-radius: var(--r-panel) var(--r-panel) 0 0; box-shadow: none; overflow: visible; }
+  .toast-area { bottom: calc(var(--dock) + 10px); }
   /* Di Laporan dan Pantau pesannya di atas, supaya tombol di bawah tidak tertutup. */
   main:is(.page-laporan, .page-pantau) ~ .toast-area { top: calc(8px + env(safe-area-inset-top)); bottom: auto; }
 }

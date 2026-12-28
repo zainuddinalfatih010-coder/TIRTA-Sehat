@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AddZoneSheet } from "../components/AddZoneSheet.jsx";
 import { Announce } from "../components/Announce.jsx";
+import { DockAction } from "../components/DockAction.jsx";
 import { FirstZone } from "../components/FirstZone.jsx";
 import { Headline } from "../components/Headline.jsx";
 import { Icon } from "../components/Icon.jsx";
@@ -70,9 +71,7 @@ export function Land({ project, name, tab, steps, onOwn, onChange, onRestore, on
       <Headline size="medium" label={title} value={runoff} format={litres} unit={t.lahan.satuan} />
       {announce}
       <div className="land-rain"><RainPicker rain={rain} withOther onChange={(next) => onChange({ ...project, rain: next })} /></div>
-      <div className="sticky-action land-action">
-        <MainButton onClick={() => go("solusi")}>{t.lahan.utama}</MainButton>
-      </div>
+      <DockAction className="sticky-action land-action"><MainButton onClick={() => go("solusi")}>{t.lahan.utama}</MainButton></DockAction>
       {tab === "proporsi" ? <ShareBar {...list} /> : <TiangZona {...list} rain={rain.mm} />}
       <button type="button" className="add-zone-phone" aria-label={t.lahan.tambah} onClick={openAdd}><i><Icon name="plus" /></i><span aria-hidden="true">{t.lahan.zona}</span></button>
       <ZoneCard areas={areas} area={area} rain={rain.mm} onRemove={remove} onChange={(next) => setAreas(areas.map((zone) => (zone.id === next.id ? next : zone)))} />

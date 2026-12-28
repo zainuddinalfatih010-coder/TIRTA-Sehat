@@ -10,6 +10,8 @@ import "./styles/solutions.css";
 import "./styles/packages.css";
 import "./styles/report.css";
 import "./styles/guide.css";
+import "./styles/dock.css";
+import "./styles/short-phone.css";
 import { App } from "./App.jsx";
 
 createRoot(document.getElementById("root")).render(<StrictMode><App /></StrictMode>);

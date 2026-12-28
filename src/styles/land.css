@@ -93,7 +93,9 @@
 @media (min-width: 760px) and (max-width: 1179px) { .largest { display: none; } .columns { display: flex; align-items: flex-end; height: calc(84px + 490 * var(--u)); } .columns-track { margin-top: auto; } .zone-card { padding: 16px; } .zone-fields { gap: 8px; } .zone-fields .paper-field { padding-inline: 14px; } }
 
 @media (max-width: 759px) {
-  .land { --cx: 30%; --cy: 48%; }
+  /* Tiang menyesuaikan tinggi yang tersisa, supaya kartu zonanya utuh di atas dok. */
+  .land { --cx: 30%; --cy: 48%; --u: clamp(var(--wide) * 0.62, (var(--room) - var(--fixed)) / 152, var(--wide)); --fixed: 500px; }
+  .land.is-sample { --fixed: 535px; }
   .view-tabs { display: none; }
   .rain-picker { font-size: clamp(14px, 4vw, 15.5px); }
   .rain-picker button { padding: 0 clamp(7px, 2.9vw, 14px); }
@@ -104,7 +106,6 @@
   .land-rain { order: 2; margin-right: clamp(74px, 23vw, 92px); overflow-x: auto; scrollbar-width: none; border-radius: var(--r-pil); }
   .columns, .shares { order: 3; }
   .zone-card { order: 4; margin-top: 10px; padding: 10px 12px 12px; }
-  .land-action { order: 5; }
   .columns { --slot: max(52px, 100cqw / 6); --canvas: calc(196 * var(--u)); --below: calc(43px + 7px - 20 * var(--u)); container-type: inline-size; margin: 0 -4px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; }
   .columns ul { padding-top: 34px; }
   .zone-column { height: calc(152 * var(--u) + 50px); padding: 0; }
@@ -117,8 +118,8 @@
   .add-zone-phone { order: 3; align-self: flex-end; display: grid; justify-items: center; height: 62px; margin-bottom: -62px; min-width: 48px; font: var(--kecil); transform: translateY(calc(-50px - 170 * var(--u))); }
   .add-zone-phone i { display: grid; place-items: center; width: 44px; height: 44px; border: 1.6px dashed var(--aqua); border-radius: 50%; }
   .land .shares ~ .add-zone-phone { display: none; }
-  .shares { margin-top: 20px; }
-  .share-bar { height: 96px; }
+  .shares { gap: 12px; margin-top: 12px; }
+  .share-bar { height: 68px; min-height: 0; }
   .zone-card .runoff-slider, .zone-card .zone-runoff, .zone-delete { display: none; }
   .zone-runoff-short { display: inline; }
   .zone-fields { gap: 8px; margin-top: 2px; }
@@ -168,10 +169,9 @@
 @media (max-width: 759px) {
   .first-zone { flex: 1; padding-top: 14px; gap: 12px; }
   .first-zone h1 { padding: 0 6px; }
-  .surface-tiles { flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: 340px; }
-  .surface-tiles label { padding: 8px 4px; gap: 6px; font: 500 14px/1.2 Outfit, sans-serif; align-content: center; }
-  .surface-tiles img { height: 52px; }
-  .first-zone .sticky-action { margin-top: auto; }
+  .surface-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .surface-tiles label { min-height: clamp(76px, (var(--room) - 320px) / 2, 168px); padding: 8px 4px; gap: 6px; font: 500 14px/1.2 Outfit, sans-serif; align-content: center; }
+  .surface-tiles img { height: 60px; }
 }
 @media (min-width: 760px) {
   .first-zone { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px) minmax(0, 0.6fr); gap: 28px 16px; align-items: center; }
@@ -186,8 +186,8 @@
 }
 @media (max-width: 759px) and (max-height: 760px) {
   .first-zone { padding-top: 10px; gap: 8px; }
-  .surface-tiles { flex: none; gap: 6px; }
-  .surface-tiles label { padding: 5px 4px; gap: 3px; }
+  .surface-tiles { gap: 6px; }
+  .surface-tiles label { min-height: clamp(0px, (var(--room) - 300px) / 2, 120px); padding: 5px 4px; gap: 3px; }
   .surface-tiles img { height: 38px; }
 }
 @media (max-width: 759px) and (max-height: 600px) { .surface-tiles label { padding: 2px 4px; gap: 1px; border-radius: 14px; } .surface-tiles img { height: 26px; } }

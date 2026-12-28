@@ -3,6 +3,9 @@ import { expect } from "@playwright/test";
 export const PAGES = ["beranda", "lahan", "lahan-proporsi", "solusi", "paket", "paket-daftar", "laporan", "laporan-bukti", "laporan-cek", "laporan-sumber", "pantau", "panduan", "panduan-dasar"];
 export const SIZES = [[1440, 900], [1366, 650], [1200, 720], [820, 1100], [390, 844], [360, 640], [320, 568]];
 
+/** Tombol utama halaman: di dalam dok di HP, di dalam halaman di laptop. */
+export const MAIN = ":is(main, .dock) .main-button:not(.outline):visible";
+
 /** Mengumpulkan pesan salah dari halaman. Diperiksa di akhir tes. */
 export function watchErrors(page) {
   const errors = [];
@@ -27,7 +30,7 @@ export async function withPlan(page) {
 /** Menandai semua solusi di rencana terpasang, satu per satu lewat tombol utamanya. */
 export async function installAll(page) {
   await visit(page, "laporan");
-  const main = page.locator("main .main-button:visible");
+  const main = page.locator(MAIN);
   for (let count = await page.locator(".job-pictures button:not(.is-installed)").count(); count > 0; count -= 1) {
     await main.click();
     await expect(page.locator(".job-pictures button:not(.is-installed)")).toHaveCount(count - 1);

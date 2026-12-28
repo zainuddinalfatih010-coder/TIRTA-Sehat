@@ -35,6 +35,7 @@ Satu tombol jingga di tiap layar menunjukkan langkah berikutnya, dan satu kalima
 
 - **Ide utama:** lahan menjadi satu planet kecil. Luas tiap bahan di planet mengikuti luas zonanya, dan cincin air mengikuti limpasannya. Gambarnya menunjukkan data, bukan hiasan.
 - **Warna:** panel teal, tulisan putih, dan satu warna aksi jingga. Semua namanya ada di `src/styles/tokens.css`.
+- **HP:** tombol utama dan menu menyatu dalam satu dok di bawah layar. Gambar menyesuaikan tinggi layar supaya bagian terpenting tidak terpotong, dan akhir setiap halaman selalu bisa digulir sampai lepas dari dok.
 - **Huruf:** Outfit, disimpan di proyek supaya jalan tanpa internet.
 - **Status** tidak hanya memakai warna, tetapi juga bentuk ikon dan kata.
 - **Gerak** berhenti kalau perangkat meminta gerak dikurangi.

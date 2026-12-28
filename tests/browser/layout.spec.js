@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { expectNoSideScroll, installAll, PAGES, SIZES, visit, watchErrors, withPlan } from "./helpers.js";
+import { expectNoSideScroll, installAll, MAIN, PAGES, SIZES, visit, watchErrors, withPlan } from "./helpers.js";
 
 test.use({ serviceWorkers: "block", contextOptions: { reducedMotion: "reduce" } });
 
@@ -37,7 +37,7 @@ for (const [width, height] of SIZES) {
         await expectNoSideScroll(page, hash);
         expect(await page.evaluate(outside), hash).toEqual([]);
         expect(await page.evaluate(problems), hash).toEqual([]);
-        const main = page.locator("main .main-button:visible");
+        const main = page.locator(MAIN);
         if (hash !== "panduan-dasar") {
           await expect(main, hash).toHaveCount(1);
           await main.click({ trial: true, timeout: 3000 }).catch((error) => { throw new Error(`${hash}: ${error.message}`); });
@@ -71,7 +71,7 @@ for (const [width, height] of SIZES) {
       await installAll(page);
       await visit(page, "pantau");
       await page.locator(".site-card").last().click();
-      await page.locator(".watch-actions .main-button").click();
+      await page.locator(MAIN).click();
       for (const last of [false, false, true]) {
         await expectNoSideScroll(page, "pertanyaan");
         expect(await page.evaluate(problems), language).toEqual([]);
@@ -107,7 +107,7 @@ for (const [width, height] of SIZES) {
       await expectNoSideScroll(page, hash);
       expect(await page.evaluate(problems), hash).toEqual([]);
       if (hash === "lahan" && [390, 1440].includes(width)) expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
-      await page.locator("main .main-button:visible").first().click({ trial: true, timeout: 3000 });
+      await page.locator(MAIN).first().click({ trial: true, timeout: 3000 });
     }
     expect(errors).toEqual([]);
   });
@@ -128,7 +128,7 @@ for (const [width, height] of SIZES) {
     for (const language of ["id", "en"]) {
       if (language === "en") await page.locator(".language").click();
       await visit(page, "laporan");
-      await expect(page.locator("main .main-button:visible")).toBeInViewport({ ratio: 1 });
+      await expect(page.locator(MAIN)).toBeInViewport({ ratio: 1 });
       await page.locator(".report-files .soft-button").first().click();
       await fits(`usulan ${language}`);
       await page.keyboard.press("Escape");

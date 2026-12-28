@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Announce } from "../components/Announce.jsx";
+import { DockAction } from "../components/DockAction.jsx";
 import { Headline } from "../components/Headline.jsx";
 import { MainButton } from "../components/MainButton.jsx";
 import { PackageCarousel } from "../components/PackageCarousel.jsx";
@@ -24,7 +25,7 @@ export function Packages({ project, tab, steps, onChange, onPlan }) {
     return (
       <section className="panel plain packages is-empty">
         <WorkTabs page="paket" steps={steps} />
-        <div className="empty"><h1 className="empty-title">{project.areas.length > 0 ? t.paket.kosong : t.solusi.kosong}</h1><MainButton onClick={() => go(project.areas.length > 0 ? "solusi" : "lahan")}>{project.areas.length > 0 ? t.paket.keSolusi : t.solusi.keLahan}</MainButton></div>
+        <div className="empty"><h1 className="empty-title">{project.areas.length > 0 ? t.paket.kosong : t.solusi.kosong}</h1><DockAction><MainButton onClick={() => go(project.areas.length > 0 ? "solusi" : "lahan")}>{project.areas.length > 0 ? t.paket.keSolusi : t.solusi.keLahan}</MainButton></DockAction></div>
       </section>
     );
   }
@@ -58,7 +59,7 @@ export function Packages({ project, tab, steps, onChange, onPlan }) {
       {list ? <PackageTable packages={packages} selected={selected} onSelect={setPicked} overText={overText} />
         : phone ? <PackageCarousel packages={slides} selected={selected} onSelect={setPicked} />
           : <PackageChart packages={packages} main={main} selected={selected} onSelect={setPicked} overText={overText} />}
-      <div className="sticky-action package-action"><MainButton onClick={() => onPlan(selected.ids)}>{t.paket.utama}</MainButton></div>
+      <DockAction className="sticky-action package-action"><MainButton onClick={() => onPlan(selected.ids)}>{t.paket.utama}</MainButton></DockAction>
     </section>
   );
 }

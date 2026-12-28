@@ -4,7 +4,7 @@ import { Icon } from "./Icon.jsx";
 export function MainButton({ children, className = "", ...props }) {
   return (
     <button type="button" className={`main-button ${className}`} {...props}>
-      <span>{children}</span>
+      <span key={typeof children === "string" ? children : "isi"}>{children}</span>
       <Icon name="arrow" />
     </button>
   );

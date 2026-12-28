@@ -62,7 +62,7 @@
 @media (min-width: 1081px) and (max-height: 760px) { .solutions > .headline { padding-top: 40px; } .limits { gap: 14px; } .solution-block .sticky-action { margin-top: 18px; } .solution-items { padding-bottom: 24px; } }
 
 @media (max-width: 759px) {
-  .solutions { --cx: 50%; --cy: 55%; }
+  .solutions { --cx: 50%; --cy: 55%; --card: clamp(150px, (var(--room) - 339px) / 2, 174px); }
   .solutions > .headline { padding: 14px 6px 6px; }
   .solutions > .headline .big-number { margin-block: 0; }
   .solutions > .rain-picker { order: 1; margin: 2px 0 12px; }
@@ -73,14 +73,13 @@
   .meter-line { height: 9px; }
   .solution-block .warnings { order: 1; margin: 0 6px 14px; }
   .solution-items { order: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .solution { position: relative; min-height: 174px; border: 1.25px solid var(--garis); border-radius: 28px; background: rgba(6, 58, 57, 0.45); }
+  .solution { position: relative; min-height: var(--card); border: 1.25px solid var(--garis); border-radius: 28px; background: rgba(6, 58, 57, 0.45); }
   .solution-open { position: absolute; inset: 0; align-content: end; justify-items: start; padding: 0 0 14px 16px; border-radius: 28px; font: var(--kecil); text-align: left; }
   .solution-open strong { font-size: 15.5px; }
-  .solution-open img { max-width: calc(100% - 52px); height: 104px; object-fit: contain; margin: 0 0 8px; justify-self: start; }
+  .solution-open img { max-width: calc(100% - 52px); height: calc(var(--card) - 70px); object-fit: contain; margin: 0 0 8px; justify-self: start; }
   .stepper { position: absolute; top: 0; right: 0; flex-direction: column-reverse; height: 122px; width: 46px; border: 0; background: none; pointer-events: none; font: 600 14.5px/1 Outfit, sans-serif; }
   .stepper button { pointer-events: auto; transform: none; }
-  .solution-note { order: 3; padding: 10px 6px 0; }
-  .solution-block .sticky-action { order: 4; }
+  .solution-note { order: 3; padding: 18px 6px 0; }
 }
 .solutions.is-empty { display: flex; gap: 40px; }
 .solutions.is-empty .empty h1, .empty-title { font: var(--judul-kartu); }

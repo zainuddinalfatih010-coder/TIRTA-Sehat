@@ -21,6 +21,7 @@
     "simpanGagal": ["Belum tersimpan. Unduh cadangan dulu, ya.", "Not saved yet. Please download a backup first."],
     "luring": ["Kamu sedang luring. Semua tetap jalan.", "You are offline. Everything still works."],
     "menu": ["Menu utama", "Main menu"],
+    "tindakan": ["Langkah berikutnya", "Next step"],
     "ruang": ["Langkah kerja", "Work steps"],
     "pilihHujan": ["Hujan rencana", "Design rain"],
     "tutup": ["Tutup", "Close"],

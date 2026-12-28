@@ -10,7 +10,7 @@ export function ProofCard({ proof, onEdit }) {
   const day = (value) => formatDay(value, locale, { dateStyle: "medium" });
   return (
     <>
-      <p>{b.cara}</p>
+      <p className="proof-way">{b.cara}</p>
       <ul className="proof-list">
         {[["before", b.sebelum], ["after", b.sesudah]].map(([when, title]) => {
           const entry = proof[when];

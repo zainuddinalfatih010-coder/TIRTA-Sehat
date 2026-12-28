@@ -20,11 +20,11 @@ Setelah hujan, orang tahu halamannya tergenang, tetapi jarang tahu **berapa lite
 | Lahan | Zona menurut permukaannya, luas dan koefisien C, limpasan tiap zona |
 | Solusi | Tangki, sumur resapan, rain garden, dan biopori, dengan batas biaya dan lahan |
 | Paket | Semua gabungan solusi dibandingkan menurut biaya, lahan, dan sisa air |
-| Laporan | Ringkasan rencana, pemeriksaan, sumber, dan unduhan PDF, HTML, atau jadwal ICS |
-| Pantau Bebas Jentik | Siklus cek 28 hari untuk tiap tempat, statusnya, dan pengingat 7 hari |
+| Laporan | Daftar kerja yang menurunkan angka limpasan tiap kali satu solusi terpasang, usulan untuk dikirim lewat WhatsApp, bukti menit genangan sebelum dan sesudah, pemeriksaan, sumber, dan unduhan PDF, HTML, atau jadwal ICS |
+| Pantau Bebas Jentik | Tempat dari rencana menunggu sampai dipasang, lalu siklus cek 28 hari untuk tiap tempat, statusnya, dan pengingat 7 hari |
 | Panduan Siaga | Empat langkah setelah hujan, serta syarat aman tiap solusi |
 
-Data disimpan di perangkat pengguna, tanpa akun dan tanpa server. Setelah kunjungan pertama, semua halaman bisa dibuka tanpa internet.
+Data disimpan di perangkat pengguna, tanpa akun dan tanpa server. Usulan baru terkirim kalau pengguna sendiri mengirimnya di WhatsApp. Setelah kunjungan pertama, semua halaman bisa dibuka tanpa internet.
 
 ## Teknologi
 
@@ -71,7 +71,7 @@ npm run build          # versi jadi di folder dist
 npm run test:browser   # tes di Chrome, Edge, dan Firefox, setelah build
 ```
 
-Tes browser butuh Chrome dan Edge terpasang, serta Firefox dari `npx playwright install firefox`. Yang diperiksa: alur dari Beranda sampai laporan, tujuh ukuran layar dari 320 sampai 1440 px dalam dua bahasa, aksesibilitas dengan axe, papan ketik, penyimpanan, unduhan, dan mode offline.
+Tes browser butuh Chrome dan Edge terpasang, serta Firefox dari `npx playwright install firefox`. Yang diperiksa: alur dari Beranda sampai Pantau, daftar kerja, usulan, bukti, tujuh ukuran layar dari 320 sampai 1440 px dalam dua bahasa, aksesibilitas dengan axe, papan ketik, penyimpanan, unduhan, dan mode offline.
 
 ## Memasang di internet
 
@@ -83,6 +83,7 @@ Setiap perubahan di branch `main` dites lalu dipasang ke GitHub Pages oleh [.git
 - Arah aliran, kemiringan, dan genangan antarzona tidak dihitung.
 - Harga dan ukuran di proyek contoh adalah angka contoh, bukan hasil survei.
 - Uji biopori di halaman Laporan diukur di satu titik dan tidak ikut masuk ke hitungan liter.
+- Catatan menit genangan adalah pengamatan pengguna, bukan bukti sebab-akibat, dan tidak masuk hitungan liter.
 - Status aman tidak menjamin bebas jentik, dan pantauan ini bukan diagnosis penyakit.
 
 ## Sumber dan lisensi

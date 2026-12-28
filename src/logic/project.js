@@ -2,6 +2,7 @@ import { MAX_CUSTOM_RAIN, SOIL_DEFAULTS, SOLUTION_DEFAULTS } from "../data/proje
 import { SOLUTION_IDS } from "../data/solutions.js";
 import { MAX_AREAS, MAX_TOTAL_SIZE, SURFACES } from "../data/surfaces.js";
 import { newId, readNumber, totalSize } from "./numbers.js";
+import { MAX_DEPTH, MAX_MINUTES } from "./proof.js";
 
 export const PROJECT_VERSION = 1;
 export const MAX_NUMBER = 1_000_000_000;
@@ -22,6 +23,10 @@ export function newProject(name, values = {}) {
     limits: { budget: null, land: null },
     // Solusi di paket yang ditetapkan sebagai rencana, misalnya ["tank", "well"].
     plan: null,
+    // Solusi yang sudah terpasang dan jumlahnya, misalnya { tank: 1 }.
+    installed: {},
+    // Menit sampai genangan surut, diukur pengguna sebelum dan sesudah pemasangan.
+    proof: { before: null, after: null },
     checks: [],
     ...values,
   };
@@ -72,8 +77,26 @@ function readSolution(id, data) {
   return { count, ...unit };
 }
 
+const isDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+
+function readInstalled(data) {
+  const counts = part(data);
+  return Object.fromEntries(SOLUTION_IDS.filter((id) => counts[id] !== undefined).map((id) => [id, number(counts[id], { min: 1, max: MAX_COUNT })]));
+}
+
+function readMeasure(entry) {
+  if (entry === undefined || entry === null) return null;
+  must(isObject(entry) && isDay(entry.date));
+  return {
+    date: entry.date,
+    minutes: number(entry.minutes, { min: 0.01, max: MAX_MINUTES }),
+    depth: entry.depth === undefined || entry.depth === null ? null : number(entry.depth, { max: MAX_DEPTH }),
+    place: text(entry.place, 60),
+  };
+}
+
 function readCheck(check) {
-  must(isObject(check) && /^\d{4}-\d{2}-\d{2}$/.test(check.date) && !Number.isNaN(Date.parse(check.date)));
+  must(isObject(check) && isDay(check.date));
   const answers = ["larvae", "puddle", "lid"].filter((question) => typeof check[question] === "boolean");
   return { date: check.date, ...Object.fromEntries(answers.map((question) => [question, check[question]])) };
 }
@@ -88,6 +111,7 @@ export function checkProject(data) {
     const soil = part(data.soil);
     const solutions = part(data.solutions);
     const limits = part(data.limits);
+    const proof = part(data.proof);
     const chosen = list(data.plan ?? undefined);
     const plan = SOLUTION_IDS.filter((id) => chosen.includes(id));
     return newProject(text(data.name, 60), {
@@ -100,6 +124,8 @@ export function checkProject(data) {
       reuse: number(data.reuse, { start: 0 }),
       limits: { budget: limit(limits.budget), land: limit(limits.land) },
       plan: plan.length > 0 ? plan : null,
+      installed: readInstalled(data.installed),
+      proof: { before: readMeasure(proof.before), after: readMeasure(proof.after) },
       checks: list(data.checks).map(readCheck),
     });
   } catch {

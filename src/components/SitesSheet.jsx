@@ -26,7 +26,7 @@ export function SitesSheet({ sites, fromPlan, onAdd, onRemove, onClose }) {
               );
             })}
           </ul>
-          <form onSubmit={(event) => { event.preventDefault(); close(); onAdd(newSite(kind, { name: name.trim() })); }}>
+          <form onSubmit={(event) => { event.preventDefault(); close(); onAdd(newSite(kind, { name: name.trim(), own: true })); }}>
             <label className="paper-field">
               <span>{t.pantau.jenis}</span>
               <select value={kind} onChange={(event) => setKind(event.target.value)}>

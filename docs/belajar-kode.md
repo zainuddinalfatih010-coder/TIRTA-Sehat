@@ -29,6 +29,9 @@ Semua tulisan di layar ada di `text/teks.json`. Isinya selalu sepasang: `["Indon
 7. [src/logic/compare.js](../src/logic/compare.js): cara membandingkan paket.
 8. [src/logic/monitor.js](../src/logic/monitor.js): status dan siklus Pantau.
 9. [src/logic/planSites.js](../src/logic/planSites.js): menyambungkan rencana ke Pantau.
+10. [src/logic/jobs.js](../src/logic/jobs.js): daftar kerja dan sisa air dari yang sudah terpasang.
+11. [src/logic/letter.js](../src/logic/letter.js): menyusun usulan.
+12. [src/logic/proof.js](../src/logic/proof.js): menit genangan sebelum dan sesudah.
 
 ## Mau ubah apa, buka file mana
 
@@ -40,6 +43,7 @@ Semua tulisan di layar ada di `text/teks.json`. Isinya selalu sepasang: `["Indon
 | Lahan contoh | `src/data/sample.js` |
 | Sumber yang dikutip | `src/data/sources.js` |
 | Langkah di Siaga Hujan | `src/data/guide.js`, tulisannya di `teks.json` |
+| Langkah memasang dan isi usulan | `src/text/teks.json`, bagian `kerja` dan `usulan` |
 | Tempat awal di Pantau | `src/data/sites.js` |
 | Warna, huruf, dan ukuran | `src/styles/tokens.css` |
 | Gambar | `public/gambar/` |

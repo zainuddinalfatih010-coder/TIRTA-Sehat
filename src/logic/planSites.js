@@ -1,3 +1,4 @@
+import { installedIds } from "./jobs.js";
 import { planIds } from "./plan.js";
 import { newSite } from "./sites.js";
 
@@ -24,3 +25,13 @@ export function linkPlan(sites, projectId, ids) {
 /** Benar kalau tempat ini masih ada di rencana salah satu proyek yang tersimpan. */
 export const isFromPlan = (site, projects) =>
   projects.some((project) => site.plans?.includes(project.id) && planIds(project)?.includes(site.kind));
+
+/**
+ * Benar kalau tempat ini baru ada di rencana dan belum terpasang, jadi belum perlu dicek.
+ * Tempat yang ditambah atau dinamai pengguna, dan yang pernah dicek, dianggap sudah ada.
+ */
+export function isWaiting(site, projects) {
+  if (site.own || site.name || site.checks.length > 0) return false;
+  const plans = projects.filter((project) => isFromPlan(site, [project]));
+  return plans.length > 0 && !plans.some((project) => installedIds(project).includes(site.kind));
+}

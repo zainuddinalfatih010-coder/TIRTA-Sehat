@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 
 const SECONDS = 8;
 
-/** Satu pesan kecil di bawah layar, misalnya "Atap dihapus." dengan tombol Urungkan, atau tombol lain lewat label. */
+/** Satu pesan kecil di bawah layar, misalnya "Atap dihapus." dengan tombol Urungkan. */
 export function useToast() {
   const [toast, setToast] = useState(null);
-  const show = useCallback((text, action, label) => setToast({ text, action, label, key: Date.now() }), []);
+  const show = useCallback((text, action) => setToast({ text, action, key: Date.now() }), []);
   const close = useCallback(() => setToast(null), []);
   useEffect(() => {
     if (!toast) return undefined;

@@ -1,4 +1,5 @@
 import { COMPARE_RAINS, SOLUTION_DEFAULTS } from "../data/projectDefaults.js";
+import { isSample } from "../data/sample.js";
 import { activeSolutions, waterBalance } from "./balance.js";
 
 /** Solusi di rencana yang masih terpasang. Hasilnya null kalau belum ada paket yang dijadikan rencana. */
@@ -10,8 +11,8 @@ export function planIds(project) {
 /** Hujan 50 dan 100 mm adalah skenario. Hujan lain perlu sumber data. */
 export const hasRainSource = (rain) => rain.source !== "" || COMPARE_RAINS.includes(rain.mm);
 
-/** Harga masih angka contoh selama belum diganti pengguna. */
-export const hasSamplePrice = (project, ids) => ids.some((id) => project.solutions[id].price === SOLUTION_DEFAULTS[id].price);
+/** Harga masih angka contoh selama belum diganti pengguna. Di lahan contoh semua harganya contoh. */
+export const hasSamplePrice = (project, ids) => (isSample(project) && !project.name) || ids.some((id) => project.solutions[id].price === SOLUTION_DEFAULTS[id].price);
 
 /** Daftar pemeriksaan di Laporan. page adalah halaman untuk melengkapinya, noLimit berarti batasnya belum diisi. */
 export function reportChecks(project, hasReminder) {

@@ -6,7 +6,7 @@ const TABS = {
   lahan: ["", "proporsi"],
   solusi: [""],
   paket: ["", "daftar"],
-  laporan: ["", "cek", "sumber"],
+  laporan: ["", "bukti", "cek", "sumber"],
   pantau: [""],
   panduan: ["", "dasar"],
 };

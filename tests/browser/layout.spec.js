@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { expectNoSideScroll, PAGES, SIZES, visit, watchErrors, withPlan } from "./helpers.js";
+import { expectNoSideScroll, installAll, PAGES, SIZES, visit, watchErrors, withPlan } from "./helpers.js";
 
 test.use({ serviceWorkers: "block", contextOptions: { reducedMotion: "reduce" } });
 
@@ -68,6 +68,7 @@ for (const [width, height] of SIZES) {
     await withPlan(page);
     for (const language of ["id", "en"]) {
       if (language === "en") await page.locator(".language").click();
+      await installAll(page);
       await visit(page, "pantau");
       await page.locator(".site-card").last().click();
       await page.locator(".watch-actions .main-button").click();
@@ -107,6 +108,39 @@ for (const [width, height] of SIZES) {
       expect(await page.evaluate(problems), hash).toEqual([]);
       if (hash === "lahan" && [390, 1440].includes(width)) expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
       await page.locator("main .main-button:visible").first().click({ trial: true, timeout: 3000 });
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const [width, height] of SIZES) {
+  test(`${width} x ${height}: usulan, bukti, dan daftar kerja yang selesai muat di layar`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const errors = watchErrors(page);
+    await withPlan(page);
+    const fits = async (label) => {
+      await expectNoSideScroll(page, label);
+      expect(await page.evaluate(problems), label).toEqual([]);
+      const sheet = page.locator("dialog[open]");
+      if (await sheet.count()) expect(await sheet.evaluate((element) => element.scrollWidth - element.clientWidth), label).toBeLessThanOrEqual(0);
+      if (width === 390 || width === 1440) expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => `${label} ${id}`)).toEqual([]);
+    };
+    for (const language of ["id", "en"]) {
+      if (language === "en") await page.locator(".language").click();
+      await visit(page, "laporan");
+      await expect(page.locator("main .main-button:visible")).toBeInViewport({ ratio: 1 });
+      await page.locator(".report-files .soft-button").first().click();
+      await fits(`usulan ${language}`);
+      await page.keyboard.press("Escape");
+      await visit(page, "laporan-bukti");
+      await page.locator(".proof-list .soft-button").first().click();
+      await fits(`catat ${language}`);
+      await page.locator("dialog input").first().fill("1440");
+      await page.locator("dialog .main-button").click();
+      await fits(`bukti ${language}`);
+      await installAll(page);
+      await fits(`selesai ${language}`);
+      if (language === "id") await page.locator(".job .link-button").click();
     }
     expect(errors).toEqual([]);
   });

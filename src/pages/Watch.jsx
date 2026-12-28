@@ -23,6 +23,7 @@ import { useText } from "../text/useText.js";
 /** Kalimat pendek dan kata besar di judul, sesuai status dan jadwal tempat itu. */
 function headlineOf({ status, wait, name, onlyLid, t, fill }) {
   const put = (text) => fill(text, { tempat: name });
+  if (status === "waiting") return [put(t.pantau.masihRencana), t.pantau.pasang];
   if (status === "risky") return [put(t.pantau.adaLanjut), onlyLid ? t.pantau.tutupRapat : t.pantau.kuras];
   if (wait === null) return [put(t.pantau.belum), t.pantau.cekDulu];
   if (wait === 0) return [put(t.pantau.waktunya), t.pantau.hariIni];
@@ -30,15 +31,15 @@ function headlineOf({ status, wait, name, onlyLid, t, fill }) {
   return [put(wait < 0 ? t.pantau.telat : t.pantau.lagi), days];
 }
 
-/** fromPlan: id tempat yang berasal dari rencana. onSites menerima fungsi yang mengubah daftar tempat terbaru, supaya Urungkan tidak menimpa perubahan lain. */
-export function Watch({ steps, sites, fromPlan, onSites, onReminder, onToast }) {
+/** fromPlan: id tempat yang berasal dari rencana. waiting: id yang belum terpasang. onSites menerima fungsi yang mengubah daftar tempat terbaru, supaya Urungkan tidak menimpa perubahan lain. */
+export function Watch({ steps, sites, fromPlan, waiting, onOpenJobs, onSites, onReminder, onToast }) {
   const tools = useText();
   const { t, fill } = tools;
   const today = toDay(new Date());
   const [picked, setPicked] = useState(() => {
     // Di antara yang sama mendesaknya, tempat dari rencana dibuka lebih dulu.
-    const sorted = byUrgency(sites, today);
-    const top = sorted.filter((other) => siteStatus(other.checks, today) === siteStatus(sorted[0].checks, today));
+    const sorted = byUrgency(sites, today, waiting);
+    const top = sorted.filter((other) => !waiting.includes(other.id) && siteStatus(other.checks, today) === siteStatus(sorted[0].checks, today));
     return (top.find((other) => fromPlan.includes(other.id)) ?? sorted[0])?.id;
   });
   const [asking, setAsking] = useState(false);
@@ -74,7 +75,8 @@ export function Watch({ steps, sites, fromPlan, onSites, onReminder, onToast }) 
   }
 
   const name = siteName(sites, site, t);
-  const status = siteStatus(site.checks, today);
+  const isLater = waiting.includes(site.id);
+  const status = isLater ? "waiting" : siteStatus(site.checks, today);
   const wait = daysToCheck(site.checks, today);
   const last = [...site.checks].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
   const onlyLid = last !== undefined && problemsOf(last).join() === "lid";
@@ -87,7 +89,7 @@ export function Watch({ steps, sites, fromPlan, onSites, onReminder, onToast }) 
     downloadFile(fileName(name, "ics"), calendarFile({ id: site.id, title: `${t.laporan.pengingat}: ${name}`, note: t.laporan.pengingatIsi, date }), "text/calendar");
     onReminder();
   };
-  const exportReport = () => downloadFile(fileName("pantau", "html"), reportHtml(watchReport(sites, fromPlan, today, tools)), "text/html");
+  const exportReport = () => downloadFile(fileName("pantau", "html"), reportHtml(watchReport(sites, fromPlan, today, tools, waiting)), "text/html");
 
   return (
     <section className="panel watch">
@@ -100,14 +102,15 @@ export function Watch({ steps, sites, fromPlan, onSites, onReminder, onToast }) 
       <div className="stage"><SiklusHari key={site.id} kind={site.kind} cycle={dayCycle(site.checks, today)} name={name} /></div>
       <div className="watch-actions sticky-action">
         {asking ? <CheckQuestions kind={site.kind} onDone={log} onCancel={() => setAsking(false)} />
-          : <MainButton onClick={() => setAsking(true)}>{t.pantau.utama}</MainButton>}
+          : isLater ? <MainButton onClick={() => onOpenJobs(site)}>{t.pantau.keKerja}</MainButton>
+            : <MainButton onClick={() => setAsking(true)}>{t.pantau.utama}</MainButton>}
         {!asking && <div className="watch-links">
-          <button type="button" onClick={remind} aria-label={t.pantau.pengingat}><Icon name="calendar" /><span>{t.pantau.pengingat}</span></button>
+          {!isLater && <button type="button" onClick={remind} aria-label={t.pantau.pengingat}><Icon name="calendar" /><span>{t.pantau.pengingat}</span></button>}
           <button type="button" onClick={exportReport} aria-label={t.pantau.ekspor}><Icon name="download" /><span>{t.pantau.ekspor}</span></button>
         </div>}
       </div>
       {fromPlan.includes(site.id) && <p className="watch-plan"><strong>{t.pantau.dariRencana}. {t.panduan.alasan}:</strong> {t.panduan[`a_${site.kind}`]}</p>}
-      <SiteCards sites={sites} today={today} selected={site.id} onSelect={select} onManage={() => setManaging(true)} />
+      <SiteCards sites={sites} waiting={waiting} today={today} selected={site.id} onSelect={select} onManage={() => setManaging(true)} />
       <p className="watch-note">{t.pantau.batas}</p>
       {manage}
     </section>

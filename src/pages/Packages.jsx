@@ -14,7 +14,7 @@ import { PHONE, useMedia } from "../state/useMedia.js";
 import { go } from "../state/useRoute.js";
 import { useText } from "../text/useText.js";
 
-export function Packages({ project, tab, onChange }) {
+export function Packages({ project, tab, onChange, onPlan }) {
   const { t, fill, litres, number, money } = useText();
   const phone = useMedia(PHONE);
   const [picked, setPicked] = useState(project.plan?.join("+") ?? null);
@@ -58,7 +58,7 @@ export function Packages({ project, tab, onChange }) {
       {list ? <PackageTable packages={packages} selected={selected} onSelect={setPicked} overText={overText} />
         : phone ? <PackageCarousel packages={slides} selected={selected} onSelect={setPicked} />
           : <PackageChart packages={packages} main={main} selected={selected} onSelect={setPicked} overText={overText} />}
-      <div className="sticky-action package-action"><MainButton onClick={() => { onChange({ ...project, plan: selected.ids }); go("laporan"); }}>{t.paket.utama}</MainButton></div>
+      <div className="sticky-action package-action"><MainButton onClick={() => onPlan(selected.ids)}>{t.paket.utama}</MainButton></div>
     </section>
   );
 }

@@ -1,10 +1,10 @@
-# Rancangan TIRTA Sehat
+# Rancangan TIRTA
 
 Dokumen ini menjelaskan apa yang dibangun dan alasannya. Diperbarui 27 Desember 2026 untuk IDN IT Fest 2026, Web Design and Development.
 
 ## 1. Tujuan
 
-TIRTA Sehat membantu pelajar menjawab tiga pertanyaan tentang lahan sekolah atau rumahnya:
+TIRTA membantu pelajar menjawab tiga pertanyaan tentang lahan sekolah atau rumahnya:
 
 1. Kalau hujan sekian, berapa liter air yang tidak meresap?
 2. Solusi mana yang cukup, dengan biaya dan lahan yang ada?
@@ -94,10 +94,14 @@ Status dihitung dari hasil cek, bukan dipilih pengguna:
 
 | Status | Artinya |
 | --- | --- |
-| Rawan | Cek terakhir menemukan jentik |
+| Rawan | Cek terakhir menemukan jentik, genangan, atau tutup tangki yang tidak rapat |
 | Perlu Cek | Belum pernah dicek, atau sudah 7 hari |
 | Membaik | Cek terakhir aman, tetapi ada masalah dalam empat minggu ini |
 | Aman | Aman selama empat minggu ini |
+
+Hasil cek dicatat dengan menjawab Ya atau Tidak: ada jentik, masih ada genangan, dan untuk tangki juga tutupnya rapat. Yang ditemukan ditulis di bawah status dan di laporan. Catatan lama yang hanya berisi jentik tetap berlaku.
+
+"Jadikan rencana" ikut mengisi Pantau: tiap solusi menjadi tempat pantauan kalau jenisnya belum ada, dan tempat yang sudah ada ditandai "Dari rencana". Kalau rencananya diganti, yang dibuang hanya tempat buatan rencana yang belum pernah dicek.
 
 Cek pertama menutup Minggu 1. Setelah 28 hari, siklusnya mulai lagi. Pengingat berupa berkas kalender mingguan (.ics), karena web tanpa server tidak bisa mengirim notifikasi sendiri.
 

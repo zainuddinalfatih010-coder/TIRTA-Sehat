@@ -1,17 +1,18 @@
 import { formatDay, addDays } from "./dates.js";
-import { problemsOf, siteStatus } from "./monitor.js";
+import { findingsText } from "./findings.js";
+import { siteStatus } from "./monitor.js";
 import { siteName } from "./sites.js";
 import { STATUS_KEYS } from "../data/sites.js";
 
-/** Isi laporan Pantau Bebas Jentik untuk reportHtml. */
-export function watchReport(sites, today, { t, fill, locale, language }) {
+/** Isi laporan Pantau Bebas Jentik untuk reportHtml. fromPlan berisi id tempat yang berasal dari rencana. */
+export function watchReport(sites, fromPlan, today, { t, fill, locale, language }) {
   const date = (day) => formatDay(day, locale, { dateStyle: "long" });
   const row = (site) => {
     const last = [...site.checks].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
     return [
-      siteName(sites, site, t),
+      fromPlan.includes(site.id) ? `${siteName(sites, site, t)} (${t.pantau.dariRencana.toLowerCase()})` : siteName(sites, site, t),
       t.pantau[STATUS_KEYS[siteStatus(site.checks, today)].long],
-      last ? `${date(last.date)}, ${problemsOf(last).length > 0 ? t.pantau.minggu_issue : t.pantau.minggu_done}` : t.pantau.belumAda,
+      last ? `${date(last.date)}, ${(findingsText(last, t) || t.pantau.minggu_done).toLowerCase()}` : t.pantau.belumAda,
       last ? date(addDays(last.date, 7)) : date(today),
     ];
   };

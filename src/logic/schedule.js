@@ -10,7 +10,7 @@ export function calendarFile({ id, title, note, date }) {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//TIRTA Sehat//ID",
+    "PRODID:-//TIRTA//ID",
     "BEGIN:VEVENT",
     `UID:${id}@tirta-sehat`,
     `DTSTAMP:${compact(date)}T000000Z`,

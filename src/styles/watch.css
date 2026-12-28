@@ -19,8 +19,13 @@
 
 .watch-actions { width: 330px; margin: calc(34 * var(--u)) 0 0 8px; }
 .watch-actions .main-button { width: 300px; min-height: 62px; }
-.answer { display: flex; gap: 10px; }
-.answer .main-button { flex: 1; width: auto; min-width: 156px; justify-content: center; padding: 6px 16px; font-size: 19px; }
+.answer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; animation: page-in 240ms var(--halus); }
+.answer p { width: 100%; font: 600 22px/1.3 Outfit, sans-serif; }
+.watch-actions .answer .main-button { flex: 1; width: auto; min-width: 0; justify-content: center; padding: 6px 16px; font-size: 19px; }
+.answer-back { display: grid; place-items: center; width: 54px; height: 54px; border: 1.25px solid var(--garis); border-radius: 50%; background: var(--lekuk); }
+.watch-reason { margin: 4px 0 0 36px; max-width: 280px; color: var(--aqua); font: var(--isi-teks); }
+.watch-plan { position: relative; z-index: 1; width: 310px; margin: 14px 0 18px 8px; color: var(--aqua); font: var(--kecil); }
+.watch-plan strong { display: block; color: var(--putih); font-weight: 600; }
 .main-button.outline { border: 1.75px solid var(--aksi); background: var(--lekuk); color: var(--putih); }
 .watch-links { display: grid; justify-items: start; margin-top: 14px; color: var(--aqua); }
 .watch-links button { display: flex; align-items: center; gap: 20px; min-height: 44px; }
@@ -46,6 +51,7 @@
 .site-card[aria-pressed=true] > span { color: var(--tinta-redup); }
 .manage-sites button { display: grid; place-items: center; width: 56px; height: 104px; border: 1.75px dashed var(--aqua); border-radius: 24px; }
 .watch-note { position: relative; margin: 8px 0 0 8px; color: var(--aqua); font: var(--kecil); }
+.site-list small { display: block; color: var(--tinta-redup); font: var(--kecil); }
 .site-list li { display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1.25px solid var(--kertas-garis); }
 
 @media (min-width: 760px) {
@@ -53,6 +59,18 @@
 }
 @media (min-width: 760px) and (max-height: 760px) { .watch { padding-top: 60px; } .watch-actions { margin-top: 18px; } .watch-links { margin-top: 4px; } }
 @media (max-width: 1080px) and (min-width: 760px) { .watch { --cx: 69%; --cy: 51%; } .watch-links button { gap: 10px; } .site-cards li { flex-basis: 190px; } .site-card { grid-template-columns: 64px minmax(0, 1fr); padding: 8px; } .site-card img { max-width: 60px; } .site-card strong { font-size: 17px; } .week { font-size: 15px; } .week.is-now { font-size: 16px; } }
+
+@media (min-width: 760px) { .is-many .only-wide { display: none; } .is-many .only-narrow { display: inline; } }
+@media (min-width: 760px) and (max-width: 1080px) { .watch-plan { width: 236px; } }
+/* Lebih dari empat tempat: kartu diringkas supaya semuanya terlihat di laptop. */
+@media (min-width: 1081px) {
+  .is-many li:not(.manage-sites) { flex-basis: 172px; }
+  .is-many .site-card { grid-template-columns: 58px minmax(0, 1fr); padding: 10px; }
+  .is-many .site-card img { max-width: 56px; }
+  .is-many .site-card strong { font-size: 17px; }
+  .is-many .site-card > span { gap: 5px; font-size: 14px; }
+  .is-many .status-icon { width: 17px; height: 17px; }
+}
 
 @media (max-width: 759px) {
   .watch { --cx: 52%; --cy: 41%; padding: 16px 12px 12px; }
@@ -68,8 +86,12 @@
   .week-4 { transform: translate(-30%, -170%); }
   .watch-actions { display: flex; gap: 8px; width: auto; margin: 0 -12px; padding: 14px 12px 12px; border-radius: 0; }
   .watch-actions .main-button { width: auto; flex: 1; min-width: 0; gap: 8px; padding: 6px 18px 6px 22px; font-size: 18px; white-space: nowrap; }
-  .answer { flex: 1; gap: 6px; }
-  .answer .main-button { font-size: 17px; }
+  .answer { flex: 1; gap: 8px; }
+  .answer p { font-size: 18px; }
+  .watch-actions .answer .main-button { padding: 6px 12px; font-size: 18px; }
+  .watch-reason { margin: 2px 0 0; max-width: none; }
+  .watch-plan { width: auto; margin: 0 4px 12px; }
+  .watch-plan strong { display: inline; }
   .watch-links { display: flex; gap: 8px; margin: 0; }
   .watch-links button { justify-content: center; width: 54px; height: 54px; border: 1.25px solid var(--garis); border-radius: 50%; background: var(--lekuk); color: var(--putih); }
   .watch-links span { display: none; }
@@ -84,6 +106,6 @@
   .manage-sites button { height: 118px; width: 48px; }
   .watch-note { margin: 8px 4px 0; }
 }
-@media (max-width: 379px) { .watch-actions .main-button { justify-content: center; padding: 6px 12px; } .watch-actions .main-button .icon { display: none; } .answer .main-button { font-size: 15.5px; } }
+@media (max-width: 379px) { .watch-actions .main-button { justify-content: center; padding: 6px 12px; } .watch-actions .main-button .icon { display: none; } }
 @media (min-width: 760px) and (max-width: 1080px) { .site-card { column-gap: 8px; } .site-card > span { gap: 4px; font-size: 14px; } .site-card .status-icon { width: 18px; height: 18px; } }
 @media (max-width: 359px) { .site-card { padding-inline: 0; } .site-card > span { font-size: 12px; } .site-card strong { font-size: 13.5px; } }

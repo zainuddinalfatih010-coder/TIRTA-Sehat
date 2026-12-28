@@ -1,4 +1,4 @@
-import { SITE_KINDS } from "../data/sites.js";
+import { SITE_KINDS, STARTING_KINDS } from "../data/sites.js";
 import { newId } from "./numbers.js";
 
 export const newSite = (kind, values = {}) => ({ id: newId(), kind, name: "", checks: [], ...values });
@@ -6,7 +6,7 @@ export const newSite = (kind, values = {}) => ({ id: newId(), kind, name: "", ch
 /** Empat tempat awal. Hasil cek dari proyek lama ikut dibawa sebagai tempat sendiri. */
 export function startingSites(projects) {
   const old = projects.filter((project) => project.checks.length > 0).map((project) => newSite("pot", { name: project.name, checks: project.checks }));
-  return [...old, ...Object.keys(SITE_KINDS).map((kind) => newSite(kind))];
+  return [...old, ...STARTING_KINDS.map((kind) => newSite(kind))];
 }
 
 /** Nama tempat di layar. Tanpa nama sendiri dipakai nama jenisnya, diberi nomor kalau ada yang kembar. */

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Announce } from "../components/Announce.jsx";
+import { CheckQuestions } from "../components/CheckQuestions.jsx";
 import { Headline } from "../components/Headline.jsx";
 import { Icon } from "../components/Icon.jsx";
 import { MainButton } from "../components/MainButton.jsx";
@@ -10,7 +11,8 @@ import { StatusIcon } from "../components/Status.jsx";
 import { STATUS_KEYS } from "../data/sites.js";
 import { addDays, toDay } from "../logic/dates.js";
 import { downloadFile, fileName } from "../logic/download.js";
-import { byUrgency, dayCycle, daysToCheck, siteStatus } from "../logic/monitor.js";
+import { statusReason } from "../logic/findings.js";
+import { byUrgency, dayCycle, daysToCheck, problemsOf, siteStatus } from "../logic/monitor.js";
 import { reportHtml } from "../logic/reportFile.js";
 import { calendarFile } from "../logic/schedule.js";
 import { siteName } from "../logic/sites.js";
@@ -18,17 +20,17 @@ import { watchReport } from "../logic/watchReport.js";
 import { useText } from "../text/useText.js";
 
 /** Kalimat pendek dan kata besar di judul, sesuai status dan jadwal tempat itu. */
-function headlineOf({ status, wait, name, t, fill }) {
+function headlineOf({ status, wait, name, onlyLid, t, fill }) {
   const put = (text) => fill(text, { tempat: name });
-  if (status === "risky") return [put(t.pantau.adaLanjut), t.pantau.kuras];
+  if (status === "risky") return [put(t.pantau.adaLanjut), onlyLid ? t.pantau.tutupRapat : t.pantau.kuras];
   if (wait === null) return [put(t.pantau.belum), t.pantau.cekDulu];
   if (wait === 0) return [put(t.pantau.waktunya), t.pantau.hariIni];
   const days = fill(t.pantau.hari, { n: Math.abs(wait) });
   return [put(wait < 0 ? t.pantau.telat : t.pantau.lagi), days];
 }
 
-/** onSites menerima fungsi yang mengubah daftar tempat terbaru, supaya Urungkan tidak menimpa perubahan lain. */
-export function Watch({ sites, onSites, onReminder, onToast }) {
+/** fromPlan: id tempat yang berasal dari rencana. onSites menerima fungsi yang mengubah daftar tempat terbaru, supaya Urungkan tidak menimpa perubahan lain. */
+export function Watch({ sites, fromPlan, onSites, onReminder, onToast }) {
   const tools = useText();
   const { t, fill } = tools;
   const today = toDay(new Date());
@@ -40,8 +42,8 @@ export function Watch({ sites, onSites, onReminder, onToast }) {
   const select = (id) => { setPicked(id); setAsking(false); };
   const replace = (id, change) => onSites((now) => now.map((other) => (other.id === id ? { ...other, checks: change(other.checks) } : other)));
 
-  const log = (larvae) => {
-    const check = { date: today, larvae };
+  const log = (answers) => {
+    const check = { date: today, ...answers };
     setAsking(false);
     replace(site.id, (checks) => [...checks, check]);
     onToast(fill(t.pantau.dicatat, { nama: siteName(sites, site, t) }), () => replace(site.id, (checks) => checks.filter((other) => other !== check)));
@@ -52,7 +54,7 @@ export function Watch({ sites, onSites, onReminder, onToast }) {
     onSites((now) => now.filter((other) => other.id !== old.id));
     onToast(fill(t.pantau.dihapus, { nama: siteName(sites, old, t) }), () => onSites((now) => now.toSpliced(index, 0, old)));
   };
-  const manage = managing && <SitesSheet sites={sites} onAdd={add} onRemove={remove} onClose={() => setManaging(false)} />;
+  const manage = managing && <SitesSheet sites={sites} fromPlan={fromPlan} onAdd={add} onRemove={remove} onClose={() => setManaging(false)} />;
 
   if (!site) {
     return (
@@ -67,35 +69,36 @@ export function Watch({ sites, onSites, onReminder, onToast }) {
   const name = siteName(sites, site, t);
   const status = siteStatus(site.checks, today);
   const wait = daysToCheck(site.checks, today);
-  const [label, word] = headlineOf({ status, wait, name, t, fill });
+  const last = [...site.checks].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const onlyLid = last !== undefined && problemsOf(last).join() === "lid";
+  const [label, word] = headlineOf({ status, wait, name, onlyLid, t, fill });
   const statusText = t.pantau[STATUS_KEYS[status].long];
+  const reason = statusReason({ checks: site.checks, status, today, t, fill });
 
   const remind = () => {
     const date = wait === null || wait <= 0 ? today : addDays(today, wait);
     downloadFile(fileName(name, "ics"), calendarFile({ id: site.id, title: `${t.laporan.pengingat}: ${name}`, note: t.laporan.pengingatIsi, date }), "text/calendar");
     onReminder();
   };
-  const exportReport = () => downloadFile(fileName("pantau", "html"), reportHtml(watchReport(sites, today, tools)), "text/html");
+  const exportReport = () => downloadFile(fileName("pantau", "html"), reportHtml(watchReport(sites, fromPlan, today, tools)), "text/html");
 
   return (
     <section className="panel watch">
       <Headline key={site.id} size="word" label={label} value={word}>
         <p className="watch-status"><StatusIcon status={status} size={26} />{statusText}</p>
+        {reason && <p className="watch-reason">{reason}</p>}
       </Headline>
-      <Announce text={`${label} ${word}. ${statusText}`} />
+      <Announce text={`${label} ${word}. ${statusText}. ${reason}`} />
       <div className="stage"><SiklusHari key={site.id} kind={site.kind} cycle={dayCycle(site.checks, today)} name={name} /></div>
       <div className="watch-actions sticky-action">
-        {asking ? (
-          <div className="answer">
-            <button type="button" className="main-button" autoFocus onClick={() => log(false)}>{t.pantau.bebas}</button>
-            <button type="button" className="main-button outline" onClick={() => log(true)}>{t.pantau.ada}</button>
-          </div>
-        ) : <MainButton onClick={() => setAsking(true)}>{t.pantau.utama}</MainButton>}
+        {asking ? <CheckQuestions kind={site.kind} onDone={log} onCancel={() => setAsking(false)} />
+          : <MainButton onClick={() => setAsking(true)}>{t.pantau.utama}</MainButton>}
         {!asking && <div className="watch-links">
           <button type="button" onClick={remind} aria-label={t.pantau.pengingat}><Icon name="calendar" /><span>{t.pantau.pengingat}</span></button>
           <button type="button" onClick={exportReport} aria-label={t.pantau.ekspor}><Icon name="download" /><span>{t.pantau.ekspor}</span></button>
         </div>}
       </div>
+      {fromPlan.includes(site.id) && <p className="watch-plan"><strong>{t.pantau.dariRencana}. {t.panduan.alasan}:</strong> {t.panduan[`a_${site.kind}`]}</p>}
       <SiteCards sites={sites} today={today} selected={site.id} onSelect={select} onManage={() => setManaging(true)} />
       <p className="watch-note">{t.pantau.batas}</p>
       {manage}

@@ -128,17 +128,99 @@ test("cadangan JSON kembali utuh, dan berkas rusak ditolak", async ({ page }) =>
   expect(JSON.parse(again.text)).toEqual(JSON.parse(backup.text));
 });
 
+/** Menjawab pertanyaan cek satu per satu, sambil memastikan urutannya. */
+async function answer(page, ...answers) {
+  for (const [question, choice] of answers) await page.getByRole("group", { name: question }).getByRole("button", { name: choice, exact: true }).click();
+}
+
+test("rencana mengisi Pantau: ditandai, ada yang diperiksa, dan tempat yang sudah dicek tidak hilang", async ({ page }) => {
+  await page.goto("/#paket");
+  await page.getByRole("button", { name: "Jadikan rencana" }).click();
+  await page.getByRole("status").getByRole("button", { name: "Buka Pantau" }).click();
+  await expect(page).toHaveURL(/#pantau$/);
+  const cards = page.locator(".site-card");
+  await expect(cards).toHaveCount(6);
+  await expect(page.locator(".watch-plan")).toContainText("Dari rencana");
+  await expect(page.locator(".watch-plan")).toContainText("bak kontrol bebas jentik");
+  await page.getByRole("button", { name: "Alas pot, Perlu Cek" }).click();
+  await expect(page.locator(".watch-plan")).toHaveCount(0);
+  await page.getByRole("button", { name: "Sumur resapan, Perlu Cek" }).click();
+  await page.getByRole("button", { name: "Catat hasil cek" }).click();
+  await answer(page, ["Ada jentik?", "Tidak"], ["Masih ada genangan?", "Tidak"]);
+  await expect(page.getByRole("button", { name: "Sumur resapan, Aman" })).toBeVisible();
+
+  await page.evaluate(() => { location.hash = "paket-daftar"; });
+  await page.getByRole("button", { name: "Pilih Tangki", exact: true }).click();
+  await page.getByRole("button", { name: "Jadikan rencana" }).click();
+  await page.waitForTimeout(300);
+  await page.goto("/#pantau");
+  await page.reload();
+  await expect(cards).toHaveCount(5);
+  await expect(page.getByRole("button", { name: /^Rain garden/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Sumur resapan, Aman" }).click();
+  await expect(page.locator(".watch-plan")).toHaveCount(0);
+  await page.getByRole("button", { name: "Tangki hujan, Perlu Cek" }).click();
+  await expect(page.locator(".watch-plan")).toContainText("Tangki dikuras tiap 7 hari");
+});
+
+test("tangki juga ditanya tutupnya, dan yang ditemukan ditulis di layar serta laporan", async ({ page }) => {
+  await page.goto("/#pantau");
+  await page.getByRole("button", { name: "Tangki hujan, Perlu Cek" }).click();
+  await page.getByRole("button", { name: "Catat hasil cek" }).click();
+  await answer(page, ["Ada jentik?", "Ya"]);
+  await page.getByRole("button", { name: "Pertanyaan sebelumnya" }).click();
+  await answer(page, ["Ada jentik?", "Tidak"], ["Masih ada genangan?", "Tidak"], ["Tutupnya rapat?", "Tidak"]);
+  await expect(word(page)).toHaveText("Tutup");
+  await expect(page.locator(".watch-reason")).toHaveText("Tutup tidak rapat");
+  const report = await download(page, () => page.getByRole("button", { name: "Ekspor laporan" }).click());
+  expect(report.text).toContain("tutup tidak rapat");
+
+  await page.getByRole("button", { name: "Alas pot, Perlu Cek" }).click();
+  await page.getByRole("button", { name: "Catat hasil cek" }).click();
+  await page.getByRole("button", { name: "Batal" }).click();
+  await page.getByRole("button", { name: "Catat hasil cek" }).click();
+  await page.getByRole("button", { name: "Tidak", exact: true }).dblclick();
+  await expect(page.getByRole("group", { name: "Masih ada genangan?" })).toBeVisible();
+});
+
+test("tempat dan hasil cek dari versi sebelumnya tetap terbaca", async ({ page }) => {
+  await page.goto("/#pantau");
+  await expect(page.locator(".site-card")).toHaveCount(4);
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const today = new Date().toLocaleDateString("sv");
+    const request = indexedDB.open("tirta-sehat");
+    request.onsuccess = () => {
+      const work = request.result.transaction("settings", "readwrite");
+      work.objectStore("settings").put([
+        { id: "a", kind: "tank", name: "Tangki belakang", checks: [{ date: today, larvae: true }] },
+        { id: "b", kind: "pot", name: "", checks: [{ date: today, larvae: false }] },
+      ], "sites");
+      work.oncomplete = () => { request.result.close(); resolve(); };
+      work.onabort = reject;
+    };
+  }));
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Alas pot, Aman" })).toBeVisible();
+  await expect(page.locator(".watch-reason")).toHaveText("Ada jentik");
+  await page.goto("/#paket");
+  await page.getByRole("button", { name: "Jadikan rencana" }).click();
+  await page.getByRole("button", { name: "Buka Pantau" }).click();
+  await expect(page.locator(".site-card")).toHaveCount(4);
+  await expect(page.locator(".watch-plan")).toContainText("Dari rencana");
+  await expect(page.getByRole("button", { name: "Tangki belakang, Rawan" })).toBeVisible();
+});
+
 test("pantau: catat hasil, urungkan, ada jentik, tambah dan hapus tempat", async ({ page }) => {
   await page.goto("/#pantau");
   await expect(word(page)).toHaveText("Cek dulu");
   await page.getByRole("button", { name: "Catat hasil cek" }).click();
-  await page.getByRole("button", { name: "Bebas jentik", exact: true }).click();
+  await answer(page, ["Ada jentik?", "Tidak"], ["Masih ada genangan?", "Tidak"]);
   await expect(word(page)).toHaveText("7 hari");
   await expect(page.locator(".watch-status")).toHaveText("Aman · Bebas Jentik");
   await page.getByRole("button", { name: "Urungkan" }).click();
   await expect(word(page)).toHaveText("Cek dulu");
   await page.getByRole("button", { name: "Catat hasil cek" }).click();
-  await page.getByRole("button", { name: "Ada jentik", exact: true }).click();
+  await answer(page, ["Ada jentik?", "Ya"], ["Masih ada genangan?", "Tidak"]);
   await expect(word(page)).toHaveText("Kuras");
   await expect(page.getByRole("button", { name: "Alas pot, Rawan" })).toBeVisible();
   await page.waitForTimeout(300);

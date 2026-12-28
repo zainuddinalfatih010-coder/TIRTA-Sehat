@@ -39,7 +39,7 @@
     "salahAngka": ["Isi angka 0 atau lebih.", "Enter 0 or more."],
     "salahAngkaMaks": ["Isi angka 0 sampai {maks}.", "Enter a number from 0 to {maks}."],
     "dan": ["dan", "and"],
-    "judulSitus": ["TIRTA Sehat", "TIRTA Sehat"]
+    "judulSitus": ["TIRTA", "TIRTA"]
   },
   "permukaan": {
     "atap": ["Atap", "Roof"],
@@ -322,10 +322,26 @@
     "minggu": ["Minggu {n}", "Week {n}"],
     "mingguIni": ["Minggu {n}, hari ini", "Week {n}, today"],
     "utama": ["Catat hasil cek", "Log a check"],
-    "bebas": ["Bebas jentik", "No larvae"],
-    "ada": ["Ada jentik", "Larvae found"],
+    "tanya": {
+      "larvae": ["Ada jentik?", "Any larvae?"],
+      "puddle": ["Masih ada genangan?", "Any standing water?"],
+      "lid": ["Tutupnya rapat?", "Is the lid tight?"]
+    },
+    "ya": ["Ya", "Yes"],
+    "tidak": ["Tidak", "No"],
+    "kembali": ["Pertanyaan sebelumnya", "Previous question"],
+    "temuan": {
+      "larvae": ["ada jentik", "larvae"],
+      "puddle": ["masih ada genangan", "standing water"],
+      "lid": ["tutup tidak rapat", "loose lid"]
+    },
+    "tadinya": ["Sebelumnya {temuan}", "Earlier: {temuan}"],
+    "dariRencana": ["Dari rencana", "From the plan"],
+    "dipantau": ["{paket} sekarang dipantau.", "Now watching: {paket}."],
+    "buka": ["Buka Pantau", "Open Watch"],
     "adaLanjut": ["{tempat}, langkah berikutnya", "{tempat}, next step"],
     "kuras": ["Kuras", "Empty it"],
+    "tutupRapat": ["Tutup", "Close it"],
     "pengingat": ["Pasang pengingat 7 hari", "Set a 7-day reminder"],
     "ekspor": ["Ekspor laporan", "Export report"],
     "tambah": ["Tambah tempat", "Add a place"],
@@ -334,7 +350,9 @@
       "pot": ["Alas pot", "Pot saucer"],
       "biopori": ["Biopori", "Biopore"],
       "talang": ["Talang", "Gutter"],
-      "tangki": ["Tangki hujan", "Rain tank"]
+      "tangki": ["Tangki hujan", "Rain tank"],
+      "sumur": ["Sumur resapan", "Soakaway well"],
+      "garden": ["Rain garden", "Rain garden"]
     },
     "batas": ["Status aman tidak menjamin bebas jentik.", "A safe status does not guarantee there are no larvae."],
     "daftar": ["Tempat yang dipantau", "Places being watched"],
@@ -350,7 +368,7 @@
     "belumAda": ["belum ada", "none yet"],
     "siklus": ["Siklus 28 hari {nama}", "28-day cycle for {nama}"],
     "minggu_done": ["selesai, bebas jentik", "done, no larvae"],
-    "minggu_issue": ["ada jentik", "larvae found"],
+    "minggu_issue": ["ada masalah", "problem found"],
     "minggu_missed": ["tidak dicek", "not checked"],
     "minggu_now": ["waktunya cek", "time to check"],
     "minggu_next": ["nanti", "later"],
@@ -359,7 +377,9 @@
       "pot": ["Alas pot", "Saucer"],
       "biopori": ["Biopori", "Biopore"],
       "talang": ["Talang", "Gutter"],
-      "tangki": ["Tangki", "Tank"]
+      "tangki": ["Tangki", "Tank"],
+      "sumur": ["Sumur", "Well"],
+      "garden": ["Garden", "Garden"]
     }
   }
 }

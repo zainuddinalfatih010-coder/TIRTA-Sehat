@@ -43,18 +43,24 @@ test("tanda rencana mengikuti proyeknya: hilang kalau proyek atau solusinya diha
 });
 
 test("tutup hanya ditanyakan untuk tangki, dan setiap jawaban masalah membuat Rawan", () => {
-  expect(questionsFor("tank")).toEqual(["larvae", "puddle", "lid"]);
-  expect(questionsFor("garden")).toEqual(["larvae", "puddle"]);
+  expect(questionsFor("tank")).toEqual(["puddle", "larvae", "lid"]);
+  expect(questionsFor("garden")).toEqual(["puddle", "larvae"]);
   const clean = { date: today, larvae: false, puddle: false, lid: true };
   expect([clean, { ...clean, larvae: true }, { ...clean, puddle: true }, { ...clean, lid: false }].map((check) => siteStatus([check], today))).toEqual(["safe", "risky", "risky", "risky"]);
 });
 
 test("yang ditemukan disebut, juga untuk catatan lama", () => {
-  expect(findingsText({ larvae: true, puddle: true, lid: false }, t)).toBe("Ada jentik, masih ada genangan, tutup tidak rapat");
+  expect(findingsText({ larvae: true, puddle: true, lid: false }, t)).toBe("Masih ada genangan, ada jentik, tutup tidak rapat");
   expect(findingsText({ larvae: true }, t)).toBe("Ada jentik");
   expect(findingsText({ larvae: false }, t)).toBe("");
   const checks = [{ date: "2026-12-27", larvae: false, puddle: false }, { date: "2026-12-20", larvae: false, puddle: true }];
   expect(siteStatus(checks, today)).toBe("improving");
-  expect(statusReason({ site: { checks }, status: "improving", t, fill })).toBe("Sudah kering, cek terus sampai 4 minggu aman. Telur jadi nyamuk sekitar 7–10 hari.");
-  expect(statusReason({ site: { checks: [] }, status: "due", t, fill })).toBe("");
+  const reason = (site, status, day = today) => statusReason({ site, status, today: day, t, fill, locale: "id-ID" });
+  expect(reason({ checks }, "improving")).toBe("Sudah kering. Minggu 2 mulai 2 Jan. Telur jadi nyamuk sekitar 7–10 hari.");
+  expect(reason({ checks: [] }, "due")).toBe("Belum diketahui aman atau tidak. Telur jadi nyamuk sekitar 7–10 hari.");
+  expect(reason({ checks }, "due", "2027-01-05")).toBe("Belum diketahui masih aman atau tidak. Telur jadi nyamuk sekitar 7–10 hari.");
+  const larvae = { checks: [{ date: today, larvae: true, puddle: true }] };
+  expect(reason(larvae, "risky")).toBe("Masih ada genangan, ada jentik. Kuras dan sikat hari ini, cek ulang sebelum 4 Jan.");
+  expect(reason(larvae, "risky", "2027-01-20")).toMatch(/lalu cek ulang\.$/);
+  expect(reason({ checks: [{ date: today, puddle: false, larvae: false, lid: false }] }, "risky")).toMatch(/^Tutup tidak rapat\. Tutup rapat hari ini/);
 });

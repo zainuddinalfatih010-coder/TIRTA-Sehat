@@ -80,7 +80,7 @@ function readSolution(id, data) {
   return { count, ...unit };
 }
 
-const isDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+export const isDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 
 function readInstalled(data) {
   const counts = part(data);
@@ -98,9 +98,9 @@ function readMeasure(entry) {
   };
 }
 
-function readCheck(check) {
+export function readCheck(check) {
   must(isObject(check) && isDay(check.date));
-  const answers = ["larvae", "puddle", "lid"].filter((question) => typeof check[question] === "boolean");
+  const answers = ["puddle", "larvae", "lid"].filter((question) => typeof check[question] === "boolean");
   return { date: check.date, ...Object.fromEntries(answers.map((question) => [question, check[question]])) };
 }
 

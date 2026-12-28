@@ -187,3 +187,48 @@ for (const [width, height] of [[1366, 768], [390, 844], [320, 568]]) {
     }
   });
 }
+
+test("cadangan membawa catatan Pantau, dan impornya bisa diurungkan", async ({ page, browser }) => {
+  await ownLand(page, "Rumah");
+  await visit(page, "pantau");
+  await page.getByRole("button", { name: "Catat hasil cek" }).click();
+  for (let count = 0; count < 2; count += 1) await page.getByRole("button", { name: "Tidak", exact: true }).click();
+  await expect(page.locator(".safe-weeks")).toHaveText("1 dari 4 minggu aman");
+  await expect(page.locator(".toast")).toBeVisible();
+  await page.waitForTimeout(1100);
+  await visit(page, "beranda");
+  await expect(page.locator(".toast")).toHaveCount(0);
+  await page.getByRole("button", { name: "Kelola Rumah" }).click();
+  const backup = await download(page, () => page.getByRole("button", { name: "Unduh cadangan" }).click());
+  const place = await page.evaluate(() => document.querySelector(".continue-card")?.textContent ?? "");
+  expect(place).toContain("Rumah");
+
+  const other = await (await browser.newContext({ serviceWorkers: "block", reducedMotion: "reduce", locale: "id-ID", baseURL: new URL(page.url()).origin })).newPage();
+  await other.goto(page.url());
+  await other.locator("input[type=file]").setInputFiles({ name: backup.name, mimeType: "application/json", buffer: Buffer.from(backup.text) });
+  await expect(cards(other)).toHaveCount(1);
+  await visit(other, "pantau");
+  await expect(other.getByRole("button", { name: /, Membaik$|, Aman$/ })).toHaveCount(1);
+  await other.context().close();
+});
+
+test("ketukan ganda di tombol utama tidak melewati layar berikutnya", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(MAIN).click();
+  await page.getByLabel("Luas atap").fill("80 m2");
+  await page.locator(MAIN).dblclick();
+  await expect(page).toHaveURL(/#lahan$/);
+  await expect(page.locator("h1")).toContainText("Lahanku, 80 m²");
+  await page.locator(MAIN).dblclick();
+  await expect(page).toHaveURL(/#solusi$/);
+  await page.locator(MAIN).dblclick();
+  await expect(page.locator(MAIN)).toHaveText("Lanjut: bandingkan paket");
+  await page.locator(MAIN).dblclick();
+  await expect(page).toHaveURL(/#paket$/);
+  await page.locator(MAIN).dblclick();
+  await expect(page).toHaveURL(/#laporan$/);
+  await expect(page.locator(MAIN)).toHaveText("Tangki sudah terpasang");
+  await page.locator(MAIN).dblclick();
+  await expect(page).toHaveURL(/#laporan$/);
+  await expect(page.locator(".job-pictures .is-installed")).toHaveCount(1);
+});

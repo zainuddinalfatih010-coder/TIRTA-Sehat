@@ -40,7 +40,7 @@ test("lahan sendiri: kosong, tambah zona, hujan lain, hapus, dan urungkan", asyn
   const sheet = page.getByRole("dialog");
   const addRoof = page.getByRole("button", { name: "Tambah atap" });
   await addRoof.click();
-  await expect(page.getByRole("alert").filter({ hasText: "Isi luas lebih dari 0." })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Isi luasnya dengan angka lebih dari 0." })).toBeVisible();
   await page.getByLabel("Luas atap").fill("0");
   await addRoof.click();
   await expect(addRoof).toBeVisible();
@@ -153,7 +153,7 @@ test("geser gelembung di HP dengan tombol panah", async ({ page }) => {
   await expect(page.getByRole("img", { name: "Paket 3 dari 4" })).toBeVisible();
 });
 
-test("laporan: HTML dan ICS terunduh, PDF membuka jendela cetak", async ({ page }) => {
+test("laporan: HTML terunduh, PDF membuka jendela cetak, dan pengingat mengikuti keadaan di Pantau", async ({ page }) => {
   await page.addInitScript(() => { window.print = () => { window.top.printed = document.body.innerText; }; });
   await withPlan(page);
   await page.getByRole("tab", { name: "Cek" }).click();
@@ -161,10 +161,13 @@ test("laporan: HTML dan ICS terunduh, PDF membuka jendela cetak", async ({ page 
   const html = await download(page, () => page.getByRole("button", { name: "HTML" }).click());
   expect(html.name).toMatch(/^tirta-.*\.html$/);
   expect(html.text).toContain("5.234 liter");
-  const ics = await download(page, () => page.getByRole("button", { name: /ICS/ }).click());
-  expect(ics.text).toContain("RRULE:FREQ=WEEKLY");
+  await expect(page.getByRole("button", { name: /ICS/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Unduh PDF" }).click();
   await expect.poll(() => page.evaluate(() => window.printed ?? "")).toContain("5.234 liter");
+  await page.getByRole("link", { name: "Lengkapi: Pengingat pantau terpasang" }).click();
+  await page.getByRole("button", { name: "Alas pot, Perlu Cek" }).click();
+  await page.getByRole("button", { name: "Pasang pengingat" }).click();
+  await visit(page, "laporan-cek");
   await expect(page.locator(".report-checks")).not.toContainText("Perlu dilengkapi");
 });
 
@@ -211,7 +214,7 @@ test("rencana mengisi Pantau setelah dipasang: ditandai, ada yang diperiksa, dan
   await expect(page.locator(".watch-plan")).toHaveCount(0);
   await page.getByRole("button", { name: "Sumur resapan, Perlu Cek" }).click();
   await page.getByRole("button", { name: "Catat hasil cek" }).click();
-  await answer(page, ["Ada jentik?", "Tidak"], ["Masih ada genangan?", "Tidak"]);
+  await answer(page, ["Masih ada genangan?", "Tidak"], ["Ada jentik?", "Tidak"]);
   await expect(page.getByRole("button", { name: "Sumur resapan, Aman" })).toBeVisible();
 
   await page.evaluate(() => { location.hash = "paket-daftar"; });
@@ -232,11 +235,12 @@ test("tangki juga ditanya tutupnya, dan yang ditemukan ditulis di layar serta la
   await page.goto("/#pantau");
   await page.getByRole("button", { name: "Tangki hujan, Perlu Cek" }).click();
   await page.getByRole("button", { name: "Catat hasil cek" }).click();
-  await answer(page, ["Ada jentik?", "Ya"]);
+  await answer(page, ["Masih ada genangan?", "Ya"]);
   await page.getByRole("button", { name: "Pertanyaan sebelumnya" }).click();
-  await answer(page, ["Ada jentik?", "Tidak"], ["Masih ada genangan?", "Tidak"], ["Tutupnya rapat?", "Tidak"]);
+  await answer(page, ["Masih ada genangan?", "Tidak"], ["Ada jentik?", "Tidak"], ["Tutupnya rapat?", "Tidak"]);
   await expect(word(page)).toHaveText("Tutup");
-  await expect(page.locator(".watch-reason")).toHaveText("Tutup tidak rapat");
+  await expect(page.locator(".watch-reason")).toContainText("Tutup tidak rapat. Tutup rapat hari ini");
+  await expect(page.getByRole("button", { name: "Sudah ditutup" })).toBeVisible();
   const report = await download(page, () => page.getByRole("button", { name: "Unduh HTML" }).click());
   expect(report.text).toContain("tutup tidak rapat");
 
@@ -245,7 +249,7 @@ test("tangki juga ditanya tutupnya, dan yang ditemukan ditulis di layar serta la
   await page.getByRole("button", { name: "Batal" }).click();
   await page.getByRole("button", { name: "Catat hasil cek" }).click();
   await page.getByRole("button", { name: "Tidak", exact: true }).dblclick();
-  await expect(page.getByRole("group", { name: "Masih ada genangan?" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Ada jentik?" })).toBeVisible();
 });
 
 test("tempat dan hasil cek dari versi sebelumnya tetap terbaca", async ({ page }) => {
@@ -266,7 +270,7 @@ test("tempat dan hasil cek dari versi sebelumnya tetap terbaca", async ({ page }
   }));
   await page.reload();
   await expect(page.getByRole("button", { name: "Alas pot, Aman" })).toBeVisible();
-  await expect(page.locator(".watch-reason")).toHaveText("Ada jentik");
+  await expect(page.locator(".watch-reason")).toContainText("Ada jentik. Kuras dan sikat hari ini");
   await page.goto("/#paket");
   await page.getByRole("button", { name: "Jadikan rencana" }).click();
   await expect(page).toHaveURL(/#laporan$/);
@@ -280,18 +284,21 @@ test("pantau: catat hasil, urungkan, ada jentik, tambah dan hapus tempat", async
   await page.goto("/#pantau");
   await expect(word(page)).toHaveText("Cek dulu");
   await page.getByRole("button", { name: "Catat hasil cek" }).click();
-  await answer(page, ["Ada jentik?", "Tidak"], ["Masih ada genangan?", "Tidak"]);
+  await answer(page, ["Masih ada genangan?", "Tidak"], ["Ada jentik?", "Tidak"]);
   await expect(word(page)).toHaveText("7 hari");
   await expect(page.locator(".watch-status")).toHaveText("Aman · Bebas Jentik");
   await page.getByRole("button", { name: "Urungkan" }).click();
   await expect(word(page)).toHaveText("Cek dulu");
   await page.getByRole("button", { name: "Catat hasil cek" }).click();
-  await answer(page, ["Ada jentik?", "Ya"], ["Masih ada genangan?", "Tidak"]);
+  await answer(page, ["Masih ada genangan?", "Tidak"], ["Ada jentik?", "Ya"]);
   await expect(word(page)).toHaveText("Kuras");
   await expect(page.getByRole("button", { name: "Alas pot, Rawan" })).toBeVisible();
   await page.waitForTimeout(300);
   await page.reload();
   await expect(word(page)).toHaveText("Kuras");
+  await page.getByRole("button", { name: "Sudah dikuras" }).click();
+  await answer(page, ["Masih ada genangan?", "Tidak"], ["Ada jentik?", "Tidak"]);
+  await expect(page.locator(".watch-status")).toHaveText("Membaik · Tetap Waspada");
 
   await page.getByRole("button", { name: "Atur tempat" }).click();
   await page.getByLabel("Nama tempat").fill("Bak mandi");
@@ -327,9 +334,9 @@ for (const [width, height] of [[1366, 650], [390, 844], [320, 568]]) {
     await putSites(page, [{ id: "a", kind: "pot", days: [-28, -21, -14, -7], issues: [-28] }]);
     const weeks = page.locator(".safe-weeks");
     await expect(weeks).toHaveText("3 dari 4 minggu aman");
-    await expect(page.locator(".watch-reason")).toContainText("Sudah kering, cek terus sampai 4 minggu aman");
+    await expect(page.locator(".watch-reason")).toContainText("Belum diketahui masih aman atau tidak. Telur jadi nyamuk");
     await page.getByRole("button", { name: "Catat hasil cek" }).click();
-    await answer(page, ["Ada jentik?", "Tidak"], ["Masih ada genangan?", "Tidak"]);
+    await answer(page, ["Masih ada genangan?", "Tidak"], ["Ada jentik?", "Tidak"]);
     await expect(word(page)).toHaveText("Selesai");
     await expect(weeks).toHaveText("4 dari 4 minggu aman");
     await expect(page.locator(".week small")).toHaveCount(4);
@@ -347,7 +354,7 @@ for (const [width, height] of [[1366, 650], [390, 844], [320, 568]]) {
     await page.getByRole("button", { name: "Pantau lagi" }).click();
     await expect(weeks).toHaveText("0 dari 4 minggu aman");
     await page.getByRole("button", { name: "Catat hasil cek" }).click();
-    await answer(page, ["Ada jentik?", "Tidak"], ["Masih ada genangan?", "Tidak"]);
+    await answer(page, ["Masih ada genangan?", "Tidak"], ["Ada jentik?", "Tidak"]);
     await expect(weeks).toHaveText("1 dari 4 minggu aman");
   });
 }
@@ -366,26 +373,106 @@ test("Unduh PDF di Pantau membuka jendela cetak dengan hasil tiap minggu, dan te
   for (const part of ["Selesai", "masih ada genangan", "tidak dicek", "1 dari 4 minggu aman"]) expect(text).toContain(part);
 });
 
-test("panduan: empat langkah, mulai lagi, dan peringatan", async ({ page }) => {
+test("cek berulang di hari yang sama mengubah hasil, dan minggu berikutnya belum menyala", async ({ page }) => {
+  await page.goto("/#pantau");
+  await expect(page.locator(".week-1")).toHaveText("Minggu 1mulai saat dicek");
+  await page.getByRole("button", { name: "Catat hasil cek" }).click();
+  await answer(page, ["Masih ada genangan?", "Tidak"], ["Ada jentik?", "Tidak"]);
+  for (let count = 0; count < 2; count += 1) {
+    await expect(page.locator(".watch-reason")).toHaveText(/^Minggu 1 sudah tercatat\. Minggu 2 mulai \d+ \S+\.$/);
+    await expect(page.locator(".safe-weeks")).toHaveText("1 dari 4 minggu aman");
+    await expect(page.locator(".week.is-now")).toHaveCount(0);
+    await expect(page.locator(".week small")).toHaveCount(4);
+    await expect(page.locator(".watch-count")).toContainText("1 dari 4 tempat sudah dicek minggu ini");
+    await page.getByRole("button", { name: "Ubah hasil cek" }).click();
+    await answer(page, ["Masih ada genangan?", "Tidak"], ["Ada jentik?", "Tidak"]);
+  }
+  await page.getByRole("button", { name: "Ubah hasil cek" }).click();
+  await answer(page, ["Masih ada genangan?", "Ya"], ["Ada jentik?", "Tidak"]);
+  await expect(page.locator(".week.is-issue")).toHaveText("Minggu 1mulai lagi saat aman");
+  await expect(page.locator(".week.is-now")).toHaveCount(0);
+  await page.getByRole("button", { name: "Urungkan" }).click();
+  await expect(page.locator(".safe-weeks")).toHaveText("1 dari 4 minggu aman");
+});
+
+for (const [width, height] of [[1366, 768], [390, 844], [320, 568]]) {
+  test(`${width} x ${height}: pengingat terpasang di TIRTA, muncul saat waktunya, dan mati sendiri`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/#pantau");
+    await expect(page.locator(".site-card")).toHaveCount(4);
+    await putSites(page, [{ id: "a", kind: "pot", days: [-2] }, { id: "b", kind: "well", days: [-1] }]);
+    await page.getByRole("button", { name: "Sumur resapan, Aman" }).click();
+    let files = 0;
+    page.on("download", () => { files += 1; });
+    await page.getByRole("button", { name: "Pasang pengingat" }).click();
+    await expect(page.getByText(/^Pengingat terpasang, cek \d+ \S+\. Muncul saat kamu membuka TIRTA\.$/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pengingat terpasang" })).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(300);
+    await page.reload();
+    await page.getByRole("button", { name: "Sumur resapan, Aman" }).click();
+    await page.getByRole("button", { name: "Pengingat terpasang" }).click();
+    await expect(page.getByRole("button", { name: "Pasang pengingat" })).toHaveAttribute("aria-pressed", "false");
+    expect(files).toBe(0);
+
+    // Yang lebih mendesak tanpa pengingat tidak ikut diingatkan. Tombolnya membuka tempat yang benar.
+    await putSites(page, [{ id: "a", kind: "pot", days: [-20] }, { id: "b", kind: "well", days: [-8], remind: true }]);
+    await visit(page, "beranda");
+    await expect(page.locator(".is-reminder")).toContainText("Pengingat: waktunya cek Sumur resapan.");
+    await expectNoSideScroll(page, "pengingat");
+    if (width === 390) expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+    await expect(page.locator(".menu-mark:visible")).toHaveCount(1);
+    await page.getByRole("button", { name: "Cek sekarang" }).click();
+    await expect(page.locator(".headline-label")).toContainText("Sumur resapan");
+    await page.getByRole("button", { name: "Catat hasil cek" }).click();
+    await answer(page, ["Masih ada genangan?", "Tidak"], ["Ada jentik?", "Tidak"]);
+    await expect(page.locator(".menu-mark:visible")).toHaveCount(0);
+    await visit(page, "beranda");
+    await expect(page.locator(".is-reminder")).toHaveCount(0);
+  });
+}
+
+for (const [width, height] of [[1366, 650], [390, 844], [320, 568]]) {
+  test(`${width} x ${height}: Siaga Hujan dijawab tiap langkah, hasilnya bisa diubah, dicetak, dan masuk laporan Pantau`, async ({ page }) => {
+    await page.addInitScript(() => { window.print = () => { window.top.printed = document.body.innerText; }; });
+    await page.setViewportSize({ width, height });
+    await page.goto("/#panduan");
+    const step = (name, choice) => page.getByRole("group", { name }).getByRole("button", { name: choice, exact: true }).click();
+    await step(/sepatu/, "Aman");
+    await step(/Kuras wadah/, "Ada masalah");
+    await step(/daun/, "Aman");
+    await step(/tutup tangki/, "Ada masalah");
+    await expect(page.locator("h1")).toContainText("2 masalah");
+    await expect(page.locator(".guide-card")).toContainText("Kuras semua wadah dan alas pot yang masih berisi air.");
+    await expectNoSideScroll(page, "hasil");
+    if (width !== 320) expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+    await page.waitForTimeout(300);
+    await page.reload();
+    await expect(page.locator("h1")).toContainText("2 masalah");
+    await page.getByRole("button", { name: /^Cek tutup tangki/ }).click();
+    await step(/tutup tangki/, "Aman");
+    await expect(page.locator("h1")).toContainText("1 masalah");
+    await page.getByRole("button", { name: "Unduh PDF" }).click();
+    await expect.poll(() => page.evaluate(() => window.printed ?? "")).toContain("Kuras semua wadah");
+    await page.getByRole("button", { name: "Mulai lagi" }).click();
+    await expect(page.getByRole("group", { name: /sepatu/ })).toBeVisible();
+    await visit(page, "pantau");
+    const report = await download(page, () => page.getByRole("button", { name: "Unduh HTML" }).click());
+    expect(report.text).toContain("Ada masalah: kuras wadah terbuka dan alas pot");
+  });
+}
+
+test("panduan: semua aman lanjut ke Pantau, peringatan terbuka, dan Solusi dan Dasar punya langkah berikutnya", async ({ page }) => {
   await page.goto("/#panduan");
-  for (const step of [1, 2, 3, 4]) await page.getByRole("button", { name: `Langkah ${step} selesai` }).click();
-  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(4);
-  await page.waitForTimeout(300);
-  await page.reload();
-  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(4);
+  for (let count = 0; count < 4; count += 1) await page.getByRole("group").getByRole("button", { name: "Aman", exact: true }).click();
   await expect(page.locator("h1")).toContainText("Beres");
-  await expect(page.getByText("Tersimpan. Catatannya masuk laporan Pantau.")).toBeVisible();
-  await page.getByRole("button", { name: "Lanjut cek di Pantau" }).click();
-  await expect(page).toHaveURL(/#pantau$/);
-  await visit(page, "panduan");
-  await page.getByRole("button", { name: "Mulai lagi" }).click();
-  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
-  await visit(page, "pantau");
-  const report = await download(page, () => page.getByRole("button", { name: "Unduh HTML" }).click());
-  expect(report.text).toContain("empat langkah selesai");
-  await visit(page, "panduan");
+  await expect(page.getByText("Semua aman", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /Jalan basah/ }).click();
   await expect(page.getByText("Lewat jalan lain")).toBeVisible();
+  await page.getByRole("button", { name: "Lanjut cek di Pantau" }).click();
+  await expect(page).toHaveURL(/#pantau$/);
+  await visit(page, "panduan-dasar");
+  await page.getByRole("button", { name: "Cek di Pantau" }).click();
+  await expect(page).toHaveURL(/#pantau$/);
 });
 
 test("papan ketik saja, dari Beranda sampai Unduh PDF dan Pantau", async ({ page }) => {

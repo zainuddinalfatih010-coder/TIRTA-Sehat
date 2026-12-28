@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Shell } from "./components/Shell.jsx";
 import { isPlainSample, isSample, sampleProject } from "./data/sample.js";
+import { mergeWatch } from "./logic/backup.js";
 import { toDay } from "./logic/dates.js";
 import { downloadProject } from "./logic/download.js";
 import { isFromPlan, isWaiting, linkPlan } from "./logic/planSites.js";
 import { newProject } from "./logic/project.js";
 import { nextNotes } from "./logic/rainNotes.js";
+import { dueReminders, hasReminder } from "./logic/reminders.js";
 import { byEdited, lastProject } from "./logic/recent.js";
+import { siteName } from "./logic/sites.js";
 import { currentStep, workSteps } from "./logic/steps.js";
 import { watchSummary } from "./logic/watchSummary.js";
 import { Guide } from "./pages/Guide.jsx";
@@ -69,13 +72,29 @@ function Pages({ app }) {
   // Lahan baru yang diberi nama langsung tersimpan, supaya namanya tidak hilang kalau halamannya ditutup.
   const startNew = (name) => { if (name) { change(newProject(name)); go("lahan"); } else openDraft(newProject("")); };
 
+  /** Memasukkan cadangan, lalu menjawab fungsi untuk mengembalikan keadaan sebelumnya. */
+  const importBackup = ({ project: added, watch }) => {
+    const before = data.projects.find((other) => other.id === added.id);
+    const { sites, rainNotes } = data;
+    const keepWatch = (next) => { app.setSetting("sites", next.sites); app.setSetting("rainNotes", next.rainNotes); };
+    app.putProject(added);
+    if (watch) keepWatch(mergeWatch({ sites, rainNotes }, watch));
+    return () => {
+      if (before) app.putProject(before);
+      else app.removeProject(added.id);
+      if (watch) keepWatch({ sites, rainNotes });
+    };
+  };
+
   const list = {
     projects: byEdited(data.projects).map((other) => ({ project: other, name: nameOf(other), step: stepOf(other) })),
     onOpen: openProject,
     onNew: startNew,
     onSample: () => openDraft(sampleProject()),
     onChange: change,
+    watch: { sites: data.sites, rainNotes: data.rainNotes },
     onRestore: app.putProject,
+    onImport: importBackup,
     onRemove: app.removeProject,
     onToast: show,
   };
@@ -91,13 +110,21 @@ function Pages({ app }) {
   const idsWhere = (test) => data.sites.filter((site) => test(site, data.projects)).map((site) => site.id);
   const changeSteps = (next) => {
     app.setSetting("steps", next);
-    app.setSetting("rainNotes", nextNotes(data.rainNotes, data.steps, next));
+    app.setSetting("rainNotes", nextNotes(data.rainNotes, next));
   };
   // Tempat di Pantau bisa berasal dari rencana proyek lain, jadi proyeknya ikut dibuka.
   const openJobs = (site) => {
     app.setSetting("activeId", data.projects.find((other) => isFromPlan(site, [other])).id);
     go("laporan");
   };
+  // Tempat yang dibuka lewat pengingat. Dilupakan setelah Pantau terbuka.
+  const [wanted, setWanted] = useState(null);
+  const forgetWanted = useCallback(() => setWanted(null), []);
+  const due = dueReminders(data.sites, idsWhere(isWaiting), today);
+  const reminder = due.length > 0 ? {
+    text: fill(due.length > 1 ? t.pantau.waktunyaCekLain : t.pantau.waktunyaCek, { nama: siteName(data.sites, due[0], t), n: due.length - 1 }),
+    onClick: () => { setWanted(due[0].id); go("pantau"); },
+  } : null;
   const homeProject = [last, project].find((other) => other?.areas.length > 0) ?? sample;
   const back = last && {
     last: { name: nameOf(last), editedAt: last.editedAt, step: stepOf(last) },
@@ -107,18 +134,18 @@ function Pages({ app }) {
     onNew: startNew,
   };
   const unsaved = data.projects.includes(project) ? project : list.projects[0]?.project;
-  const backup = !app.saved && unsaved ? { text: t.beranda.cadangan, onClick: () => downloadProject(unsaved, nameOf(unsaved)) } : null;
+  const backup = !app.saved && unsaved ? { text: t.beranda.cadangan, onClick: () => downloadProject(unsaved, nameOf(unsaved), data) } : null;
 
   return (
     <TextProvider language={language}>
-      <Shell page={page} language={language} onLanguage={(next) => app.setSetting("language", next)} notice={notice} isWarning={!app.saved} noticeAction={backup} onUpdate={update} toast={toast} onCloseToast={close}>
+      <Shell page={page} language={language} onLanguage={(next) => app.setSetting("language", next)} notice={notice} isWarning={!app.saved} noticeAction={backup} reminder={reminder} onUpdate={update} toast={toast} onCloseToast={close}>
         {page === "beranda" && <Home key={homeProject.id} project={homeProject} onStart={openOwn} onSample={openSample} back={back} list={list} />}
         {page === "lahan" && <Land {...work} onOwn={isPlainSample(project) ? () => openOwn() : null} onRestore={restoreZone} />}
         {page === "solusi" && <Solutions {...work} />}
         {page === "paket" && <Packages key={project.id} {...work} onPlan={choosePlan} />}
-        {page === "laporan" && <Report key={project.id} {...work} isSample={isPlainSample(project)} onUpdate={(change) => app.changeProject(project.id, change)} reminder={data.reminder === true} onReminder={() => app.setSetting("reminder", true)} />}
-        {page === "pantau" && <Watch steps={steps} sites={data.sites} rainNotes={data.rainNotes} fromPlan={idsWhere(isFromPlan)} waiting={idsWhere(isWaiting)} onOpenJobs={openJobs} onSites={app.changeSites} onReminder={() => app.setSetting("reminder", true)} onToast={show} />}
-        {page === "panduan" && <Guide tab={tab} steps={data.steps} onSteps={changeSteps} />}
+        {page === "laporan" && <Report key={project.id} {...work} isSample={isPlainSample(project)} onUpdate={(change) => app.changeProject(project.id, change)} reminder={data.sites.some(hasReminder)} />}
+        {page === "pantau" && <Watch steps={steps} sites={data.sites} rainNotes={data.rainNotes} fromPlan={idsWhere(isFromPlan)} waiting={idsWhere(isWaiting)} first={wanted} onShown={forgetWanted} onOpenJobs={openJobs} onSites={app.changeSites} onToast={show} />}
+        {page === "panduan" && <Guide tab={tab} steps={data.steps} onSteps={changeSteps} onToast={show} />}
       </Shell>
     </TextProvider>
   );

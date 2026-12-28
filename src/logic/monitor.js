@@ -2,9 +2,9 @@ import { addDays, daysBetween } from "./dates.js";
 
 const WEEKS = 4;
 
-/** Jawaban mana yang berarti masalah: jentik "ya", genangan "ya", tutup rapat "tidak". */
+/** Jawaban mana yang berarti masalah: genangan "ya", jentik "ya", tutup rapat "tidak". Urutan ini dipakai di pertanyaan, layar, dan laporan. */
 const isProblem = (question, answer) => (question === "lid" ? answer === false : answer === true);
-export const problemsOf = (check) => ["larvae", "puddle", "lid"].filter((question) => isProblem(question, check[question]));
+export const problemsOf = (check) => ["puddle", "larvae", "lid"].filter((question) => isProblem(question, check[question]));
 
 const byDate = (a, b) => a.date.localeCompare(b.date);
 

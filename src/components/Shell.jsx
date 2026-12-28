@@ -7,7 +7,8 @@ import { Toast } from "./Toast.jsx";
 
 const MENU = [["beranda", "planet"], ["pantau", "calendar"], ["panduan", "boot"]];
 
-function Menu({ page, short }) {
+/** alert: id halaman yang diberi tanda karena ada pengingat. */
+function Menu({ page, short, alert }) {
   const { t } = useText();
   const place = MENU.findIndex(([id]) => id === page);
   return (
@@ -15,19 +16,20 @@ function Menu({ page, short }) {
       {MENU.map(([id, icon]) => (
         <a key={id} href={`#${id}`} aria-current={id === page ? "page" : undefined}>
           {short && <Icon name={icon} size={22} />}
-          <span>{short ? t.umum[`${id}Pendek`] ?? t.umum[id] : t.umum[id]}</span>
+          <span>{short ? t.umum[`${id}Pendek`] ?? t.umum[id] : t.umum[id]}{id === alert && <><i className="menu-mark" /><span className="sr-only">, {t.pantau.adaPengingat}</span></>}</span>
         </a>
       ))}
     </nav>
   );
 }
 
-/** Kerangka yang sama di semua halaman: logo, menu, panel, dan pesan kecil. */
-export function Shell({ page, language, onLanguage, notice, isWarning, noticeAction, onUpdate, toast, onCloseToast, children }) {
+/** Kerangka yang sama di semua halaman: logo, menu, panel, dan pesan kecil. reminder: pengingat Pantau yang sudah waktunya, { text, onClick }. */
+export function Shell({ page, language, onLanguage, notice, isWarning, noticeAction, reminder, onUpdate, toast, onCloseToast, children }) {
   const { t } = useText();
   const main = useRef(null);
   const [slot, setSlot] = useState(null);
   const lastPage = useRef(page);
+  const alert = reminder ? "pantau" : null;
 
   useEffect(() => { document.title = `${t.umum[page]} | ${t.umum.judulSitus}`; }, [page, t]);
 
@@ -44,15 +46,16 @@ export function Shell({ page, language, onLanguage, notice, isWarning, noticeAct
       <button type="button" className="skip" onClick={() => main.current.focus()}>{t.umum.lompat}</button>
       <header className="top">
         <a className="logo" href="#beranda"><Drop /><span>TIRTA</span></a>
-        <Menu page={page} />
+        <Menu page={page} alert={alert} />
         <button type="button" className="language" aria-label={t.umum.gantiBahasa} lang={language === "id" ? "id" : "en"} onClick={() => onLanguage(language === "id" ? "en" : "id")}>
           {language === "id" ? "ID" : "EN"}
         </button>
       </header>
       {onUpdate && <p className="notice" role="status">{t.umum.adaVersi} <button type="button" onClick={onUpdate}>{t.umum.muatUlang}</button></p>}
       {notice && <p className={`notice ${isWarning ? "is-warning" : ""}`} role={isWarning ? "alert" : "status"}>{notice} {noticeAction && <button type="button" onClick={noticeAction.onClick}>{noticeAction.text}</button>}</p>}
+      {reminder && page === "beranda" && <p className="notice is-reminder" role="status"><span>{reminder.text}</span><button type="button" onClick={reminder.onClick}>{t.pantau.cekSekarang}</button></p>}
       <main ref={main} tabIndex={-1} key={page} className={`page page-${page}`}>{children}</main>
-      <Dock onSlot={setSlot}><Menu page={page} short /></Dock>
+      <Dock onSlot={setSlot}><Menu page={page} alert={alert} short /></Dock>
       <Toast toast={toast} onClose={onCloseToast} />
     </DockSlot>
   );

@@ -45,5 +45,5 @@ test("tulisan pengguna tidak dibaca sebagai kode", () => {
 test("laporan pantau memuat setiap tempat dan statusnya", () => {
   const sites = [newSite("pot", { checks: [{ date: "2026-12-26", larvae: true, puddle: true }] }), newSite("tank")];
   const html = reportHtml(watchReport({ sites, fromPlan: [sites[1].id], today: "2026-12-27" }, textTools("id")));
-  for (const part of ["Alas pot", "Rawan", "26 Desember 2026, ada jentik, masih ada genangan", "Tangki hujan (dari rencana)", "Perlu Cek", "belum ada", "2 Januari 2027"]) expect(html).toContain(part);
+  for (const part of ["Alas pot", "Rawan", "26 Desember 2026, masih ada genangan, ada jentik", "Tangki hujan (dari rencana)", "Perlu Cek", "belum ada", "2 Januari 2027"]) expect(html).toContain(part);
 });

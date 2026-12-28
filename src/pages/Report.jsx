@@ -24,12 +24,11 @@ import { planIds, reportChecks } from "../logic/plan.js";
 import { projectReport } from "../logic/projectReport.js";
 import { proofDots } from "../logic/proof.js";
 import { printHtml, reportHtml } from "../logic/reportFile.js";
-import { calendarFile } from "../logic/schedule.js";
 import { go } from "../state/useRoute.js";
 import { useText } from "../text/useText.js";
 
 /** onUpdate(ubah) menerima fungsi yang mengubah proyek terbaru, supaya Urungkan tidak menimpa perubahan lain. */
-export function Report({ project, name, isSample, tab, steps, reminder, onReminder, onUpdate, onToast }) {
+export function Report({ project, name, isSample, tab, steps, reminder, onUpdate, onToast }) {
   const tools = useText();
   const { t, fill, number, litres } = tools;
   const l = t.laporan;
@@ -51,10 +50,6 @@ export function Report({ project, name, isSample, tab, steps, reminder, onRemind
 
   const html = () => reportHtml(projectReport(project, name, reminder, tools));
   const pdf = () => printHtml(html()).catch(() => onToast(l.gagal));
-  const calendar = () => {
-    downloadFile(fileName(name, "ics"), calendarFile({ id: project.id, title: l.pengingat, note: l.pengingatIsi, date: toDay(new Date()) }), "text/calendar");
-    onReminder();
-  };
   const mark = (id, isDone) => {
     const changed = markInstalled(project, id, isDone);
     onUpdate((latest) => markInstalled(latest, id, isDone));
@@ -103,7 +98,6 @@ export function Report({ project, name, isSample, tab, steps, reminder, onRemind
             {tab === "" && <button type="button" className="soft-button" onClick={() => setWriting(true)}>{t.kerja.usulan}</button>}
             <button type="button" className="soft-button" onClick={pdf}>{l.pdf}</button>
             {tab === "cek" && <button type="button" className="soft-button" onClick={() => downloadFile(fileName(name, "html"), html(), "text/html")}>{l.html}</button>}
-            {tab === "cek" && <button type="button" className="soft-button" onClick={calendar}>{l.icsPendek}</button>}
           </div>}
         </div>
       </div>

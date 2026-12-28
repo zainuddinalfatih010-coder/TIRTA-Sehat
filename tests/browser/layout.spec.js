@@ -38,10 +38,8 @@ for (const [width, height] of SIZES) {
         expect(await page.evaluate(outside), hash).toEqual([]);
         expect(await page.evaluate(problems), hash).toEqual([]);
         const main = page.locator(MAIN);
-        if (hash !== "panduan-dasar") {
-          await expect(main, hash).toHaveCount(1);
-          await main.click({ trial: true, timeout: 3000 }).catch((error) => { throw new Error(`${hash}: ${error.message}`); });
-        }
+        await expect(main, hash).toHaveCount(1);
+        await main.click({ trial: true, timeout: 3000 }).catch((error) => { throw new Error(`${hash}: ${error.message}`); });
       }
       expect(errors).toEqual([]);
     });

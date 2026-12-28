@@ -47,17 +47,21 @@
   .test-after strong { margin-right: 4px; font-size: 54px; }
   .proof-way { order: 1; }
 
-  .watch { --fixed: 338px; padding-top: 10px; }
-  .watch:has(.watch-reason) { --fixed: 380px; }
+  .watch { --fixed: 352px; --stage: clamp(104px, var(--room) - var(--fixed), 318 * var(--wide)); padding-top: 10px; }
+  .watch:has(.watch-reason) { --fixed: 400px; }
+  .watch-status { font-size: 16.5px; }
+  .watch-progress { min-height: 38px; margin-top: 0; }
+  .watch-reason { margin: 0; font-size: 14px; line-height: 1.35; }
+  .watch > .headline { padding-top: 4px; }
   .headline.word .big-number { font-size: 48px; }
   .cycle { width: calc(570 * var(--u)); }
-  .week-1:has(small) { transform: translate(-84%, -42%); }
-  .site-card, .manage-sites button { height: 106px; }
-  .site-card { grid-template-rows: 52px auto auto; }
-  .site-card img { max-height: 46px; }
+  .week-1:has(small) { transform: translate(-92%, -18%); }
+  .site-card, .manage-sites button { height: 99px; }
+  .site-card { grid-template-rows: 46px auto auto; }
+  .site-card img { max-height: 42px; }
 
   .guide > .headline { padding-top: 8px; }
-  .guide > .headline .big-number { font-size: 46px; }
+  .guide > .headline .big-number { font-size: 42px; }
   .guide-hero { top: calc(44px + 190 * var(--u)); }
   .guide-warnings { min-height: 128px; margin: 2px 0 8px; }
   .guide:has(.is-basics) .headline { min-height: calc(240 * var(--u)); }

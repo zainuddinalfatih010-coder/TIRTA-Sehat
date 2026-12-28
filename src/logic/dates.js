@@ -19,3 +19,10 @@ export function daysBetween(a, b) {
 export function formatDay(day, locale, options) {
   return new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options }).format(new Date(`${day}T12:00:00Z`));
 }
+
+/** Rentang tanggal pendek tanpa tahun, misalnya "28 Des–2 Jan" atau "3–9 Jan". */
+export function formatRange({ start, end }, locale) {
+  const last = formatDay(end, locale, { day: "numeric", month: "short" });
+  const first = start.slice(0, 7) === end.slice(0, 7) ? formatDay(start, locale, { day: "numeric" }) : formatDay(start, locale, { day: "numeric", month: "short" });
+  return `${first}–${last}`;
+}

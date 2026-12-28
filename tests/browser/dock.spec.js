@@ -44,6 +44,8 @@ test("fokus dari papan ketik tidak pernah berhenti di belakang dok", async ({ pa
   for (const hash of ["solusi", "laporan", "laporan-cek", "beranda"]) {
     await visit(page, hash);
     await page.evaluate(() => { scrollTo(0, 0); document.activeElement.blur(); });
+    // Setelah Tab, browser menganggap fokus berikutnya dari papan ketik, bukan dari ketukan.
+    await page.keyboard.press("Tab");
     const hidden = await page.evaluate(() => [...document.querySelectorAll("main :is(button, a, summary, input)")]
       .filter((element) => element.checkVisibility() && !element.disabled && !element.closest("dialog"))
       .filter((element) => {

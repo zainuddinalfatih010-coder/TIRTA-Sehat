@@ -1,10 +1,12 @@
 import { STATUS_KEYS } from "../data/sites.js";
-import { addDays, formatDay } from "./dates.js";
+import { addDays, formatDay, formatRange } from "./dates.js";
 import { findingsText } from "./findings.js";
+import { readNote } from "./rainNotes.js";
+import { rainResult } from "./rainReport.js";
 import { safeWeeks, statusOf, waitOf, weeklyResults } from "./rounds.js";
 import { siteName } from "./sites.js";
 
-/** Isi laporan Pantau Bebas Jentik untuk reportHtml. fromPlan berisi id tempat yang berasal dari rencana, waiting yang belum terpasang, rainNotes tanggal Siaga Hujan selesai. */
+/** Isi laporan Pantau Bebas Jentik untuk reportHtml. fromPlan berisi id tempat yang berasal dari rencana, waiting yang belum terpasang, rainNotes catatan Siaga Hujan. */
 export function watchReport({ sites, fromPlan, waiting = [], rainNotes = [], today }, { t, fill, locale, language }) {
   const p = t.pantau;
   const date = (day) => formatDay(day, locale, { dateStyle: "long" });
@@ -23,7 +25,12 @@ export function watchReport({ sites, fromPlan, waiting = [], rainNotes = [], tod
       next,
     ];
   };
-  const weeks = sites.flatMap((site) => weeklyResults(site).map(({ date: day, state, count, check }) => [name(site), date(day), check ? result(check) : p[`minggu_${state}`], String(count)]));
+  const weekOf = ({ state, count, start, end }) => {
+    if (state === "issue") return p.hitungUlang;
+    const range = formatRange({ start, end }, locale);
+    return state === "done" ? `${fill(p.minggu, { n: count })}, ${range}` : range;
+  };
+  const weeks = sites.flatMap((site) => weeklyResults(site).map((row) => [name(site), weekOf(row), row.check ? date(row.date) : "-", row.check ? result(row.check) : p.minggu_missed]));
 
   return {
     language,
@@ -31,8 +38,8 @@ export function watchReport({ sites, fromPlan, waiting = [], rainNotes = [], tod
     subtitle: fill(t.laporan.dibuat, { tanggal: date(today) }),
     blocks: [
       { title: p.daftar, head: [p.namaTempat, t.paket.status, p.terakhir, p.berikut], rows: sites.map(row) },
-      ...(weeks.length > 0 ? [{ title: p.tiapMinggu, head: [p.namaTempat, p.tanggal, p.hasil, p.mingguAman], rows: weeks, lines: [p.artiHitungan] }] : []),
-      ...(rainNotes.length > 0 ? [{ title: p.catatanSiaga, rows: rainNotes.map((day) => [date(day), p.siagaSelesai]) }] : []),
+      ...(weeks.length > 0 ? [{ title: p.tiapMinggu, head: [p.namaTempat, p.mingguKe, p.tanggal, p.hasil], rows: weeks, lines: [p.artiHitungan] }] : []),
+      ...(rainNotes.length > 0 ? [{ title: p.catatanSiaga, rows: rainNotes.map(readNote).map((note) => [date(note.date), rainResult(note, t)]) }] : []),
     ],
     note: p.batas,
   };

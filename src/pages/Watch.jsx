@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Announce } from "../components/Announce.jsx";
 import { CheckQuestions } from "../components/CheckQuestions.jsx";
 import { DockAction } from "../components/DockAction.jsx";
@@ -13,13 +13,12 @@ import { SitesSheet } from "../components/SitesSheet.jsx";
 import { StatusIcon } from "../components/Status.jsx";
 import { WorkTabs } from "../components/WorkTabs.jsx";
 import { STATUS_KEYS } from "../data/sites.js";
-import { addDays, toDay } from "../logic/dates.js";
+import { addDays, formatDay, toDay } from "../logic/dates.js";
 import { downloadFile, fileName } from "../logic/download.js";
-import { statusReason } from "../logic/findings.js";
-import { problemsOf } from "../logic/monitor.js";
+import { actionFor, statusReason } from "../logic/findings.js";
+import { hasReminder } from "../logic/reminders.js";
 import { printHtml, reportHtml } from "../logic/reportFile.js";
-import { byUrgency, dayCycle, safeWeeks, startRound, statusOf, stopSite, waitOf } from "../logic/rounds.js";
-import { calendarFile } from "../logic/schedule.js";
+import { byUrgency, checkedPlaces, dayCycle, logCheck, safeWeeks, startRound, statusOf, stopSite, waitOf, weekState } from "../logic/rounds.js";
 import { siteName } from "../logic/sites.js";
 import { watchReport } from "../logic/watchReport.js";
 import { PHONE, useMedia } from "../state/useMedia.js";
@@ -37,21 +36,25 @@ function headlineOf({ status, stopped, wait, name, onlyLid, t, fill }) {
   return [put(wait < 0 ? t.pantau.telat : t.pantau.lagi), days];
 }
 
-/** fromPlan: id tempat yang berasal dari rencana. waiting: id yang belum terpasang. rainNotes: tanggal Siaga Hujan selesai. onSites menerima fungsi yang mengubah daftar tempat terbaru, supaya Urungkan tidak menimpa perubahan lain. */
-export function Watch({ steps, sites, fromPlan, waiting, rainNotes, onOpenJobs, onSites, onReminder, onToast }) {
+/** fromPlan: id tempat yang berasal dari rencana. waiting: id yang belum terpasang. rainNotes: catatan Siaga Hujan. first: id tempat yang dibuka dari pengingat. onSites menerima fungsi yang mengubah daftar tempat terbaru, supaya Urungkan tidak menimpa perubahan lain. */
+export function Watch({ steps, sites, fromPlan, waiting, rainNotes, first, onShown, onOpenJobs, onSites, onToast }) {
   const tools = useText();
-  const { t, fill } = tools;
+  const { t, fill, locale } = tools;
   const phone = useMedia(PHONE);
   const today = toDay(new Date());
   const [picked, setPicked] = useState(() => {
+    if (first) return first;
     // Di antara yang sama mendesaknya, tempat dari rencana dibuka lebih dulu.
     const sorted = byUrgency(sites, today, waiting);
     const top = sorted.filter((other) => !waiting.includes(other.id) && statusOf(other, today) === statusOf(sorted[0], today));
     return (top.find((other) => fromPlan.includes(other.id)) ?? sorted[0])?.id;
   });
+  useEffect(() => onShown(), [onShown]);
   const [asking, setAsking] = useState(false);
   const [managing, setManaging] = useState(false);
   const site = sites.find((other) => other.id === picked) ?? sites[0];
+
+  const isLogged = site !== undefined && weekState(site, today).isLogged;
 
   const select = (id) => { setPicked(id); setAsking(false); };
   const replace = (id, change) => onSites((now) => now.map((other) => (other.id === id ? change(other) : other)));
@@ -59,15 +62,16 @@ export function Watch({ steps, sites, fromPlan, waiting, rainNotes, onOpenJobs, 
   const log = (answers) => {
     const check = { date: today, ...answers };
     setAsking(false);
-    const { stopped, from } = site;
-    replace(site.id, (now) => ({ ...now, checks: [...now.checks, check] }));
-    onToast(fill(t.pantau.dicatat, { nama: siteName(sites, site, t) }), () => replace(site.id, (now) => ({ ...now, stopped, from, checks: now.checks.filter((other) => other !== check) })));
+    const { stopped, from, checks } = site;
+    const next = logCheck(site, check);
+    replace(site.id, (now) => ({ ...now, checks: next.checks }));
+    onToast(fill(isLogged ? t.pantau.diubah : t.pantau.dicatat, { nama: siteName(sites, site, t) }), () => replace(site.id, (now) => ({ ...now, stopped, from, checks })));
   };
   /** Berhenti atau lanjut setelah selesai. Dua-duanya bisa diurungkan. */
   const decide = (change, text) => {
-    const { stopped, from } = site;
+    const { stopped, from, remind } = site;
     replace(site.id, change);
-    onToast(fill(text, { nama: siteName(sites, site, t) }), () => replace(site.id, (now) => ({ ...now, stopped, from })));
+    onToast(fill(text, { nama: siteName(sites, site, t) }), () => replace(site.id, (now) => ({ ...now, stopped, from, remind })));
   };
   const add = (next) => { onSites((now) => [...now, next]); setPicked(next.id); };
   const remove = (old) => {
@@ -94,16 +98,19 @@ export function Watch({ steps, sites, fromPlan, waiting, rainNotes, onOpenJobs, 
   const wait = waitOf(site, today);
   const isDone = status === "done";
   const last = [...site.checks].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
-  const onlyLid = last !== undefined && problemsOf(last).join() === "lid";
+  const onlyLid = last !== undefined && actionFor(last) === "lid";
   const [label, word] = headlineOf({ status, stopped: site.stopped, wait, name, onlyLid, t, fill });
   const statusText = t.pantau[STATUS_KEYS[status].long];
-  const reason = statusReason({ site, status, t, fill });
+  const reason = statusReason({ site, status, today, ...tools });
 
+  const reminds = hasReminder(site);
   const remind = () => {
-    const date = wait === null || wait <= 0 ? today : addDays(today, wait);
-    downloadFile(fileName(name, "ics"), calendarFile({ id: site.id, title: `${t.laporan.pengingat}: ${name}`, note: t.laporan.pengingatIsi, date }), "text/calendar");
-    onReminder();
+    replace(site.id, (now) => ({ ...now, remind: !reminds }));
+    if (reminds) onToast(t.pantau.dimatikan);
+    else if (wait === null || wait <= 0) onToast(t.pantau.terpasangSekarang);
+    else onToast(fill(t.pantau.terpasang, { tanggal: formatDay(addDays(today, wait), locale, { day: "numeric", month: "long" }) }));
   };
+  const checked = checkedPlaces(sites, waiting, today);
   const report = () => reportHtml(watchReport({ sites, fromPlan, waiting, rainNotes, today }, tools));
   const pdfButton = <button type="button" className="watch-pdf" onClick={() => printHtml(report()).catch(() => onToast(t.laporan.gagal))}><Icon name="download" size={phone ? 18 : 24} /><span>{t.laporan.pdf}</span></button>;
   const mainAction = () => {
@@ -111,7 +118,8 @@ export function Watch({ steps, sites, fromPlan, waiting, rainNotes, onOpenJobs, 
     if (isLater) return <MainButton onClick={() => onOpenJobs(site)}>{t.pantau.keKerja}</MainButton>;
     if (site.stopped) return <MainButton onClick={() => decide(startRound, t.pantau.dilanjutkan)}>{t.pantau.pantauLagi}</MainButton>;
     if (isDone) return <FinishChoice onStop={() => decide((now) => stopSite(now, today), t.pantau.dihentikan)} onContinue={() => decide(startRound, t.pantau.dilanjutkan)} />;
-    return <MainButton onClick={() => setAsking(true)}>{t.pantau.utama}</MainButton>;
+    const action = status === "risky" ? (onlyLid ? t.pantau.sudahTutup : t.pantau.sudahKuras) : isLogged ? t.pantau.ubahCek : t.pantau.utama;
+    return <MainButton onClick={() => setAsking(true)}>{action}</MainButton>;
   };
 
   return (
@@ -123,17 +131,18 @@ export function Watch({ steps, sites, fromPlan, waiting, rainNotes, onOpenJobs, 
         {reason && <p className="watch-reason">{reason}</p>}
       </Headline>
       <Announce text={`${label} ${word}. ${statusText}. ${isLater ? "" : fill(t.pantau.hitungan, { n: safeWeeks(site) })}. ${reason}`} />
-      <div className="stage"><SiklusHari key={site.id} kind={site.kind} cycle={dayCycle(site, today)} name={name} withDates={isDone} /></div>
+      <div className="stage"><SiklusHari key={site.id} kind={site.kind} cycle={dayCycle(site, today)} name={name} /></div>
       <div className="watch-actions">
         <DockAction>{mainAction()}</DockAction>
         {!asking && <div className="watch-links">
           {!phone && pdfButton}
-          {!isLater && !isDone && <button type="button" onClick={remind} aria-label={t.pantau.pengingat}><Icon name="calendar" /><span>{t.pantau.pengingat}</span></button>}
+          {!isLater && !isDone && <button type="button" className="watch-remind" aria-pressed={reminds} onClick={remind}><Icon name={reminds ? "check" : "calendar"} /><span>{reminds ? t.pantau.pengingatAktif : t.pantau.pengingat}</span></button>}
           <button type="button" className="watch-html" onClick={() => downloadFile(fileName("pantau", "html"), report(), "text/html")}>{t.pantau.html}</button>
         </div>}
       </div>
       {fromPlan.includes(site.id) && <p className="watch-plan"><strong>{t.pantau.dariRencana}. {t.panduan.alasan}:</strong> {t.panduan[`a_${site.kind}`]}</p>}
       <SiteCards sites={sites} waiting={waiting} today={today} selected={site.id} onSelect={select} onManage={() => setManaging(true)} />
+      {checked.total > 0 && <p className="watch-count"><strong>{fill(t.pantau.sudahDicek, { n: checked.done, total: checked.total })}</strong> {t.pantau.cekSemua}</p>}
       <p className="watch-note">{t.pantau.batas}</p>
       {manage}
     </section>

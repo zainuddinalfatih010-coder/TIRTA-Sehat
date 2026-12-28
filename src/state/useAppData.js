@@ -5,8 +5,8 @@ import { firstNotes } from "../logic/rainNotes.js";
 import { stamp } from "../logic/recent.js";
 import { startingSites } from "../logic/sites.js";
 
-const SETTINGS = ["language", "activeId", "sites", "reminder", "steps", "rainNotes"];
-const EMPTY = { projects: [], broken: 0, language: null, activeId: null, sites: null, reminder: false, steps: null, rainNotes: null };
+const SETTINGS = ["language", "activeId", "sites", "steps", "rainNotes"];
+const EMPTY = { projects: [], broken: 0, language: null, activeId: null, sites: null, steps: null, rainNotes: null };
 
 async function load() {
   const { projects, broken } = await loadProjects();

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { SITE_KINDS } from "../data/sites.js";
-import { formatDay } from "../logic/dates.js";
+import { formatRange } from "../logic/dates.js";
 import { bounce } from "../gambar/animator.js";
 import { getDays, getPicture } from "../gambar/assets.js";
 import { useAnimator } from "../gambar/useAnimator.js";
@@ -11,7 +11,7 @@ const DAYS_PER_SECOND = 26;
 // Gelembung yang lebih jauh dari kamera daripada ini digambar di belakang bendanya.
 const BEHIND = 11;
 // Letak tulisan "Minggu n" dari titiknya, dalam persen bingkai.
-const LABELS = { 1: [-0.5, 7.2], 2: [1, 7], 3: [6.5, -4.5], 4: [-6.2, 0] };
+const LABELS = { 1: [-0.5, 7.2], 2: [4, 8], 3: [6.5, -4.5], 4: [-6.2, 0] };
 
 async function loadCycle(kind) {
   const [days, bead, hero] = await Promise.all([getDays(), getPicture("gelembung"), getPicture(SITE_KINDS[kind].picture)]);
@@ -47,8 +47,12 @@ function drawCycle(context, { width, height, dt, time, still }, { asset, cycle }
     const cx = x * width;
     const cy = y * height + (still ? 0 : Math.sin(time * 1.4 + day * 0.7) * width * 0.0016);
     const week = big ? cycle.weeks[day / 7 - 1] : null;
-    if (week?.state === "now") {
-      const pulse = still || !week.today ? 1 : 1 + 0.16 * Math.sin(time * 3);
+    if (week?.state === "issue") {
+      context.globalAlpha = memory.enter;
+      drawSign(context, cx, cy, width * 0.024, "issue");
+      context.globalAlpha = 1;
+    } else if (week?.state === "now") {
+      const pulse = still ? 1 : 1 + 0.16 * Math.sin(time * 3);
       const radius = width * 0.024;
       const glow = context.createRadialGradient(cx, cy, 0, cx, cy, radius * 3 * pulse);
       glow.addColorStop(0, "rgba(255,190,140,.6)");
@@ -68,7 +72,7 @@ function drawCycle(context, { width, height, dt, time, still }, { asset, cycle }
       const side = (radius * 2 * 700) / 576;
       context.globalAlpha = Math.min(1, shown * 2);
       context.drawImage(bead, cx - side / 2, y * height - side / 2 + (cy - y * height), side, side);
-      if (week && week.state !== "missed" && week.state !== "next") drawSign(context, cx, cy, width * 0.017 * bounce(shown), week.state);
+      if (week?.state === "done") drawSign(context, cx, cy, width * 0.017 * bounce(shown), week.state);
       context.globalAlpha = 1;
     } else {
       context.strokeStyle = "rgba(190,240,233,.75)";
@@ -99,14 +103,16 @@ function drawCycle(context, { width, height, dt, time, still }, { asset, cycle }
 
 const start = () => ({ enter: 0, day: 0 });
 
-/** 28 gelembung untuk empat minggu, mengelilingi tempat yang dipantau. withDates: tanggal cek ditulis di bawah tiap minggu. */
-export function SiklusHari({ kind, cycle, name, withDates }) {
+/** 28 gelembung untuk empat minggu, mengelilingi tempat yang dipantau. Di bawah tiap minggu ada rentang tanggalnya. Sebelum hitungannya mulai, Minggu 1 menyebut kapan mulainya. */
+export function SiklusHari({ kind, cycle, name }) {
   const { t, fill, locale } = useText();
-  const day = (date) => formatDay(date, locale, { day: "numeric", month: "short" });
   const { asset, failed } = useAsset(loadCycle, kind);
   const canvas = useAnimator(asset !== null, drawCycle, { asset, cycle }, start);
+  const when = ({ week, state, start, end }) => {
+    if (start) return formatRange({ start, end }, locale);
+    return week === 1 ? (state === "issue" ? t.pantau.ulangHitung : t.pantau.mulaiMinggu) : null;
+  };
   const spots = useMemo(() => asset?.days.filter((day) => day.big) ?? [], [asset]);
-  const label = ({ week, state, today }) => fill(state === "now" && today ? t.pantau.mingguIni : t.pantau.minggu, { n: week });
 
   return (
     <div className="cycle">
@@ -114,12 +120,12 @@ export function SiklusHari({ kind, cycle, name, withDates }) {
       {spots.map((spot, index) => {
         const week = cycle.weeks[index];
         const [dx, dy] = LABELS[week.week];
-        return <span key={week.week} aria-hidden="true" className={`week week-${week.week} is-${week.state}`} style={{ left: `${spot.x * 100 + dx}%`, top: `${spot.y * 100 + dy}%` }}>{label(week)}{withDates && week.date && <small>{day(week.date)}</small>}</span>;
+        return <span key={week.week} aria-hidden="true" className={`week week-${week.week} is-${week.state}`} style={{ left: `${spot.x * 100 + dx}%`, top: `${spot.y * 100 + dy}%` }}>{fill(t.pantau.minggu, { n: week.week })}{when(week) && <small>{when(week)}</small>}</span>;
       })}
       <div className={failed ? "fallback" : "sr-only"}>
         {failed && <p>{t.umum.gambarGagal}</p>}
         <ul aria-label={fill(t.pantau.siklus, { nama: name })}>
-          {cycle.weeks.map((week) => <li key={week.week}>{fill(t.pantau.minggu, { n: week.week })}: {t.pantau[`minggu_${week.state}`]}{week.date && `, ${day(week.date)}`}</li>)}
+          {cycle.weeks.map((week) => <li key={week.week}>{fill(t.pantau.minggu, { n: week.week })}: {t.pantau[`minggu_${week.state}`]}{when(week) && `, ${when(week)}`}</li>)}
         </ul>
       </div>
     </div>

@@ -1,3 +1,5 @@
+import { backupOf } from "./backup.js";
+
 /** Mengunduh teks sebagai berkas. */
 export function downloadFile(name, content, type) {
   const url = URL.createObjectURL(new Blob([content], { type: `${type};charset=utf-8` }));
@@ -14,5 +16,5 @@ export function fileName(name, extension) {
   return `tirta-${clean || "laporan"}.${extension}`;
 }
 
-/** Cadangan satu proyek, yang bisa dibuka lagi lewat Impor. */
-export const downloadProject = (project, name) => downloadFile(fileName(name, "json"), JSON.stringify(project, null, 2), "application/json");
+/** Cadangan satu proyek dan semua catatan Pantau (watch), yang bisa dibuka lagi lewat Impor. */
+export const downloadProject = (project, name, watch) => downloadFile(fileName(name, "json"), JSON.stringify(backupOf(project, watch), null, 2), "application/json");

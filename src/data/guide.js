@@ -1,4 +1,4 @@
-// Empat langkah Siaga Hujan. width: lebar gambar utamanya dalam satuan rancangan laptop.
+// Empat langkah Siaga Hujan. Yang harus dikerjakan kalau bermasalah ada di teks t_l1 sampai t_l4. width: lebar gambar utamanya dalam satuan rancangan laptop.
 export const GUIDE_STEPS = [
   { text: "l1", picture: "sepatu", thumb: "k_sepatu", width: 279 },
   { text: "l2", picture: "pot", thumb: "k_pot", width: 800 },

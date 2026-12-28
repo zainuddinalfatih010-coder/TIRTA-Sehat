@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { SOLUTION_IDS, SOLUTIONS } from "../data/solutions.js";
 import { pictureUrl } from "../gambar/assets.js";
+import { go } from "../state/useRoute.js";
 import { useText } from "../text/useText.js";
+import { DockAction } from "./DockAction.jsx";
 import { Headline } from "./Headline.jsx";
+import { MainButton } from "./MainButton.jsx";
 import { References } from "./References.jsx";
 
 /** Tab Solusi dan Dasar: syarat aman dan pemeriksaan berkala tiap solusi. */
@@ -29,6 +32,7 @@ export function SafetyBasics() {
           <p>{g[`a_${picked}`]}</p>
         </div>
         <References title={g.dasarIlmiah} />
+        <DockAction><MainButton onClick={() => go("pantau")}>{g.keCek}</MainButton></DockAction>
       </div>
     </>
   );

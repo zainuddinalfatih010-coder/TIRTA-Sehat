@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { downloadProject } from "../logic/download.js";
 import { runoffVolume } from "../logic/formulas.js";
 import { totalSize } from "../logic/numbers.js";
-import { checkProject } from "../logic/project.js";
+import { readBackup } from "../logic/backup.js";
 import { agoText } from "../logic/recent.js";
 import { useNow } from "../state/useNow.js";
 import { useText } from "../text/useText.js";
@@ -10,8 +10,8 @@ import { Icon } from "./Icon.jsx";
 import { NameSheet } from "./NameSheet.jsx";
 import { Sheet } from "./Sheet.jsx";
 
-/** Daftar proyek di bawah layar pertama Beranda, yang terakhir diubah di depan. projects: { project, name, step }. onRestore menyimpan proyek tanpa mengubah waktunya. */
-export function ProjectList({ projects, onOpen, onNew, onSample, onChange, onRestore, onRemove, onToast }) {
+/** Daftar proyek di bawah layar pertama Beranda, yang terakhir diubah di depan. projects: { project, name, step }. watch: catatan Pantau untuk cadangan. onRestore menyimpan proyek tanpa mengubah waktunya. onImport menjawab fungsi untuk mengurungkannya. */
+export function ProjectList({ projects, onOpen, onNew, onSample, watch, onChange, onRestore, onImport, onRemove, onToast }) {
   const tools = useText();
   const { t, fill, number, litres } = tools;
   const now = useNow();
@@ -25,11 +25,10 @@ export function ProjectList({ projects, onOpen, onNew, onSample, onChange, onRes
     const [chosen] = event.target.files;
     event.target.value = "";
     if (!chosen) return;
-    const project = await chosen.text().then(JSON.parse).then(checkProject).catch(() => null);
-    setError(project === null);
-    if (!project) return;
-    onRestore(project);
-    onToast(fill(t.beranda.diimpor, { nama: project.name || t.umum.tanpaNama }));
+    const backup = await chosen.text().then(JSON.parse).then(readBackup).catch(() => null);
+    setError(backup === null);
+    if (!backup) return;
+    onToast(fill(t.beranda.diimpor, { nama: backup.project.name || t.umum.tanpaNama }), onImport(backup));
   };
 
   // Lembarnya dilupakan di sini, supaya tidak terbuka sendiri saat proyeknya dikembalikan.
@@ -70,7 +69,7 @@ export function ProjectList({ projects, onOpen, onNew, onSample, onChange, onRes
           {() => (
             <div className="sheet-actions">
               <button type="button" className="soft-button" onClick={() => setSheet(`name-${managed.project.id}`)}>{t.beranda.ubahNama}</button>
-              <button type="button" className="soft-button" onClick={() => downloadProject(managed.project, managed.name)}>{t.beranda.cadangan}</button>
+              <button type="button" className="soft-button" onClick={() => downloadProject(managed.project, managed.name, watch)}>{t.beranda.cadangan}</button>
               <button type="button" className="soft-button" onClick={() => remove(managed)}>{fill(t.beranda.hapus, { nama: managed.name })}</button>
             </div>
           )}

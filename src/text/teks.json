@@ -38,6 +38,7 @@
     "jutaan": ["{n} jt", "{n}M"],
     "ribuan": ["{n} rb", "{n}K"],
     "salahAngka": ["Isi angka 0 atau lebih.", "Enter 0 or more."],
+    "salahRupiah": ["Tulis rupiah penuh, misalnya 500.000.", "Enter the full amount in rupiah, e.g. 500,000."],
     "salahAngkaMaks": ["Isi angka 0 sampai {maks}.", "Enter a number from 0 to {maks}."],
     "dan": ["dan", "and"],
     "judulSitus": ["TIRTA", "TIRTA"]

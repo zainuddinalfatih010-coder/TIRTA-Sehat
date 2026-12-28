@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { readRupiah } from "../logic/numbers.js";
+import { MAX_NUMBER } from "../logic/project.js";
 import { useText } from "../text/useText.js";
 import { NumberField } from "./NumberField.jsx";
 import { Sheet } from "./Sheet.jsx";
@@ -20,7 +22,8 @@ export function Limits({ cost, land, limits, onChange }) {
   const limitText = (amount, text) => (amount === null ? t.solusi.atur : fill(t.solusi.dari, { batas: text(amount) }));
   const rupiah = (amount) => money(amount).replace("Rp", "");
   const metres = (amount) => `${number(amount, 1)} m²`;
-  const field = (key, label) => <NumberField label={label} value={limits[key]} emptyValue={null} format={(value) => number(value, 2)} invalid={t.umum.salahAngka} onChange={(value) => onChange({ ...limits, [key]: value })} />;
+  const tooMuch = fill(t.umum.salahAngkaMaks, { maks: number(MAX_NUMBER) });
+  const field = (key, label, more) => <NumberField label={label} value={limits[key]} emptyValue={null} format={(value) => number(value, 2)} invalid={t.umum.salahAngka} check={(value) => (value > MAX_NUMBER ? tooMuch : null)} {...more} onChange={(value) => onChange({ ...limits, [key]: value })} />;
 
   return (
     <>
@@ -33,7 +36,7 @@ export function Limits({ cost, land, limits, onChange }) {
         <Sheet title={t.solusi.ubahBatas} onClose={() => setOpen(false)}>
           {(close) => (
             <>
-              {field("budget", t.solusi.batasBiaya)}
+              {field("budget", t.solusi.batasBiaya, { read: readRupiah, invalid: t.umum.salahRupiah })}
               {field("land", t.solusi.batasLahan)}
               <p className="paper-label">{t.solusi.tanpaBatas}</p>
               <button type="button" className="soft-button strong" onClick={close}>{t.umum.selesai}</button>

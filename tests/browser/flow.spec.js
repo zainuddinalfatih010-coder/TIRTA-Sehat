@@ -19,7 +19,7 @@ test("lahan contoh: 10.100 liter di 50 mm, 20.200 di 100 mm, dan 0 di 0 mm", asy
   await expect(big(page)).toHaveText("202");
 });
 
-test("C dan luas yang salah ditolak, dan hitungan tetap memakai nilai sah terakhir", async ({ page }) => {
+test("C dan luas yang salah ditolak, dan hitungan kembali ke nilai sebelumnya", async ({ page }) => {
   await page.goto("/#lahan");
   const c = page.getByLabel("Koefisien C", { exact: true }).first();
   for (const wrong of ["1,2", "abc", ""]) {
@@ -74,6 +74,60 @@ test("batas yang lewat diberi tahu, dan proyek tetap ada setelah dimuat ulang", 
   await page.getByRole("button", { name: "Ubah tangki" }).click();
   await page.getByRole("dialog").getByLabel("Isi, m³").fill("1");
   await expect(big(page)).toHaveText("5.234");
+});
+
+for (const [width, height] of [[1366, 650], [390, 844]]) {
+  test(`${width} x ${height}: harga dan batas biaya boleh diketik dengan titik, dan yang meragukan ditolak`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/#solusi");
+    const sheet = page.getByRole("dialog");
+    const price = sheet.getByLabel("Harga satu unit, rupiah");
+    const type = async (field, text) => { await field.click(); await field.press("ControlOrMeta+a"); await field.pressSequentially(text); };
+    await page.getByRole("button", { name: "Ubah tangki" }).click();
+    await type(price, "3.500.000");
+    await price.blur();
+    await expect(price).toHaveValue("3.500.000");
+    await expect(price).toHaveAttribute("aria-invalid", "false");
+
+    // "500.00" tidak boleh meninggalkan harga Rp500: harganya kembali ke yang sebelumnya.
+    await type(price, "500.00");
+    await expect(sheet.getByRole("alert").filter({ hasText: "Tulis rupiah penuh" })).toBeVisible();
+    await sheet.getByRole("button", { name: "Selesai" }).click();
+    const limits = page.locator(".limits");
+    await expect(limits).toContainText("Rp9 jt");
+
+    await limits.click();
+    const budget = sheet.getByLabel("Batas biaya, rupiah");
+    await type(budget, "3.000.000.000");
+    await expect(budget).toHaveAttribute("aria-invalid", "true");
+    await type(budget, "Rp 12.500.000");
+    await expect(budget).toHaveAttribute("aria-invalid", "false");
+    await sheet.getByRole("button", { name: "Selesai" }).click();
+    await expect(limits).toContainText("12,5 jt");
+    await page.waitForTimeout(300);
+    await page.reload();
+    await expect(limits).toContainText("Rp9 jt");
+    await expect(limits).toContainText("12,5 jt");
+  });
+}
+
+test("bahasa Inggris: harga dengan koma dan luas ribuan terbaca utuh", async ({ page }) => {
+  await page.goto("/#solusi");
+  await page.locator(".language").click();
+  const sheet = page.getByRole("dialog");
+  await page.getByRole("button", { name: /^Edit .*tank/i }).click();
+  const price = sheet.getByLabel("Price per unit, rupiah");
+  await price.fill("3,500,000");
+  await price.blur();
+  await expect(price).toHaveValue("3,500,000");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".limits")).toContainText("Rp9");
+  await visit(page, "lahan");
+  const size = page.locator(".zone-fields input").first();
+  await size.fill("1,500");
+  await expect(big(page)).toHaveText("72,200");
+  await size.fill("1.5");
+  await expect(big(page)).toHaveText("4,768");
 });
 
 test("daftar paket bisa diurutkan, dipilih, dan dijadikan rencana", async ({ page }) => {

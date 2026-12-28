@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { SITE_KINDS, STATUS_KEYS } from "../data/sites.js";
 import { pictureUrl } from "../gambar/assets.js";
 import { siteStatus } from "../logic/monitor.js";
@@ -9,8 +10,14 @@ import { StatusIcon } from "./Status.jsx";
 /** Kartu semua tempat yang dipantau, ditambah tombol untuk mengatur daftarnya. */
 export function SiteCards({ sites, today, selected, onSelect, onManage }) {
   const { t } = useText();
+  const list = useRef(null);
+  // Kartu yang dipilih digeser ke tengah daftar. Halamannya sendiri tidak ikut bergeser.
+  useEffect(() => {
+    const card = list.current.querySelector("[aria-pressed=true]")?.parentElement;
+    if (card) list.current.scrollLeft = card.offsetLeft - (list.current.clientWidth - card.offsetWidth) / 2;
+  }, [selected]);
   return (
-    <ul className="site-cards" aria-label={t.pantau.daftar}>
+    <ul ref={list} className={`site-cards ${sites.length > 4 ? "is-many" : ""}`} aria-label={t.pantau.daftar}>
       {sites.map((site) => {
         const status = siteStatus(site.checks, today);
         const word = t.pantau[STATUS_KEYS[status].short];

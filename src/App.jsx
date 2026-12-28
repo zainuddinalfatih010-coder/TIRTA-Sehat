@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Shell } from "./components/Shell.jsx";
 import { isSample, sampleProject } from "./data/sample.js";
+import { isFromPlan, linkPlan } from "./logic/planSites.js";
 import { newProject } from "./logic/project.js";
+import { packageName } from "./logic/solutionNames.js";
 import { Guide } from "./pages/Guide.jsx";
 import { Home } from "./pages/Home.jsx";
 import { Land } from "./pages/Land.jsx";
@@ -56,17 +58,25 @@ function Pages({ app }) {
   const name = project.name || (isSample(project) ? t.umum.lahanContoh : t.umum.tanpaNama);
   const work = { project, name, tab, onChange: app.setProject, onToast: show };
   const restoreZone = (area, index) => app.changeProject(project.id, (now) => ({ ...now, areas: now.areas.toSpliced(index, 0, area) }));
+  const choosePlan = (ids) => {
+    app.setProject({ ...project, plan: ids });
+    app.changeSites((sites) => linkPlan(sites, project.id, ids));
+    show(fill(t.pantau.dipantau, { paket: packageName(ids, t, true) }), () => go("pantau"), t.pantau.buka);
+    go("laporan");
+  };
+  // Ajakan membuka Pantau hanya tampil di Laporan, supaya tidak menutupi tombol halaman lain.
+  const shownToast = toast?.label && page !== "laporan" ? null : toast;
   const homeProject = project.areas.length > 0 ? project : sample;
 
   return (
     <TextProvider language={language}>
-      <Shell page={page} language={language} onLanguage={(next) => app.setSetting("language", next)} notice={notice} onUpdate={update} toast={toast} onCloseToast={close}>
+      <Shell page={page} language={language} onLanguage={(next) => app.setSetting("language", next)} notice={notice} onUpdate={update} toast={shownToast} onCloseToast={close}>
         {page === "beranda" && <Home key={homeProject.id} project={homeProject} onStart={start} list={list} />}
         {page === "lahan" && <Land {...work} isDraft={isDraft && isSample(project)} onRestore={restoreZone} onEmpty={() => app.openDraft(newProject(""))} />}
         {page === "solusi" && <Solutions {...work} />}
-        {page === "paket" && <Packages key={project.id} {...work} />}
+        {page === "paket" && <Packages key={project.id} {...work} onPlan={choosePlan} />}
         {page === "laporan" && <Report {...work} reminder={data.reminder === true} onReminder={() => app.setSetting("reminder", true)} />}
-        {page === "pantau" && <Watch sites={data.sites} onSites={app.changeSites} onReminder={() => app.setSetting("reminder", true)} onToast={show} />}
+        {page === "pantau" && <Watch sites={data.sites} fromPlan={data.sites.filter((site) => isFromPlan(site, data.projects)).map((site) => site.id)} onSites={app.changeSites} onReminder={() => app.setSetting("reminder", true)} onToast={show} />}
         {page === "panduan" && <Guide tab={tab} steps={data.steps} onSteps={(steps) => app.setSetting("steps", steps)} />}
       </Shell>
     </TextProvider>

@@ -51,6 +51,28 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   }
 }
 
+for (const [width, height] of SIZES) {
+  test(`${width} x ${height}: pertanyaan cek dan hasilnya muat di Pantau`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await withPlan(page);
+    for (const language of ["id", "en"]) {
+      if (language === "en") await page.locator(".language").click();
+      await visit(page, "pantau");
+      await page.locator(".site-card").last().click();
+      await page.locator(".watch-actions .main-button").click();
+      for (const last of [false, false, true]) {
+        await expectNoSideScroll(page, "pertanyaan");
+        expect(await page.evaluate(problems), language).toEqual([]);
+        if (!last) await page.locator(".answer .main-button").first().click();
+      }
+      if (width === 390 || width === 1440) expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+      await page.locator(".answer .main-button").last().click();
+      await expect(page.locator(".watch-reason")).toBeVisible();
+      await expectNoSideScroll(page, "hasil");
+    }
+  });
+}
+
 test("perbesaran 200% tidak menimbulkan gulir ke samping", async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 450 });
   await withPlan(page);

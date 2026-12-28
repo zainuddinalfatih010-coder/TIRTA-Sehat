@@ -1,4 +1,4 @@
-# Belajar kode TIRTA Sehat
+# Belajar kode TIRTA
 
 Panduan ini untuk anggota tim. Tujuannya dua: kamu bisa mengubah aplikasi ini sendiri, dan kamu bisa menjelaskannya ke juri.
 
@@ -28,6 +28,7 @@ Semua tulisan di layar ada di `text/teks.json`. Isinya selalu sepasang: `["Indon
 6. [src/pages/Land.jsx](../src/pages/Land.jsx): halaman Lahan.
 7. [src/logic/compare.js](../src/logic/compare.js): cara membandingkan paket.
 8. [src/logic/monitor.js](../src/logic/monitor.js): status dan siklus Pantau.
+9. [src/logic/planSites.js](../src/logic/planSites.js): menyambungkan rencana ke Pantau.
 
 ## Mau ubah apa, buka file mana
 

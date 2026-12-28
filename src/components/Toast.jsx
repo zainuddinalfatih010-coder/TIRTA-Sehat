@@ -8,7 +8,7 @@ export function Toast({ toast, onClose }) {
       {toast && (
         <div className="toast" key={toast.key}>
           <span>{toast.text}</span>
-          {toast.undo && <button type="button" onClick={() => { toast.undo(); onClose(); }}>{t.umum.urungkan}</button>}
+          {toast.action && <button type="button" onClick={() => { toast.action(); onClose(); }}>{toast.label ?? t.umum.urungkan}</button>}
         </div>
       )}
     </div>

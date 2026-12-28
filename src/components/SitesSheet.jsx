@@ -7,7 +7,7 @@ import { MainButton } from "./MainButton.jsx";
 import { Sheet } from "./Sheet.jsx";
 
 /** Menambah atau menghapus tempat yang dipantau. */
-export function SitesSheet({ sites, onAdd, onRemove, onClose }) {
+export function SitesSheet({ sites, fromPlan, onAdd, onRemove, onClose }) {
   const { t, fill } = useText();
   const [kind, setKind] = useState("pot");
   const [name, setName] = useState("");
@@ -20,7 +20,7 @@ export function SitesSheet({ sites, onAdd, onRemove, onClose }) {
               const label = siteName(sites, site, t);
               return (
                 <li key={site.id}>
-                  <span>{label}</span>
+                  <span>{label}{fromPlan.includes(site.id) && <small>{t.pantau.dariRencana}</small>}</span>
                   <button type="button" className="round-button on-paper" aria-label={fill(t.pantau.hapus, { nama: label })} onClick={() => onRemove(site)}><Icon name="close" size={20} /></button>
                 </li>
               );

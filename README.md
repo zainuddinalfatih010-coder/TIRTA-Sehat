@@ -1,16 +1,16 @@
-# TIRTA Sehat
+# TIRTA
 
 Web untuk menghitung limpasan air hujan di lahan sekolah atau rumah, membandingkan solusinya, dan memantau jentik setiap minggu. Tersedia dalam Bahasa Indonesia dan Inggris.
 
-> **English:** TIRTA Sehat helps students estimate rain runoff on a school or home yard, compare ways to hold or absorb it, and check for mosquito larvae every week. Use the ID/EN button in the menu to switch languages.
+> **English:** TIRTA helps students estimate rain runoff on a school or home yard, compare ways to hold or absorb it, and check for mosquito larvae every week. Use the ID/EN button in the menu to switch languages.
 
 Karya untuk **IDN IT Fest 2026, Web Design and Development**, tema *Young Innovators, Global Explorers*.
 
-![Beranda TIRTA Sehat: planet dari enam bahan permukaan dan limpasan 10.100 liter](docs/gambar/beranda.png)
+![Beranda TIRTA: planet dari enam bahan permukaan dan limpasan 10.100 liter](docs/gambar/beranda.png)
 
 ## Kenapa dibuat
 
-Setelah hujan, orang tahu halamannya tergenang, tetapi jarang tahu **berapa liter** airnya. Tanpa angka itu, sulit memilih solusi yang cukup. Solusi yang sudah dipasang pun bisa jadi tempat jentik kalau tidak dicek. TIRTA Sehat menyambung keduanya: hitung, pilih, lalu pantau.
+Setelah hujan, orang tahu halamannya tergenang, tetapi jarang tahu **berapa liter** airnya. Tanpa angka itu, sulit memilih solusi yang cukup. Solusi yang sudah dipasang pun bisa jadi tempat jentik kalau tidak dicek. TIRTA menyambung keduanya: hitung, pilih, lalu pantau.
 
 ## Halaman
 

@@ -27,6 +27,7 @@ Satu tombol jingga di tiap layar menunjukkan langkah berikutnya, dan satu kalima
 - **Lahan contoh** adalah pilihan kedua lewat "Coba contoh dulu". Contoh ini baru tersimpan setelah diubah, dan selama terbuka ada tombol "Pakai lahanku" di atas.
 - **Batas biaya dan lahan** tidak menghalangi pilihan. Yang lewat batas diberi tahu, lengkap dengan selisihnya.
 - **Paket yang layak dipilih** adalah paket yang tidak kalah di biaya, lahan, dan sisa air sekaligus. Paket lain tetap ada di Daftar.
+- **Laporan** adalah tempat mulai bekerja, bukan akhir. Isinya daftar kerja, usulan, dan bukti (bagian 5).
 - **Pantau** dimulai dengan empat tempat yang belum dicek, bukan hasil palsu.
 - **Hapus** selalu bisa diurungkan, jadi tidak perlu pertanyaan konfirmasi.
 
@@ -88,7 +89,15 @@ Air yang meresap = laju resapan × bidang resapan × lama hujan. Nilai awalnya 2
 
 Satu tangki 2 m³ menahan 2.000 liter, satu sumur 1.696 liter, dan rain garden 6 m² 1.170 liter. Sisanya 5.234 liter, turun 48%, dengan Rp8,5 juta dan lahan 12 m².
 
-## 5. Pantau
+## 5. Laporan sebagai tempat bekerja
+
+- **Daftar kerja** memuat satu pekerjaan untuk tiap solusi di rencana. Langkahnya diambil dari syarat aman di Panduan, tanpa standar teknis tambahan. Tombol utama menandai solusi yang sedang dibuka, lalu pindah ke pekerjaan berikutnya.
+- **Angka besar dan cincin planet** memakai `waterBalance` dengan solusi yang sudah terpasang saja. Pada contoh: 10.100 liter, lalu 8.100, 6.404, dan 5.234 kalau dipasang berurutan. Angka ini tetap perkiraan.
+- **Tanda terpasang gugur** kalau jumlah solusinya diubah, karena yang terpasang tidak lagi sama dengan rencana.
+- **Usulan** disusun dari angka pengguna dan bisa diubah. TIRTA hanya membuka WhatsApp dengan teksnya: tidak mengirim sendiri dan tidak meminta nomor. Harga contoh dan lahan contoh selalu disebut.
+- **Bukti** adalah menit genangan surut, sebelum dan sesudah dipasang. Hujan dan dalamnya bisa berbeda, jadi ini pengamatan, bukan bukti sebab-akibat, dan tidak masuk hitungan.
+
+## 6. Pantau
 
 Status dihitung dari hasil cek, bukan dipilih pengguna:
 
@@ -101,11 +110,11 @@ Status dihitung dari hasil cek, bukan dipilih pengguna:
 
 Hasil cek dicatat dengan menjawab Ya atau Tidak: ada jentik, masih ada genangan, dan untuk tangki juga tutupnya rapat. Yang ditemukan ditulis di bawah status dan di laporan. Catatan lama yang hanya berisi jentik tetap berlaku.
 
-"Jadikan rencana" ikut mengisi Pantau: tiap solusi menjadi tempat pantauan kalau jenisnya belum ada, dan tempat yang sudah ada ditandai "Dari rencana". Kalau rencananya diganti, yang dibuang hanya tempat buatan rencana yang belum pernah dicek.
+"Jadikan rencana" ikut mengisi Pantau: tiap solusi menjadi tempat pantauan kalau jenisnya belum ada, dan tempat yang sudah ada ditandai "Dari rencana". Yang belum terpasang berstatus Belum dipasang dan belum diminta dicek. Tempat yang ditambah, dinamai, atau pernah dicek pengguna dianggap sudah ada. Kalau rencananya diganti, yang dibuang hanya tempat buatan rencana yang belum pernah dicek.
 
 Cek pertama menutup Minggu 1. Setelah 28 hari, siklusnya mulai lagi. Pengingat berupa berkas kalender mingguan (.ics), karena web tanpa server tidak bisa mengirim notifikasi sendiri.
 
-## 6. Kode
+## 7. Kode
 
 - Satu file satu tugas, di bawah 200 baris kecuali data tulisan.
 - Nama file dan fungsi memakai Bahasa Inggris sederhana. Komentar memakai Bahasa Indonesia dan menjelaskan alasan.
@@ -114,7 +123,7 @@ Cek pertama menutup Minggu 1. Setelah 28 hari, siklusnya mulai lagi. Pengingat b
 - Proyek disimpan di IndexedDB lewat `logic/projectStore.js`. Data yang rusak dilaporkan, tidak dihapus. Tempat dari versi lama dipindahkan sekali, dan simpanan lamanya dibiarkan.
 - Service worker menyimpan semua file versi itu. Versi baru baru dipakai setelah pengguna menekan "Muat ulang".
 
-## 7. Ketentuan lomba
+## 8. Ketentuan lomba
 
 | Ketentuan | Keputusan |
 | --- | --- |

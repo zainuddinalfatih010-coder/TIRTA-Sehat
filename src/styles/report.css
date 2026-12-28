@@ -6,9 +6,41 @@
 .report-card h2 { font: 600 23px/1.3 Outfit, sans-serif; }
 .report-card .card-title { font: 600 30px/1.2 Outfit, sans-serif; text-wrap: balance; }
 .report-empty { margin-block: auto; }
-.plan-pictures { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 8px; }
-.plan-pictures span { display: grid; place-items: center; height: 128px; border-radius: 28px; background: #dcebe5; }
-.plan-pictures img { max-width: 82%; max-height: 104px; }
+/* Daftar kerja: gambar terisi air dan pipa di atasnya memanjang setiap kali satu solusi terpasang. */
+.job-progress { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 14px; }
+.job-progress > p { font-weight: 600; }
+.job-pipe { height: 12px; border-radius: 6px; background: #dcebe5; overflow: hidden; }
+.job-pipe i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #0b5653, #2fb7a8); transition: width 900ms var(--halus); }
+.job-pictures { grid-column: 1 / -1; display: flex; gap: 8px; }
+.job-pictures li { flex: 1; min-width: 0; }
+.job-pictures button { position: relative; display: grid; place-items: center; width: 100%; height: 108px; border-radius: 28px; background: #dcebe5; overflow: hidden; }
+.job-pictures button::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#7fd8cd, #2fa79b); transform: translateY(100%); transition: transform 1100ms var(--halus); }
+.job-pictures .is-installed::before { transform: translateY(38%); }
+.job-pictures [aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--teal); }
+.job-pictures [aria-pressed=true]::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--teal); border-radius: inherit; }
+.job-pictures img { position: relative; max-width: 82%; max-height: 86px; opacity: 0.6; transition: opacity 500ms, transform 500ms var(--pantul); }
+.job-pictures .is-installed img { opacity: 1; transform: translateY(-3px) scale(1.05); }
+.job-check { position: absolute; z-index: 1; top: 8px; right: 8px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #16704f; color: var(--putih); animation: rise 400ms var(--pantul); }
+.job { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; animation: page-in 240ms var(--halus); }
+.job > :not(.card-title, .job-held) { grid-column: 1 / -1; }
+.job-held { padding: 6px 14px; border-radius: var(--r-pil); background: var(--isi); color: var(--tinta); font: 600 16px/1.3 Outfit, sans-serif; }
+.job-size { color: var(--tinta-redup); font: var(--kecil); }
+.job-steps { display: grid; gap: 8px; margin-top: 6px; padding: 0; list-style: none; counter-reset: job; font: var(--kecil); }
+.job-steps li { position: relative; padding-left: 34px; counter-increment: job; }
+.job-steps li::before { content: counter(job); position: absolute; left: 0; top: -1px; width: 24px; height: 24px; border-radius: 50%; background: var(--kertas-isi); font: 600 14px/24px Outfit, sans-serif; text-align: center; }
+.link-button { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; color: var(--teal); font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.proof-list { display: grid; }
+.proof-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1.25px solid var(--kertas-garis); }
+.proof-list p { color: var(--tinta-redup); font: var(--kecil); overflow-wrap: anywhere; }
+.proof-list strong { display: block; color: var(--tinta); font-size: 20px; }
+.proof-list .soft-button { flex: none; }
+.letter-choice { display: grid; gap: 6px; color: var(--tinta-redup); font: var(--kecil); }
+.sheet .segments { background: var(--kertas-isi); color: var(--tinta); }
+.sheet .segments [aria-checked=true] { background: var(--teal); color: var(--putih); }
+.letter-choice .segments { width: 100%; }
+.letter-choice .segments button { flex: 1 1 auto; }
+.letter-text textarea { display: block; width: 100%; margin-top: 4px; padding: 0; border: 0; outline: 0; background: none; color: var(--tinta); font: 500 16px/1.45 Outfit, sans-serif; resize: vertical; }
+.letter-note { color: var(--tinta-redup); font: var(--kecil); }
 .facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0 12px; border-top: 1.25px solid var(--kertas-garis); }
 .facts dt { color: var(--tinta-redup); }
 .facts dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
@@ -44,7 +76,7 @@
 .field-test svg { width: 100%; }
 .field-test circle { fill: rgba(169, 230, 223, 0.6); }
 .field-test .is-lit { fill: var(--aksi); filter: drop-shadow(0 0 8px var(--aksi)); }
-.field-test img { position: absolute; left: 17%; top: 20%; width: 66%; filter: drop-shadow(0 calc(16 * var(--u)) calc(18 * var(--u)) rgba(1, 28, 27, 0.6)); }
+.field-test img { position: absolute; left: 17%; top: 18%; width: 66%; height: 64%; object-fit: contain; filter: drop-shadow(0 calc(16 * var(--u)) calc(18 * var(--u)) rgba(1, 28, 27, 0.6)); }
 
 @media (min-width: 760px) {
   .report { display: grid; min-height: min(768px, max(560px, 100dvh - 132px)); padding: 28px 32px 28px 28px; grid-template: "tabs card" auto "head card" 1fr "note card" auto / minmax(0, 1fr) minmax(320px, 428px); }
@@ -54,9 +86,11 @@
   .report > .headline:not(.medium) .headline-unit { font-size: 24px; }
   .report-note { grid-area: note; padding: 0 0 18px 28px; z-index: 1; }
   .report-card { grid-area: card; z-index: 1; margin: 8px 0; padding: 24px; }
+  /* Di laptop pendek tombol utamanya tetap terlihat tanpa menggulir. */
+  .report-actions { position: sticky; bottom: 0; z-index: 2; margin-bottom: -12px; padding: 10px 0 12px; background: linear-gradient(transparent, var(--kertas) 10px); }
   .report-card > :not(.segments, .paper-note, .report-actions) { margin-inline: 6px; }
 }
-@media (min-width: 760px) and (max-height: 760px) { .report > .headline { padding-top: 40px; } .report-card { gap: 12px; padding: 18px; } .plan-pictures span { height: 96px; } .plan-pictures img { max-height: 80px; } .facts > div { padding: 8px 0; } .test-headline .pill { margin-top: 14px; } }
+@media (min-width: 760px) and (max-height: 760px) { .report > .headline { padding-top: 40px; } .report-card { gap: 12px; padding: 18px; } .job-pictures button { height: 84px; } .job-pictures img { max-height: 66px; } .facts > div { padding: 8px 0; } .test-headline .pill { margin-top: 14px; } }
 @media (min-width: 760px) and (max-width: 1080px) { .report { --cx: 30%; --cy: 62%; } .report.is-source { --cx: 30%; --cy: 70%; } .report .planet { width: 56vw; } .field-test { width: 44vw; } }
 
 @media (max-width: 759px) {
@@ -77,7 +111,15 @@
   .report-card .segments button { flex: 1 1 auto; }
   .report-card h2 { font-size: 18px; }
   .report-card .card-title { font: var(--judul-kartu); }
-  .plan-pictures { display: none; }
+  .is-work > .headline, .is-work > .headline h1 { min-height: 0; }
+  .is-work > .headline { padding-bottom: 14px; }
+  .is-work > .headline h1 { max-width: 62%; }
+  .is-work > .headline .big-number { font-size: 60px; }
+  .is-work > .headline .headline-unit { margin-top: 0; max-width: none; }
+  .report.is-work { --cx: 82%; --cy: 150px; }
+  .report.is-work .planet { top: 158px; width: calc(268 * var(--u)); }
+  .job-pictures button { height: 76px; border-radius: 22px; }
+  .job-pictures img { max-height: 60px; }
   .facts > div { padding: 5px 0; }
   .facts > div:not(:first-child) { border: 0; }
   .report-checks li { min-height: 58px; }
@@ -92,3 +134,6 @@
   .test-headline .pill { position: absolute; left: 4px; bottom: 6px; margin: 0; }
 }
 @media (min-width: 760px) and (max-width: 1080px) { .report { grid-template: "tabs tabs" auto "head card" 1fr "note card" auto / minmax(0, 1fr) minmax(320px, 428px); } .report-card { margin-top: 16px; } }
+@media (max-width: 359px) { .report-card .segments { font-size: 14.5px; } .report-card .segments button { padding: 0 8px; } }
+@media (min-width: 760px) { .is-work .headline-label { max-width: 12.5em; } }
+@media (min-width: 760px) and (max-width: 1080px) { .is-work > .headline.medium .headline-unit { max-width: 8em; font-size: 20px; } }

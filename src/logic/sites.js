@@ -1,6 +1,7 @@
 import { SITE_KINDS, STARTING_KINDS } from "../data/sites.js";
 import { newId } from "./numbers.js";
 
+/** own: ditambah sendiri oleh pengguna, jadi bendanya sudah ada walau jenisnya juga ada di rencana. */
 export const newSite = (kind, values = {}) => ({ id: newId(), kind, name: "", checks: [], ...values });
 
 /** Empat tempat awal. Hasil cek dari proyek lama ikut dibawa sebagai tempat sendiri. */

@@ -4,10 +4,12 @@ import { SOURCES } from "../data/sources.js";
 import { waterBalance } from "./balance.js";
 import { formatDay, toDay } from "./dates.js";
 import { runoffVolume } from "./formulas.js";
+import { workList } from "./jobs.js";
 import { zoneName } from "./land.js";
 import { totalSize } from "./numbers.js";
 import { hasRainSource, hasSamplePrice, planIds, reportChecks } from "./plan.js";
-import { packageName } from "./solutionNames.js";
+import { proofDetail } from "./proof.js";
+import { packageName, solutionSize } from "./solutionNames.js";
 
 /** Teks hujan beserta asalnya, misalnya "50 mm, skenario". */
 export function rainText(rain, { t, fill, number }) {
@@ -21,6 +23,10 @@ export function projectReport(project, name, hasReminder, tools) {
   const { t, fill, number, litres, coefficient, money, locale, language } = tools;
   const ids = planIds(project);
   const { runoff, left, cost, land, by } = waterBalance(project, ids);
+  const { jobs, now } = workList(project);
+  const { before, after } = project.proof;
+  const day = (value) => formatDay(value, locale, { dateStyle: "long" });
+  const measured = (entry) => (entry ? `${fill(t.bukti.menit, { n: number(entry.minutes, 1) })} (${proofDetail(entry, day, tools)})` : t.bukti.belum);
   const l = t.laporan;
   const litre = (volume) => fill(t.umum.liter, { n: litres(volume) });
   const sample = (text, isSample) => (isSample ? fill(l.contohNilai, { n: text }) : text);
@@ -40,6 +46,8 @@ export function projectReport(project, name, hasReminder, tools) {
         [t.solusi.biaya, sample(money(cost), hasSamplePrice(project, ids))],
         [t.solusi.lahan, `${number(land, 2)} m²`],
       ] },
+      { title: t.kerja.judul, head: [l.solusi, l.jumlah, t.paket.status], rows: jobs.map(({ id, installed }) => [t.solusi[SOLUTIONS[id].text], solutionSize(project, id, tools), installed ? t.kerja.terpasang : t.kerja.belum]), lines: [`${fill(t.kerja.sekarang, { mm: number(project.rain.mm, 1) })}: ${litre(now)}`] },
+      ...(before || after ? [{ title: t.bukti.judulLaporan, rows: [[t.bukti.sebelum, measured(before)], [t.bukti.sesudah, measured(after)]], lines: [t.bukti.catatan] }] : []),
       { title: l.masukan, rows: [[l.hujan, rainText(project.rain, tools)], [l.luas, `${number(totalSize(project.areas), 2)} m²`]] },
       { title: l.zona, head: [l.zona, l.luas, l.sumberC, l.awal], rows: project.areas.map((area) => [zoneName(project.areas, area, t), `${number(area.size, 2)} m²`, coefficient(area.c), litre(runoffVolume(project.rain.mm, [area]))]) },
       { title: l.solusi, head: [l.solusi, l.jumlah, l.tertangani, l.harga], rows: ids.map((id) => [t.solusi[SOLUTIONS[id].text], amount(id), litre(by[id]), money(project.solutions[id].price * project.solutions[id].count)]) },

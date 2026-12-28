@@ -51,9 +51,9 @@ export function daysToCheck(checks, today) {
 
 const URGENCY = ["risky", "due", "improving", "safe"];
 
-/** Tempat yang paling perlu perhatian ada di depan. Kalau statusnya sama, jadwal terdekat dulu. */
-export function byUrgency(sites, today) {
-  const order = (site) => URGENCY.indexOf(siteStatus(site.checks, today));
+/** Tempat yang paling perlu perhatian ada di depan. Kalau statusnya sama, jadwal terdekat dulu. waiting: id yang belum terpasang, ditaruh terakhir. */
+export function byUrgency(sites, today, waiting = []) {
+  const order = (site) => (waiting.includes(site.id) ? URGENCY.length : URGENCY.indexOf(siteStatus(site.checks, today)));
   const wait = (site) => daysToCheck(site.checks, today) ?? 0;
   return [...sites].sort((a, b) => order(a) - order(b) || wait(a) - wait(b));
 }

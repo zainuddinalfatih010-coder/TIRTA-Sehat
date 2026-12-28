@@ -24,7 +24,8 @@ test("langkah beres satu per satu", () => {
   expect(done(empty)).toEqual([]);
   expect(done(land)).toEqual(["lahan"]);
   expect(done(solved)).toEqual(["lahan", "solusi"]);
-  expect(done(planned)).toEqual(["lahan", "solusi", "paket", "laporan"]);
+  expect(done(planned)).toEqual(["lahan", "solusi", "paket"]);
+  expect(done({ ...planned, installed: { tank: 1 } })).toEqual(["lahan", "solusi", "paket", "laporan"]);
 });
 
 test("Pantau beres kalau semua tempat dari rencana baru dicek dan aman", () => {

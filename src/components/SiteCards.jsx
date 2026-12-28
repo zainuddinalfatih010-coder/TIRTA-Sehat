@@ -8,7 +8,7 @@ import { Icon } from "./Icon.jsx";
 import { StatusIcon } from "./Status.jsx";
 
 /** Kartu semua tempat yang dipantau, ditambah tombol untuk mengatur daftarnya. */
-export function SiteCards({ sites, today, selected, onSelect, onManage }) {
+export function SiteCards({ sites, waiting, today, selected, onSelect, onManage }) {
   const { t } = useText();
   const list = useRef(null);
   // Kartu yang dipilih digeser ke tengah daftar. Halamannya sendiri tidak ikut bergeser.
@@ -19,7 +19,7 @@ export function SiteCards({ sites, today, selected, onSelect, onManage }) {
   return (
     <ul ref={list} className={`site-cards ${sites.length > 4 ? "is-many" : ""}`} aria-label={t.pantau.daftar}>
       {sites.map((site) => {
-        const status = siteStatus(site.checks, today);
+        const status = waiting.includes(site.id) ? "waiting" : siteStatus(site.checks, today);
         const word = t.pantau[STATUS_KEYS[status].short];
         const name = siteName(sites, site, t);
         return (

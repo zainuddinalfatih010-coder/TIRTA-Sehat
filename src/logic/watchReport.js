@@ -4,16 +4,17 @@ import { siteStatus } from "./monitor.js";
 import { siteName } from "./sites.js";
 import { STATUS_KEYS } from "../data/sites.js";
 
-/** Isi laporan Pantau Bebas Jentik untuk reportHtml. fromPlan berisi id tempat yang berasal dari rencana. */
-export function watchReport(sites, fromPlan, today, { t, fill, locale, language }) {
+/** Isi laporan Pantau Bebas Jentik untuk reportHtml. fromPlan berisi id tempat yang berasal dari rencana, waiting yang belum terpasang. */
+export function watchReport(sites, fromPlan, today, { t, fill, locale, language }, waiting = []) {
   const date = (day) => formatDay(day, locale, { dateStyle: "long" });
   const row = (site) => {
+    const isLater = waiting.includes(site.id);
     const last = [...site.checks].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
     return [
       fromPlan.includes(site.id) ? `${siteName(sites, site, t)} (${t.pantau.dariRencana.toLowerCase()})` : siteName(sites, site, t),
-      t.pantau[STATUS_KEYS[siteStatus(site.checks, today)].long],
+      t.pantau[STATUS_KEYS[isLater ? "waiting" : siteStatus(site.checks, today)].long],
       last ? `${date(last.date)}, ${(findingsText(last, t) || t.pantau.minggu_done).toLowerCase()}` : t.pantau.belumAda,
-      last ? date(addDays(last.date, 7)) : date(today),
+      isLater ? t.pantau.setelahPasang : last ? date(addDays(last.date, 7)) : date(today),
     ];
   };
   return {

@@ -90,7 +90,7 @@ export function TiangZona({ areas, all, rain, selected, onSelect, onAdd }) {
             return (
               <li key={area.id}>
                 <button type="button" className="zone-column" aria-pressed={area.id === selected} aria-label={`${zoneName(all, area, t)}, ${fill(t.umum.liter, { n: amount })}`} onClick={() => onSelect(area.id)} style={{ "--room": size.room[Math.min(index, 5)] }}>
-                  <span className="zone-label"><strong>{amount}<span className="only-wide"> L</span></strong><span className="only-wide">{zoneName(all, area, t)}</span><span className="only-narrow">{zoneName(all, area, t, true)}</span></span>
+                  <span className={`zone-label ${amount.length > 7 ? "is-long" : ""}`}><strong>{amount}<span className="only-wide"> L</span></strong><span className="only-wide">{zoneName(all, area, t)}</span><span className="only-narrow">{zoneName(all, area, t, true)}</span></span>
                 </button>
               </li>
             );

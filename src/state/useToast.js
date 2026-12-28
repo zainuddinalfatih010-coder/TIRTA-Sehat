@@ -11,7 +11,13 @@ export function useToast() {
   useEffect(() => {
     if (!toast) return undefined;
     const timer = setTimeout(close, SECONDS[toast.action ? "action" : "text"] * 1000);
-    return () => clearTimeout(timer);
+    // Pesan halaman sebelumnya tidak ikut terbawa. Yang baru saja muncul memang untuk halaman yang dituju.
+    const leave = () => { if (Date.now() - toast.key > 1000) close(); };
+    window.addEventListener("hashchange", leave);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("hashchange", leave);
+    };
   }, [toast, close]);
   return { toast, show, close };
 }

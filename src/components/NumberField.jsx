@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { readNumber } from "../logic/numbers.js";
+import { readNumber, withoutUnit } from "../logic/numbers.js";
 import { useText } from "../text/useText.js";
 
 /**
@@ -17,7 +17,7 @@ export function NumberField({ label, value, format, read = readNumber, unit, che
 
   const problemOf = (typed) => {
     if (typed.trim() === "" && emptyValue !== undefined) return null;
-    const number = read(typed, language);
+    const number = read(withoutUnit(typed, unit), language);
     return number === null ? invalid : check?.(number) ?? null;
   };
   const problem = text === null ? null : problemOf(text);
@@ -25,7 +25,7 @@ export function NumberField({ label, value, format, read = readNumber, unit, che
   const type = (typed) => {
     if (text === null) before.current = value;
     setText(typed);
-    if (problemOf(typed) === null) onChange(typed.trim() === "" ? emptyValue : read(typed, language));
+    if (problemOf(typed) === null) onChange(typed.trim() === "" ? emptyValue : read(withoutUnit(typed, unit), language));
     else if (value !== before.current) onChange(before.current);
   };
 

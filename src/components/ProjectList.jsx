@@ -1,22 +1,25 @@
 import { useRef, useState } from "react";
-import { isSample } from "../data/sample.js";
-import { downloadFile, fileName } from "../logic/download.js";
+import { downloadProject } from "../logic/download.js";
 import { runoffVolume } from "../logic/formulas.js";
 import { totalSize } from "../logic/numbers.js";
 import { checkProject } from "../logic/project.js";
+import { agoText } from "../logic/recent.js";
+import { useNow } from "../state/useNow.js";
 import { useText } from "../text/useText.js";
 import { Icon } from "./Icon.jsx";
 import { NameSheet } from "./NameSheet.jsx";
 import { Sheet } from "./Sheet.jsx";
 
-/** Daftar proyek tersimpan di bawah layar pertama Beranda, dengan proyek baru, contoh, dan impor. */
-export function ProjectList({ projects, onOpen, onNew, onSample, onChange, onRemove, onToast }) {
-  const { t, fill, number, litres } = useText();
+/** Daftar proyek di bawah layar pertama Beranda, yang terakhir diubah di depan. projects: { project, name, step }. onRestore menyimpan proyek tanpa mengubah waktunya. */
+export function ProjectList({ projects, onOpen, onNew, onSample, onChange, onRestore, onRemove, onToast }) {
+  const tools = useText();
+  const { t, fill, number, litres } = tools;
+  const now = useNow();
   const [sheet, setSheet] = useState(null);
   const [error, setError] = useState(false);
   const file = useRef(null);
-  const nameOf = (project) => project.name || (isSample(project) ? t.umum.lahanContoh : t.umum.tanpaNama);
-  const managed = projects.find((project) => project.id === sheet);
+  const managed = projects.find(({ project }) => project.id === sheet);
+  const about = ({ editedAt }, step) => [fill(t.beranda.langkahKe, { langkah: t.umum[step === "pantau" ? "pantauPendek" : step] }), editedAt !== null && fill(t.beranda.diubah, { waktu: agoText(editedAt, now, tools) })].filter(Boolean).join(" · ");
 
   const importFile = async (event) => {
     const [chosen] = event.target.files;
@@ -25,15 +28,15 @@ export function ProjectList({ projects, onOpen, onNew, onSample, onChange, onRem
     const project = await chosen.text().then(JSON.parse).then(checkProject).catch(() => null);
     setError(project === null);
     if (!project) return;
-    onChange(project);
-    onToast(fill(t.beranda.diimpor, { nama: nameOf(project) }));
+    onRestore(project);
+    onToast(fill(t.beranda.diimpor, { nama: project.name || t.umum.tanpaNama }));
   };
 
   // Lembarnya dilupakan di sini, supaya tidak terbuka sendiri saat proyeknya dikembalikan.
-  const remove = (project) => {
+  const remove = ({ project, name }) => {
     setSheet(null);
     onRemove(project.id);
-    onToast(fill(t.beranda.dihapus, { nama: nameOf(project) }), () => onChange(project));
+    onToast(fill(t.beranda.dihapus, { nama: name }), () => onRestore(project));
   };
 
   return (
@@ -41,16 +44,18 @@ export function ProjectList({ projects, onOpen, onNew, onSample, onChange, onRem
       <h2 id="projects-title">{t.beranda.proyek}</h2>
       {projects.length === 0 && <p>{t.beranda.kosong}</p>}
       <ul>
-        {projects.map((project) => (
+        {projects.map(({ project, name, step }) => (
           <li key={project.id}>
-            <button type="button" className="project-open" onClick={() => onOpen(project.id)}>
-              <strong>{nameOf(project)}</strong>
+            <button type="button" className="project-open" onClick={() => onOpen(project.id, step)}>
+              <strong>{name}</strong>
               <span>{fill(t.beranda.ringkas, { luas: number(totalSize(project.areas), 1), liter: litres(runoffVolume(project.rain.mm, project.areas)) })}</span>
+              <span>{about(project, step)}</span>
             </button>
-            <button type="button" className="round-button on-paper" aria-label={fill(t.beranda.kelola, { nama: nameOf(project) })} onClick={() => setSheet(project.id)}><Icon name="down" size={20} /></button>
+            <button type="button" className="round-button on-paper" aria-label={fill(t.beranda.kelola, { nama: name })} onClick={() => setSheet(project.id)}><Icon name="down" size={20} /></button>
           </li>
         ))}
       </ul>
+      {projects.length > 0 && <p className="project-note">{t.beranda.disimpanDiSini}</p>}
       <div className="project-actions">
         <button type="button" className="soft-button" onClick={() => setSheet("new")}>{t.beranda.proyekBaru}</button>
         <button type="button" className="soft-button" onClick={onSample}>{t.beranda.proyekContoh}</button>
@@ -61,18 +66,18 @@ export function ProjectList({ projects, onOpen, onNew, onSample, onChange, onRem
 
       {sheet === "new" && <NameSheet title={t.beranda.proyekBaru} action={t.beranda.mulai} onSave={onNew} onClose={() => setSheet(null)} />}
       {managed && (
-        <Sheet title={nameOf(managed)} onClose={() => setSheet((now) => (now === managed.id ? null : now))}>
+        <Sheet title={managed.name} onClose={() => setSheet((open) => (open === managed.project.id ? null : open))}>
           {() => (
             <div className="sheet-actions">
-              <button type="button" className="soft-button" onClick={() => setSheet(`name-${managed.id}`)}>{t.beranda.ubahNama}</button>
-              <button type="button" className="soft-button" onClick={() => downloadFile(fileName(nameOf(managed), "json"), JSON.stringify(managed, null, 2), "application/json")}>{t.beranda.cadangan}</button>
-              <button type="button" className="soft-button" onClick={() => remove(managed)}>{fill(t.beranda.hapus, { nama: nameOf(managed) })}</button>
+              <button type="button" className="soft-button" onClick={() => setSheet(`name-${managed.project.id}`)}>{t.beranda.ubahNama}</button>
+              <button type="button" className="soft-button" onClick={() => downloadProject(managed.project, managed.name)}>{t.beranda.cadangan}</button>
+              <button type="button" className="soft-button" onClick={() => remove(managed)}>{fill(t.beranda.hapus, { nama: managed.name })}</button>
             </div>
           )}
         </Sheet>
       )}
-      {projects.filter((project) => sheet === `name-${project.id}`).map((project) => (
-        <NameSheet key={project.id} title={t.beranda.ubahNama} start={nameOf(project)} action={t.umum.selesai} onSave={(name) => onChange({ ...project, name })} onClose={() => setSheet(null)} />
+      {projects.filter(({ project }) => sheet === `name-${project.id}`).map(({ project, name: start }) => (
+        <NameSheet key={project.id} title={t.beranda.ubahNama} start={start} action={t.umum.selesai} onSave={(name) => onChange({ ...project, name })} onClose={() => setSheet(null)} />
       ))}
     </section>
   );

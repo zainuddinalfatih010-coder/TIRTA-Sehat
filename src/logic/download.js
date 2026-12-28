@@ -13,3 +13,6 @@ export function fileName(name, extension) {
   const clean = name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
   return `tirta-${clean || "laporan"}.${extension}`;
 }
+
+/** Cadangan satu proyek, yang bisa dibuka lagi lewat Impor. */
+export const downloadProject = (project, name) => downloadFile(fileName(name, "json"), JSON.stringify(project, null, 2), "application/json");

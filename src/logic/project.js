@@ -7,6 +7,7 @@ import { MAX_DEPTH, MAX_MINUTES } from "./proof.js";
 export const PROJECT_VERSION = 1;
 export const MAX_NUMBER = 1_000_000_000;
 export const MAX_COUNT = 1000;
+const MAX_TIME = 8_640_000_000_000_000; // batas tanggal JavaScript
 
 export function newProject(name, values = {}) {
   return {
@@ -14,6 +15,8 @@ export function newProject(name, values = {}) {
     id: newId(),
     name,
     createdAt: Date.now(),
+    // Kapan isinya terakhir diubah pengguna. null: belum pernah, atau dari versi sebelum waktu ini dicatat.
+    editedAt: null,
     rain: { mm: 50, source: "" },
     soil: { ...SOIL_DEFAULTS },
     areas: [],
@@ -117,6 +120,7 @@ export function checkProject(data) {
     return newProject(text(data.name, 60), {
       ...(typeof data.id === "string" && data.id ? { id: data.id } : {}),
       createdAt: number(data.createdAt, { max: Number.MAX_SAFE_INTEGER, start: 0 }),
+      editedAt: data.editedAt === undefined || data.editedAt === null ? null : number(data.editedAt, { max: MAX_TIME }),
       rain: { mm: number(rain.mm, { max: MAX_CUSTOM_RAIN, start: 50 }), source: text(rain.source, 200) },
       soil: { rate: number(soil.rate, { max: 1000, start: SOIL_DEFAULTS.rate }), hours: number(soil.hours, { max: 24, start: SOIL_DEFAULTS.hours }) },
       areas,

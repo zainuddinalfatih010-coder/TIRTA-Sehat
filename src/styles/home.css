@@ -37,6 +37,17 @@
 .rest-pill { right: 84%; top: 56%; transform: translateY(-50%); }
 @media (max-height: 760px) { .rest-pill { top: 53%; } }
 
+/* Pengguna yang kembali: proyek terakhir, yang perlu dipantau, lalu tombol melanjutkan. */
+.continue-card { display: grid; gap: 4px; padding: 0 16px; color: var(--aqua); font: var(--kecil); }
+.continue-card p:first-child { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; min-width: 0; }
+.continue-card strong { overflow: hidden; max-width: 100%; color: var(--putih); font: 600 21px/1.3 Outfit, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.saved-mark { display: flex; align-items: center; gap: 6px; }
+.continue-watch { display: flex; align-items: center; gap: 10px; width: calc(100% + 16px); min-height: 48px; margin: 8px -8px 0; padding: 0 14px 0 12px; border: 1.25px solid var(--garis); border-radius: var(--r-pil); background: var(--lekuk); color: var(--putih); font-weight: 600; text-align: left; }
+.continue-watch span { flex: 1; }
+
+/* Kartunya lebih tinggi daripada penggeser, jadi label air yang meresap mengalah. */
+.home.is-back :is(.rest, .rest-pill) { display: none; }
+
 .projects { padding: 48px 20px 40px; }
 .projects h2 { font: var(--judul-kartu); margin-bottom: 14px; }
 .projects ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; margin: 14px 0 20px; }
@@ -44,6 +55,8 @@
 .project-open { flex: 1; min-width: 0; min-height: 84px; padding: 14px 8px 14px 22px; text-align: left; }
 .project-open strong { display: block; overflow: hidden; font-size: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .project-open span { color: var(--tinta-redup); font: var(--kecil); }
+.project-note { max-width: 74ch; margin-bottom: 16px; font: var(--kecil); }
+.project-open span { display: block; }
 .project-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .projects .soft-button { background: var(--kertas); }
 .projects .field-error { margin-top: 12px; }
@@ -61,6 +74,9 @@
   .materials button { width: 48px; height: 48px; }
   .home-control { display: contents; }
   .home .quiet-button { margin: 0 auto; }
+  .continue-card { margin-top: 10px; padding: 0 6px; gap: 2px; }
+  .continue-watch { width: 100%; min-height: 44px; margin: 6px 0 0; }
+  .home.is-back { --u: clamp(var(--wide) * 0.42, (var(--room) - 372px) / 320, var(--wide)); }
   .home .rain-slider { padding: 0 20px; margin: 4px 0 12px; }
   .projects { padding: 28px 16px calc(var(--dock) + 16px); color: var(--putih); }
   .projects li, .projects .soft-button { color: var(--tinta); }

@@ -26,5 +26,8 @@ export function workSteps(project, sites, today) {
   ];
 }
 
+/** Langkah pertama yang belum beres. Kalau semuanya beres, tinggal memantau. */
+export const currentStep = (steps) => steps.find((step) => !step.done)?.id ?? "pantau";
+
 /** Solusi yang ditawarkan pertama: tangki kalau ada atap, selain itu sumur resapan. */
 export const firstSolution = (areas) => (areas.some((area) => area.surface === "roof") ? "tank" : "well");

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { sampleProject } from "../data/sample.js";
 import { deleteProject, loadProjects, readSetting, saveProject, writeSetting } from "../logic/projectStore.js";
 import { firstNotes } from "../logic/rainNotes.js";
+import { stamp } from "../logic/recent.js";
 import { startingSites } from "../logic/sites.js";
 
 const SETTINGS = ["language", "activeId", "sites", "reminder", "steps", "rainNotes"];
@@ -20,33 +21,46 @@ async function load() {
 export function useAppData() {
   const [data, setData] = useState(null);
   const [draft, setDraft] = useState(sampleProject);
-  const [saved, setSaved] = useState(true);
+  // Yang gagal disimpan, misalnya "proyek:123". Peringatannya baru hilang setelah hal yang sama berhasil disimpan.
+  const [failed, setFailed] = useState([]);
 
   useEffect(() => {
     load()
-      .catch(() => { setSaved(false); return EMPTY; })
+      .catch(() => { setFailed(["baca"]); return EMPTY; })
       .then((found) => setData({ ...found, sites: found.sites ?? startingSites(found.projects), rainNotes: found.rainNotes ?? firstNotes(found.steps) }));
   }, []);
 
-  const keep = useCallback((work) => { work.then(() => setSaved(true), () => setSaved(false)); }, []);
+  /** Menjawab true kalau berhasil disimpan. */
+  const keep = useCallback((key, work) => work.then(
+    () => { setFailed((now) => (now.length > 0 ? now.filter((other) => other !== key && other !== "baca") : now)); return true; },
+    () => { setFailed((now) => [...now.filter((other) => other !== key), key]); return false; },
+  ), []);
 
   const setSetting = useCallback((key, value) => {
     setData((now) => ({ ...now, [key]: value }));
-    keep(writeSetting(key, value));
+    keep(key, writeSetting(key, value));
   }, [keep]);
 
-  const setProject = useCallback((project) => {
+  // Keadaan terbaru, dipakai Urungkan dan waktu ubah, bukan keadaan saat tombolnya muncul.
+  const latest = useRef(data);
+  useEffect(() => { latest.current = data; }, [data]);
+
+  /** Menyimpan proyek apa adanya, termasuk waktu ubahnya. Dipakai saat memulihkan dan mengimpor. */
+  const putProject = useCallback((project) => {
     setData((now) => {
       const known = now.projects.some((other) => other.id === project.id);
       const projects = known ? now.projects.map((other) => (other.id === project.id ? project : other)) : [...now.projects, project];
       return { ...now, projects, activeId: project.id };
     });
-    keep(Promise.all([saveProject(project), writeSetting("activeId", project.id)]));
+    return keep(`proyek:${project.id}`, Promise.all([saveProject(project), writeSetting("activeId", project.id)]));
   }, [keep]);
 
-  // Untuk Urungkan: mengubah keadaan terbaru, bukan keadaan saat tombolnya muncul.
-  const latest = useRef(data);
-  useEffect(() => { latest.current = data; }, [data]);
+  /** Perubahan oleh pengguna: waktu ubahnya ikut maju. */
+  const setProject = useCallback((project) => {
+    const before = latest.current.projects.find((other) => other.id === project.id);
+    return putProject(stamp(project, before, Date.now()));
+  }, [putProject]);
+
   const changeProject = useCallback((id, change) => {
     const project = latest.current.projects.find((other) => other.id === id);
     if (project) setProject(change(project));
@@ -56,7 +70,7 @@ export function useAppData() {
 
   const removeProject = useCallback((id) => {
     setData((now) => ({ ...now, projects: now.projects.filter((project) => project.id !== id), activeId: now.activeId === id ? null : now.activeId }));
-    keep(deleteProject(id));
+    keep(`proyek:${id}`, deleteProject(id));
   }, [keep]);
 
   /** Membuka draf tanpa menyimpannya dulu. */
@@ -66,5 +80,5 @@ export function useAppData() {
   }, []);
 
   const project = data?.projects.find((other) => other.id === data.activeId) ?? draft;
-  return { data, project, saved, setSetting, setProject, changeProject, changeSites, removeProject, openDraft };
+  return { data, project, saved: failed.length === 0, setSetting, setProject, putProject, changeProject, changeSites, removeProject, openDraft };
 }

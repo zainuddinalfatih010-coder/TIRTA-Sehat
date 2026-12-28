@@ -23,7 +23,7 @@ function Menu({ page, short }) {
 }
 
 /** Kerangka yang sama di semua halaman: logo, menu, panel, dan pesan kecil. */
-export function Shell({ page, language, onLanguage, notice, onUpdate, toast, onCloseToast, children }) {
+export function Shell({ page, language, onLanguage, notice, isWarning, noticeAction, onUpdate, toast, onCloseToast, children }) {
   const { t } = useText();
   const main = useRef(null);
   const [slot, setSlot] = useState(null);
@@ -50,7 +50,7 @@ export function Shell({ page, language, onLanguage, notice, onUpdate, toast, onC
         </button>
       </header>
       {onUpdate && <p className="notice" role="status">{t.umum.adaVersi} <button type="button" onClick={onUpdate}>{t.umum.muatUlang}</button></p>}
-      {notice && <p className="notice" role="status">{notice}</p>}
+      {notice && <p className={`notice ${isWarning ? "is-warning" : ""}`} role={isWarning ? "alert" : "status"}>{notice} {noticeAction && <button type="button" onClick={noticeAction.onClick}>{noticeAction.text}</button>}</p>}
       <main ref={main} tabIndex={-1} key={page} className={`page page-${page}`}>{children}</main>
       <Dock onSlot={setSlot}><Menu page={page} short /></Dock>
       <Toast toast={toast} onClose={onCloseToast} />

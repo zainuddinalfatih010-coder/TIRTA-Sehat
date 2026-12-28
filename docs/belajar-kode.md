@@ -27,7 +27,7 @@ Semua tulisan di layar ada di `text/teks.json`. Isinya selalu sepasang: `["Indon
 5. [src/App.jsx](../src/App.jsx): memilih halaman.
 6. [src/pages/Land.jsx](../src/pages/Land.jsx): halaman Lahan.
 7. [src/logic/compare.js](../src/logic/compare.js): cara membandingkan paket.
-8. [src/logic/monitor.js](../src/logic/monitor.js): status dan siklus Pantau.
+8. [src/logic/monitor.js](../src/logic/monitor.js) dan [src/logic/rounds.js](../src/logic/rounds.js): status Pantau, hitungan empat minggu aman, dan kapan selesai.
 9. [src/logic/planSites.js](../src/logic/planSites.js): menyambungkan rencana ke Pantau.
 10. [src/logic/jobs.js](../src/logic/jobs.js): daftar kerja dan sisa air dari yang sudah terpasang.
 11. [src/logic/letter.js](../src/logic/letter.js): menyusun usulan.

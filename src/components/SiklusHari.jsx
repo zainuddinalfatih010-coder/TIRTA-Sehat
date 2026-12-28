@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { SITE_KINDS } from "../data/sites.js";
+import { formatDay } from "../logic/dates.js";
 import { bounce } from "../gambar/animator.js";
 import { getDays, getPicture } from "../gambar/assets.js";
 import { useAnimator } from "../gambar/useAnimator.js";
@@ -98,9 +99,10 @@ function drawCycle(context, { width, height, dt, time, still }, { asset, cycle }
 
 const start = () => ({ enter: 0, day: 0 });
 
-/** 28 gelembung untuk 28 hari, mengelilingi tempat yang dipantau. */
-export function SiklusHari({ kind, cycle, name }) {
-  const { t, fill } = useText();
+/** 28 gelembung untuk empat minggu, mengelilingi tempat yang dipantau. withDates: tanggal cek ditulis di bawah tiap minggu. */
+export function SiklusHari({ kind, cycle, name, withDates }) {
+  const { t, fill, locale } = useText();
+  const day = (date) => formatDay(date, locale, { day: "numeric", month: "short" });
   const { asset, failed } = useAsset(loadCycle, kind);
   const canvas = useAnimator(asset !== null, drawCycle, { asset, cycle }, start);
   const spots = useMemo(() => asset?.days.filter((day) => day.big) ?? [], [asset]);
@@ -112,12 +114,12 @@ export function SiklusHari({ kind, cycle, name }) {
       {spots.map((spot, index) => {
         const week = cycle.weeks[index];
         const [dx, dy] = LABELS[week.week];
-        return <span key={week.week} aria-hidden="true" className={`week week-${week.week} is-${week.state}`} style={{ left: `${spot.x * 100 + dx}%`, top: `${spot.y * 100 + dy}%` }}>{label(week)}</span>;
+        return <span key={week.week} aria-hidden="true" className={`week week-${week.week} is-${week.state}`} style={{ left: `${spot.x * 100 + dx}%`, top: `${spot.y * 100 + dy}%` }}>{label(week)}{withDates && week.date && <small>{day(week.date)}</small>}</span>;
       })}
       <div className={failed ? "fallback" : "sr-only"}>
         {failed && <p>{t.umum.gambarGagal}</p>}
         <ul aria-label={fill(t.pantau.siklus, { nama: name })}>
-          {cycle.weeks.map((week) => <li key={week.week}>{fill(t.pantau.minggu, { n: week.week })}: {t.pantau[`minggu_${week.state}`]}</li>)}
+          {cycle.weeks.map((week) => <li key={week.week}>{fill(t.pantau.minggu, { n: week.week })}: {t.pantau[`minggu_${week.state}`]}{week.date && `, ${day(week.date)}`}</li>)}
         </ul>
       </div>
     </div>

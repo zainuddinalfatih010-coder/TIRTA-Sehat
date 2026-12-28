@@ -4,6 +4,7 @@ import { isSample, sampleProject } from "./data/sample.js";
 import { toDay } from "./logic/dates.js";
 import { isFromPlan, isWaiting, linkPlan } from "./logic/planSites.js";
 import { newProject } from "./logic/project.js";
+import { nextNotes } from "./logic/rainNotes.js";
 import { workSteps } from "./logic/steps.js";
 import { Guide } from "./pages/Guide.jsx";
 import { Home } from "./pages/Home.jsx";
@@ -75,6 +76,10 @@ function Pages({ app }) {
     go("laporan");
   };
   const idsWhere = (test) => data.sites.filter((site) => test(site, data.projects)).map((site) => site.id);
+  const changeSteps = (next) => {
+    app.setSetting("steps", next);
+    app.setSetting("rainNotes", nextNotes(data.rainNotes, data.steps, next));
+  };
   // Tempat di Pantau bisa berasal dari rencana proyek lain, jadi proyeknya ikut dibuka.
   const openJobs = (site) => {
     app.setSetting("activeId", data.projects.find((other) => isFromPlan(site, [other])).id);
@@ -90,8 +95,8 @@ function Pages({ app }) {
         {page === "solusi" && <Solutions {...work} />}
         {page === "paket" && <Packages key={project.id} {...work} onPlan={choosePlan} />}
         {page === "laporan" && <Report key={project.id} {...work} isSample={isPlainSample(project)} onUpdate={(change) => app.changeProject(project.id, change)} reminder={data.reminder === true} onReminder={() => app.setSetting("reminder", true)} />}
-        {page === "pantau" && <Watch steps={steps} sites={data.sites} fromPlan={idsWhere(isFromPlan)} waiting={idsWhere(isWaiting)} onOpenJobs={openJobs} onSites={app.changeSites} onReminder={() => app.setSetting("reminder", true)} onToast={show} />}
-        {page === "panduan" && <Guide tab={tab} steps={data.steps} onSteps={(steps) => app.setSetting("steps", steps)} />}
+        {page === "pantau" && <Watch steps={steps} sites={data.sites} rainNotes={data.rainNotes} fromPlan={idsWhere(isFromPlan)} waiting={idsWhere(isWaiting)} onOpenJobs={openJobs} onSites={app.changeSites} onReminder={() => app.setSetting("reminder", true)} onToast={show} />}
+        {page === "panduan" && <Guide tab={tab} steps={data.steps} onSteps={changeSteps} />}
       </Shell>
     </TextProvider>
   );

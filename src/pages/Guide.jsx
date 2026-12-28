@@ -13,7 +13,7 @@ export function Guide({ tab, steps, onSteps }) {
   return (
     <section className="panel guide">
       <Segments className="guide-tabs" label={t.panduan.bagian} value={tab} onChange={(id) => go("panduan", id)} options={[{ id: "", label: t.panduan.siaga }, { id: "dasar", label: t.panduan.dasar }]} />
-      {tab === "dasar" ? <SafetyBasics /> : <RainSteps done={done} onDone={(next) => onSteps({ date: today, done: next })} />}
+      {tab === "dasar" ? <SafetyBasics /> : <RainSteps done={done} today={today} onDone={(next) => onSteps({ date: today, done: next })} />}
     </section>
   );
 }

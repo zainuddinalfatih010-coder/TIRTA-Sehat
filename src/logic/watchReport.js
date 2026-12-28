@@ -1,27 +1,39 @@
-import { formatDay, addDays } from "./dates.js";
-import { findingsText } from "./findings.js";
-import { siteStatus } from "./monitor.js";
-import { siteName } from "./sites.js";
 import { STATUS_KEYS } from "../data/sites.js";
+import { addDays, formatDay } from "./dates.js";
+import { findingsText } from "./findings.js";
+import { safeWeeks, statusOf, waitOf, weeklyResults } from "./rounds.js";
+import { siteName } from "./sites.js";
 
-/** Isi laporan Pantau Bebas Jentik untuk reportHtml. fromPlan berisi id tempat yang berasal dari rencana, waiting yang belum terpasang. */
-export function watchReport(sites, fromPlan, today, { t, fill, locale, language }, waiting = []) {
+/** Isi laporan Pantau Bebas Jentik untuk reportHtml. fromPlan berisi id tempat yang berasal dari rencana, waiting yang belum terpasang, rainNotes tanggal Siaga Hujan selesai. */
+export function watchReport({ sites, fromPlan, waiting = [], rainNotes = [], today }, { t, fill, locale, language }) {
+  const p = t.pantau;
   const date = (day) => formatDay(day, locale, { dateStyle: "long" });
+  const name = (site) => siteName(sites, site, t);
+  const result = (check) => (findingsText(check, t) || p.minggu_done).toLowerCase();
+
   const row = (site) => {
     const isLater = waiting.includes(site.id);
+    const status = isLater ? "waiting" : statusOf(site, today);
     const last = [...site.checks].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+    const next = status === "done" ? (site.stopped ? fill(p.berhentiSejak, { tanggal: date(site.stopped) }) : p.selesai) : isLater ? p.setelahPasang : date(addDays(today, waitOf(site, today) ?? 0));
     return [
-      fromPlan.includes(site.id) ? `${siteName(sites, site, t)} (${t.pantau.dariRencana.toLowerCase()})` : siteName(sites, site, t),
-      t.pantau[STATUS_KEYS[isLater ? "waiting" : siteStatus(site.checks, today)].long],
-      last ? `${date(last.date)}, ${(findingsText(last, t) || t.pantau.minggu_done).toLowerCase()}` : t.pantau.belumAda,
-      isLater ? t.pantau.setelahPasang : last ? date(addDays(last.date, 7)) : date(today),
+      fromPlan.includes(site.id) ? `${name(site)} (${p.dariRencana.toLowerCase()})` : name(site),
+      isLater || status === "done" ? p[STATUS_KEYS[status].long] : `${p[STATUS_KEYS[status].long]}, ${fill(p.hitungan, { n: safeWeeks(site) })}`,
+      last ? `${date(last.date)}, ${result(last)}` : p.belumAda,
+      next,
     ];
   };
+  const weeks = sites.flatMap((site) => weeklyResults(site).map(({ date: day, state, count, check }) => [name(site), date(day), check ? result(check) : p[`minggu_${state}`], String(count)]));
+
   return {
     language,
-    title: t.pantau.judulLaporan,
+    title: p.judulLaporan,
     subtitle: fill(t.laporan.dibuat, { tanggal: date(today) }),
-    blocks: [{ title: t.pantau.daftar, head: [t.pantau.namaTempat, t.paket.status, t.pantau.terakhir, t.pantau.berikut], rows: sites.map(row) }],
-    note: t.pantau.batas,
+    blocks: [
+      { title: p.daftar, head: [p.namaTempat, t.paket.status, p.terakhir, p.berikut], rows: sites.map(row) },
+      ...(weeks.length > 0 ? [{ title: p.tiapMinggu, head: [p.namaTempat, p.tanggal, p.hasil, p.mingguAman], rows: weeks, lines: [p.artiHitungan] }] : []),
+      ...(rainNotes.length > 0 ? [{ title: p.catatanSiaga, rows: rainNotes.map((day) => [date(day), p.siagaSelesai]) }] : []),
+    ],
+    note: p.batas,
   };
 }

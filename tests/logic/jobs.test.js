@@ -3,7 +3,7 @@ import { sampleProject } from "../../src/data/sample.js";
 import { waterBalance } from "../../src/logic/balance.js";
 import { installedIds, markInstalled, workList } from "../../src/logic/jobs.js";
 import { proposalLetter, whatsAppLink } from "../../src/logic/letter.js";
-import { byUrgency } from "../../src/logic/monitor.js";
+import { byUrgency } from "../../src/logic/rounds.js";
 import { isWaiting, linkPlan } from "../../src/logic/planSites.js";
 import { checkProject, newArea, newProject } from "../../src/logic/project.js";
 import { projectReport } from "../../src/logic/projectReport.js";
@@ -76,7 +76,7 @@ test("tempat di rencana menunggu sampai terpasang, tempat pengguna sendiri tidak
   expect(isWaiting(newSite("pot"), [project])).toBe(false);
   const pot = newSite("pot");
   expect(byUrgency([tank, pot], "2026-12-28", [tank.id])[0]).toBe(pot);
-  expect(reportHtml(watchReport([tank], [tank.id], "2026-12-28", tools, [tank.id]))).toContain("setelah dipasang");
+  expect(reportHtml(watchReport({ sites: [tank], fromPlan: [tank.id], waiting: [tank.id], today: "2026-12-28" }, tools))).toContain("setelah dipasang");
 });
 
 test("titik bukti sebanding dengan menitnya, dan laporan memuatnya", () => {

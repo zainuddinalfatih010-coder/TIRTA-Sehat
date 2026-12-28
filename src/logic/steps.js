@@ -1,7 +1,7 @@
 import { activeSolutions } from "./balance.js";
 import { installedIds } from "./jobs.js";
-import { siteStatus } from "./monitor.js";
 import { planIds } from "./plan.js";
+import { statusOf } from "./rounds.js";
 
 /**
  * Lima langkah kerja. done: langkahnya sudah beres. missing: yang harus dikerjakan dulu, atau null.
@@ -14,7 +14,7 @@ export function workSteps(project, sites, today) {
   const hasPlan = plan !== null;
   const allInstalled = hasPlan && installedIds(project).length === plan.length;
   const places = sites.filter((site) => site.plans?.includes(project.id));
-  const checked = places.length > 0 && places.every((site) => ["safe", "improving"].includes(siteStatus(site.checks, today)));
+  const checked = places.length > 0 && places.every((site) => ["safe", "improving", "done"].includes(statusOf(site, today)));
   const needLand = hasLand ? null : "lahan";
   const needSolution = needLand ?? (hasSolution ? null : "solusi");
   return [

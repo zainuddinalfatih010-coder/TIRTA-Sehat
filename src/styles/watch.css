@@ -18,17 +18,17 @@
 .site-card[aria-pressed=true] .is-risky .status-point { fill: var(--putih); }
 .site-card[aria-pressed=true] .is-due, .site-card[aria-pressed=true] .is-improving { color: var(--teal); }
 
-.watch-actions { width: 330px; margin: calc(34 * var(--u)) 0 0 8px; }
+.watch-actions { width: 330px; margin: calc(20 * var(--u)) 0 0 8px; }
 .watch-actions .main-button { width: 300px; min-height: 62px; }
 .answer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; animation: page-in 240ms var(--halus); }
 .answer p { width: 100%; font: 600 22px/1.3 Outfit, sans-serif; }
 .watch-actions .answer .main-button { flex: 1; width: auto; min-width: 0; justify-content: center; padding: 6px 16px; font-size: 19px; }
 .answer-back { display: grid; place-items: center; width: 54px; height: 54px; border: 1.25px solid var(--garis); border-radius: 50%; background: var(--lekuk); }
-.watch-reason { margin: 4px 0 0 36px; max-width: 280px; color: var(--aqua); font: var(--isi-teks); }
+.watch-reason { margin: 4px 0 0 1px; max-width: 330px; color: var(--aqua); font: var(--isi-teks); }
 .watch-plan { position: relative; z-index: 1; width: 310px; margin: 14px 0 18px 8px; color: var(--aqua); font: var(--kecil); }
 .watch-plan strong { display: block; color: var(--putih); font-weight: 600; }
 .main-button.outline { border: 1.75px solid var(--aksi); background: var(--lekuk); color: var(--putih); }
-.watch-links { display: grid; justify-items: start; margin-top: 14px; color: var(--aqua); }
+.watch-links { display: grid; justify-items: start; margin-top: 8px; color: var(--aqua); }
 .watch-links button { display: flex; align-items: center; gap: 20px; min-height: 44px; }
 
 .cycle { position: absolute; left: var(--cx); top: var(--cy); width: calc(1130 * var(--u)); aspect-ratio: 1650 / 1100; transform: translate(-50%, -50%); }
@@ -109,3 +109,46 @@
 /* Judul selalu di bawah langkah kerja dan kalimat arahnya. */
 @media (min-width: 760px) { .watch { padding-top: max(134 * var(--u), 124px); } }
 @media (max-width: 759px) { .watch > .headline { padding-top: 8px; } }
+
+/* Kemajuan empat minggu aman, dan laporan PDF. Di HP keduanya sebaris di bawah status. */
+.watch-progress { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.safe-weeks { display: flex; align-items: center; gap: 10px; color: var(--aqua); font: 500 17px/1.3 Outfit, sans-serif; white-space: nowrap; }
+.safe-weeks span { display: flex; gap: 4px; }
+.safe-weeks i { width: 10px; height: 10px; border: 1.5px solid var(--aqua); border-radius: 50%; }
+.safe-weeks .is-safe { border-color: var(--aman); background: var(--aman); }
+.status-icon.is-done { color: var(--aman); }
+.site-card[aria-pressed=true] .status-icon.is-done { color: var(--teal); }
+.site-card[aria-pressed=true] .status-icon.is-done .status-mark { stroke: var(--putih); }
+.week small { display: block; color: var(--aqua); font: 500 0.82em/1.2 Outfit, sans-serif; text-align: center; }
+@media (min-width: 760px) {
+  .watch-progress { margin: 6px 0 0 1px; }
+  .watch-links { grid-template-columns: auto auto; justify-content: start; column-gap: 22px; }
+  .watch-links button:not(.watch-pdf, .watch-html) { grid-column: 1 / -1; grid-row: 2; }
+  .watch-pdf { color: var(--putih); font-weight: 600; }
+  .watch-html { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (max-width: 759px) {
+  .watch { --fixed: 402px; }
+  .watch:has(.watch-reason) { --fixed: 444px; }
+  .watch-progress { min-height: 40px; margin-top: 4px; }
+  .watch > .headline { width: auto; }
+  .safe-weeks { font-size: 15px; }
+  .watch-pdf { position: relative; display: flex; align-items: center; gap: 7px; min-height: 38px; margin-left: auto; padding: 4px 14px; border: 1.25px solid var(--garis); border-radius: var(--r-pil); background: var(--lekuk); color: var(--putih); font: 600 14.5px/1.2 Outfit, sans-serif; white-space: nowrap; }
+  .watch-pdf::after { content: ""; position: absolute; inset: -4px 0; }
+}
+@media (max-width: 359px) { .safe-weeks { gap: 7px; font-size: 14px; } .safe-weeks i { width: 8px; height: 8px; } .safe-weeks span { gap: 3px; } .watch-pdf { padding-inline: 11px; font-size: 13.5px; } }
+@media (max-width: 379px) { .safe-weeks span { display: none; } }
+@media (max-width: 759px) {
+  .week-1:has(small) { transform: translate(-50%, -12%); }
+  .week-3:has(small) { transform: translate(-32%, -92%); }
+  .week-4:has(small) { transform: translate(-42%, -118%); }
+}
+@media (min-width: 760px) and (max-width: 1080px) {
+  .watch-actions { width: 244px; }
+  .watch-actions .main-button { width: 234px; padding: 6px 18px 6px 22px; font-size: 18px; }
+  .watch-links { column-gap: 14px; }
+  .watch-html, .watch-pdf { white-space: nowrap; }
+  .watch-reason { max-width: 226px; }
+  .watch-actions .answer { gap: 8px; }
+  .watch-actions .answer .main-button { padding: 6px 8px; font-size: 16px; }
+}

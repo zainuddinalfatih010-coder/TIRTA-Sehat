@@ -16,7 +16,7 @@ Setelah hujan, orang tahu halamannya tergenang, tetapi jarang tahu **berapa lite
 
 | Halaman | Isinya |
 | --- | --- |
-| Beranda | Planet dari bahan lahanmu, penggeser hujan 0 sampai 100 mm, dan daftar proyek |
+| Beranda | Planet dari bahan lahanmu, penggeser hujan 0 sampai 100 mm, "Hitung lahanku", dan lahan contoh |
 | Lahan | Zona menurut permukaannya, luas dan koefisien C, limpasan tiap zona |
 | Solusi | Tangki, sumur resapan, rain garden, dan biopori, dengan batas biaya dan lahan |
 | Paket | Semua gabungan solusi dibandingkan menurut biaya, lahan, dan sisa air |

@@ -1,4 +1,5 @@
 .watch { --cx: 63.6%; --cy: 43%; padding: calc(134 * var(--u)) 48px 14px; }
+.watch > .work-steps { z-index: 2; }
 .watch.is-empty { justify-content: center; align-items: start; gap: 24px; padding-left: 56px; }
 .watch.is-empty .main-button { width: 260px; }
 .watch > .headline, .site-cards { position: relative; z-index: 1; }
@@ -56,8 +57,9 @@
 
 @media (min-width: 760px) {
   .watch { min-height: min(768px, max(600px, 100dvh - 132px)); }
+  .watch > .work-steps { position: absolute; left: 28px; top: 28px; }
 }
-@media (min-width: 760px) and (max-height: 760px) { .watch { padding-top: 60px; } .watch-actions { margin-top: 18px; } .watch-links { margin-top: 4px; } }
+@media (min-width: 760px) and (max-height: 760px) { .watch { padding-top: 116px; } .watch-actions { margin-top: 18px; } .watch-links { margin-top: 4px; } }
 @media (max-width: 1080px) and (min-width: 760px) { .watch { --cx: 69%; --cy: 51%; } .watch-links button { gap: 10px; } .site-cards li { flex-basis: 190px; } .site-card { grid-template-columns: 64px minmax(0, 1fr); padding: 8px; } .site-card img { max-width: 60px; } .site-card strong { font-size: 17px; } .week { font-size: 15px; } .week.is-now { font-size: 16px; } }
 
 @media (min-width: 760px) { .is-many .only-wide { display: none; } .is-many .only-narrow { display: inline; } }
@@ -109,3 +111,6 @@
 @media (max-width: 379px) { .watch-actions .main-button { justify-content: center; padding: 6px 12px; } .watch-actions .main-button .icon { display: none; } }
 @media (min-width: 760px) and (max-width: 1080px) { .site-card { column-gap: 8px; } .site-card > span { gap: 4px; font-size: 14px; } .site-card .status-icon { width: 18px; height: 18px; } }
 @media (max-width: 359px) { .site-card { padding-inline: 0; } .site-card > span { font-size: 12px; } .site-card strong { font-size: 13.5px; } }
+/* Judul selalu di bawah langkah kerja dan kalimat arahnya. */
+@media (min-width: 760px) { .watch { padding-top: max(134 * var(--u), 124px); } }
+@media (max-width: 759px) { .watch > .headline { padding-top: 8px; } }

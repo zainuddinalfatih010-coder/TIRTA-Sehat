@@ -59,7 +59,22 @@
   .materials { position: relative; left: auto; bottom: auto; justify-content: space-between; gap: 0; padding: 0 16px; transform: none; }
   .materials button { width: 48px; height: 48px; }
   .home-control { display: contents; }
+  .home .quiet-button { margin: 2px auto -10px; }
   .home .rain-slider { padding: 0 20px; margin: 4px 0 12px; }
   .projects { padding: 32px 10px 24px; }
 }
 @media (min-width: 760px) and (max-width: 1080px) { .materials { left: auto; right: 24px; gap: 4px; transform: none; } .materials button { width: 48px; height: 48px; } }
+/* HP pendek: contoh di samping tombol utama, supaya planet dan penggeser tetap muat. */
+@media (max-width: 759px) and (max-height: 740px) {
+  .home .sticky-action { display: flex; align-items: center; gap: 4px; }
+  .home .main-button { flex: 1; padding: 6px 18px 6px 22px; gap: 8px; white-space: nowrap; }
+  .home .quiet-button { flex: 0 1 auto; margin: 0; padding: 0 8px; line-height: 1.25; }
+}
+@media (max-width: 379px) and (max-height: 740px) { .home .main-button { justify-content: center; padding: 6px 12px; } .home .main-button .icon { display: none; } }
+/* Laptop pendek: contoh di samping tombol utama, supaya kotaknya tidak menyentuh label di atasnya. */
+@media (min-width: 1081px) and (max-height: 800px) {
+  .home .sticky-action { display: flex; align-items: center; }
+  .home .main-button { flex: 1; padding: 6px 18px 6px 22px; gap: 8px; white-space: nowrap; }
+  .home .quiet-button { flex: none; margin: 0; padding: 0 8px 0 12px; font-size: 16px; }
+}
+@media (min-width: 1081px) and (max-width: 1320px) and (min-height: 680px) and (max-height: 760px) { .rest-pill { top: 57%; } }

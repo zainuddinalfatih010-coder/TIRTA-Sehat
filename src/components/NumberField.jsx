@@ -6,7 +6,7 @@ import { readNumber } from "../logic/numbers.js";
  * pesannya tampil di bawah, dan hitungan tetap memakai nilai sah terakhir.
  * check(angka) menjawab pesan salah, atau null kalau boleh. emptyValue dipakai kalau isian boleh kosong.
  */
-export function NumberField({ label, value, format = String, unit, check, onChange, emptyValue, invalid, action }) {
+export function NumberField({ label, value, format = String, unit, check, onChange, emptyValue, invalid, action, placeholder }) {
   const [text, setText] = useState(null);
   const id = useId();
 
@@ -27,7 +27,7 @@ export function NumberField({ label, value, format = String, unit, check, onChan
       <div className={`paper-field ${problem ? "wrong" : ""}`}>
         <div className="field-top"><label htmlFor={id}>{label}</label>{action}</div>
         <div className="field-value">
-          <input id={id} inputMode="decimal" autoComplete="off" value={text ?? (value === emptyValue ? "" : format(value))} aria-invalid={problem !== null} aria-describedby={`${id}-error`}
+          <input id={id} placeholder={placeholder} inputMode="decimal" autoComplete="off" value={text ?? (value === emptyValue ? "" : format(value))} aria-invalid={problem !== null} aria-describedby={`${id}-error`}
             onFocus={(event) => event.target.select()} onChange={(event) => type(event.target.value)} onBlur={() => { if (!problem) setText(null); }} />
           {unit && <span>{unit}</span>}
         </div>

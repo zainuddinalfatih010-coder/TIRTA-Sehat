@@ -16,6 +16,24 @@
 .paper .segments { background: var(--kertas-isi); color: var(--tinta); }
 .paper .segments [aria-selected=true] { background: var(--teal); color: var(--putih); }
 
+
+/* Lima langkah kerja: angka untuk yang belum, centang untuk yang beres, garis putus untuk yang masih menunggu. */
+.step { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.step i { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--aqua); border-radius: 50%; font: 600 14px/1 Outfit, sans-serif; }
+.step.is-done i { border-color: var(--aman); background: var(--aman); color: var(--tinta); }
+.step.is-waiting i { border-style: dashed; }
+[aria-selected=true] > .step { font-weight: 600; }
+[aria-selected=true] > .step i { border: 0; background: var(--teal); color: var(--putih); }
+.step-hint { color: var(--putih); font: var(--kecil); }
+.quiet-button { display: block; min-height: 44px; margin: 4px auto -6px; padding: 0 16px; color: var(--putih); font-weight: 500; text-decoration: underline; text-decoration-color: var(--aqua); text-underline-offset: 4px; }
+@media (min-width: 760px) {
+  .work-steps { position: relative; z-index: 2; width: max-content; }
+  .work-tabs button { padding: 0 16px 0 12px; }
+  /* Kalimat arah tidak ikut memakan tinggi, supaya gambar di bawahnya tetap di tempatnya. */
+  .step-hint { position: absolute; left: 16px; top: calc(100% + 7px); white-space: nowrap; }
+}
+@media (min-width: 760px) and (max-width: 1279px) { .work-tabs { font-size: 15.5px; } .work-tabs button { padding: 0 11px 0 8px; } .step { gap: 6px; } .step i { width: 22px; height: 22px; } }
+
 .pill { display: flex; align-items: baseline; gap: 12px; width: max-content; padding: 0 22px; border: 1.25px solid var(--garis); border-radius: var(--r-pil); background: var(--lekuk); color: var(--aqua); font: 500 17px/51px Outfit, sans-serif; }
 .pill strong { color: var(--putih); font-size: 21px; }
 
@@ -66,8 +84,11 @@
   .headline.medium .headline-unit { font-size: 18px; }
   .segments { font-size: 15.5px; }
   .segments button { padding: 0 14px; }
-  .work-tabs { width: 100%; }
-  .work-tabs button { flex: 1 1 auto; padding: 0 6px; }
+  .work-tabs { width: 100%; border-radius: 28px; }
+  .work-tabs button { flex: 1 1 auto; min-height: 52px; padding: 0 2px; border-radius: 24px; }
+  .step { flex-direction: column; gap: 3px; font-size: clamp(12.5px, 3.6vw, 14.5px); }
+  .step i { width: 20px; height: 20px; font-size: 13px; }
+  .step-hint { padding: 7px 6px 0; }
   .pill { padding: 0 18px; gap: 10px; font: 500 15.5px/40px Outfit, sans-serif; }
   .pill strong { font-size: 18px; }
   .planet { width: calc(506 * var(--u)); }
@@ -78,3 +99,4 @@
 .print-frame { position: fixed; right: 0; bottom: 0; width: 1px; height: 1px; border: 0; visibility: hidden; }
 .only-narrow { display: none; }
 @media (max-width: 759px) { .only-wide { display: none; } .only-narrow { display: inline; } }
+@media (max-width: 379px) { .main-button { padding: 6px 20px 6px 24px; gap: 12px; font-size: 17.5px; } }

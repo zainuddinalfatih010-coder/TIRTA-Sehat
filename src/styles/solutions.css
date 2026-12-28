@@ -30,7 +30,7 @@
 
 @media (min-width: 760px) {
   .solutions { display: grid; min-height: min(768px, max(560px, 100dvh - 132px)); padding: 28px 28px 24px; grid-template: "tabs rain" auto "head items" 1fr "block items" auto "note items" auto / minmax(300px, 400px) minmax(0, 1fr); }
-  .solutions > .work-tabs { grid-area: tabs; }
+  .solutions > .work-steps { grid-area: tabs; }
   .solutions > .rain-picker { grid-area: rain; justify-self: end; }
   .solutions > .headline { grid-area: head; padding: calc(64 * var(--u)) 0 24px 28px; }
   .solution-block { grid-area: block; margin-left: 28px; padding: 26px 11px 11px; border: 1.25px solid var(--garis); border-radius: var(--r-blok); background: var(--blok); }
@@ -52,13 +52,14 @@
   .stepper output { font-size: 20px; white-space: nowrap; }
 }
 @media (min-width: 760px) and (max-width: 1080px) {
-  .solutions { grid-template: "tabs rain" auto "head block" auto "note block" auto "items items" 1fr / 1fr 1fr; }
-  .solutions > .headline { padding: 28px 0 12px 8px; }
+  .solutions { grid-template: "tabs tabs" auto "head block" auto "rain block" auto "note block" auto "items items" 1fr / 1fr 1fr; }
+  .solutions > .headline { padding: 44px 0 12px 8px; }
+  .solutions > .rain-picker { justify-self: start; margin: 0 0 14px 4px; }
   .solution-note { padding-left: 8px; }
-  .solution-block { margin-top: 24px; }
+  .solution-block { margin-top: 44px; }
   .solution-items { padding: 32px 0 24px; }
 }
-@media (min-width: 1081px) and (max-height: 760px) { .solutions > .headline { padding-top: 28px; } .limits { gap: 14px; } .solution-block .sticky-action { margin-top: 18px; } .solution-items { padding-bottom: 24px; } }
+@media (min-width: 1081px) and (max-height: 760px) { .solutions > .headline { padding-top: 40px; } .limits { gap: 14px; } .solution-block .sticky-action { margin-top: 18px; } .solution-items { padding-bottom: 24px; } }
 
 @media (max-width: 759px) {
   .solutions { --cx: 50%; --cy: 55%; }

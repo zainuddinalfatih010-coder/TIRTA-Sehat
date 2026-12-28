@@ -65,5 +65,5 @@ export function useAppData() {
   }, []);
 
   const project = data?.projects.find((other) => other.id === data.activeId) ?? draft;
-  return { data, project, isDraft: project === draft, saved, setSetting, setProject, changeProject, changeSites, removeProject, openDraft };
+  return { data, project, saved, setSetting, setProject, changeProject, changeSites, removeProject, openDraft };
 }

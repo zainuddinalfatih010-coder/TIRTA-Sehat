@@ -111,7 +111,7 @@ Status dihitung dari hasil cek, bukan dipilih pengguna:
 | Aman | Aman selama empat minggu ini |
 | Selesai | Empat minggu aman sudah tercapai, atau pengguna sudah berhenti memantau |
 
-Hasil cek dicatat dengan menjawab Ya atau Tidak: ada jentik, masih ada genangan, dan untuk tangki juga tutupnya rapat. Yang ditemukan ditulis di bawah status dan di laporan. Catatan lama yang hanya berisi jentik tetap berlaku.
+Hasil cek dicatat dengan menjawab Ya atau Tidak: masih ada genangan, ada jentik, dan untuk tangki juga tutupnya rapat. Yang ditemukan ditulis di bawah status dan di laporan. Catatan lama yang hanya berisi jentik tetap berlaku.
 
 "Jadikan rencana" ikut mengisi Pantau: tiap solusi menjadi tempat pantauan kalau jenisnya belum ada, dan tempat yang sudah ada ditandai "Dari rencana". Yang belum terpasang berstatus Belum dipasang dan belum diminta dicek. Tempat yang ditambah, dinamai, atau pernah dicek pengguna dianggap sudah ada. Kalau rencananya diganti, yang dibuang hanya tempat buatan rencana yang belum pernah dicek.
 
@@ -122,9 +122,13 @@ Pantauan punya akhir, dihitung di `logic/rounds.js`:
 - **Sudah kering di minggu ke-2 atau ke-3** tetap dicek, karena telur menjadi nyamuk dewasa dalam sekitar 7 sampai 10 hari (CDC).
 - Setelah selesai, pengguna memilih berhenti atau lanjut. Tempat yang berhenti tetap ada di daftar dan laporan, dan bisa dipantau lagi dari 0.
 
-**Siaga Hujan** yang keempat langkahnya selesai disimpan sebagai catatan bertanggal, lalu mengarah ke Pantau. Catatannya masuk laporan Pantau, bersama hasil tiap minggu. Laporannya bisa diunduh sebagai PDF atau HTML.
+Tiap minggu ditulis dengan rentang tanggalnya, persis seperti hitungannya: Minggu 1 mulai di hari cek aman pertama, dan cek berikutnya boleh sehari lebih awal dari 7 hari. Minggu berikutnya baru menyala saat rentangnya mulai. Cek lagi di minggu yang sama hanya mengubah hasil, jadi minggunya tidak bisa maju dengan mengetuk berkali-kali. Kalau ada temuan, hitungannya kembali ke Minggu 1.
 
-Pengingat berupa berkas kalender mingguan (.ics), karena web tanpa server tidak bisa mengirim notifikasi sendiri.
+Status "Perlu Cek" berarti belum diketahui aman atau tidak. Kalimat di bawahnya menyebut alasannya: telur menjadi nyamuk dalam sekitar 7 sampai 10 hari.
+
+Tiap langkah **Siaga Hujan** dijawab Aman atau Ada masalah. Setelah keempatnya dijawab, layarnya menulis yang harus dikerjakan, hasilnya disimpan sebagai catatan bertanggal, lalu mengarah ke Pantau. Catatannya masuk laporan Pantau, bersama hasil tiap minggu. Laporannya bisa diunduh sebagai PDF atau HTML.
+
+Pengingat dipasang untuk tiap tempat (`logic/reminders.js`). Web tanpa server tidak bisa mengirim notifikasi saat ditutup, jadi pengingatnya muncul saat TIRTA dibuka: pesan di Beranda dan tanda di menu Pantau. Setelah dicek, pengingatnya pindah ke jadwal berikutnya.
 
 ## 7. Kode
 

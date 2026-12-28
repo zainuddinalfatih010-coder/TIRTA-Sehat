@@ -1,32 +1,43 @@
-// Mode offline. Selalu mencoba versi terbaru dulu, dan memakai simpanan hanya kalau internet mati.
-const CACHE = "tirta-sehat";
+// Mode luring. Daftar berkas dan nomor versinya diisi oleh vite.config.js saat build.
+const VERSION = "dev";
+const FILES = [];
+const PREFIX = "tirta-sehat";
+const CACHE = `${PREFIX}-${VERSION}`;
+const PATIENCE = 2000;
 
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: "reload" })))));
+});
 
-/** Menyimpan berkas yang sudah dimuat halaman, supaya langsung bisa offline sejak kunjungan pertama. */
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter((name) => name.startsWith(PREFIX) && name !== CACHE).map((name) => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+// Versi baru menunggu sampai pengguna menekan Muat ulang.
 self.addEventListener("message", (event) => {
-  const { scope } = self.registration;
-  const files = event.data.filter((url) => url.startsWith(scope));
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([scope, ...new Set(files)])));
+  if (event.data === "update") self.skipWaiting();
 });
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  // Prakiraan cuaca punya simpanan sendiri di logic/forecast.js.
   if (request.method !== "GET" || !request.url.startsWith(self.registration.scope)) return;
-  event.respondWith(latestOrSaved(request));
+  event.respondWith(request.mode === "navigate" ? pageFirst(request) : savedFirst(request));
 });
 
-async function latestOrSaved(request) {
-  const cache = await caches.open(CACHE);
-  try {
-    const response = await fetch(request);
-    if (response.ok) await cache.put(request, response.clone());
-    return response;
-  } catch (error) {
-    const saved = await cache.match(request, { ignoreSearch: true, ignoreVary: true });
-    if (saved) return saved;
-    throw error;
-  }
+/** Halaman: jaringan dulu, tetapi paling lama 2 detik kalau simpanannya ada. */
+async function pageFirst(request) {
+  const saved = await caches.match("./", { cacheName: CACHE });
+  const network = fetch(request).then((response) => (response.ok || !saved ? response : saved));
+  if (!saved) return network;
+  const wait = new Promise((resolve) => { setTimeout(resolve, PATIENCE, saved); });
+  return Promise.race([network.catch(() => saved), wait]);
+}
+
+/** Gambar, huruf, dan kode: simpanan dulu. */
+async function savedFirst(request) {
+  return (await caches.match(request, { cacheName: CACHE, ignoreVary: true })) ?? fetch(request);
 }

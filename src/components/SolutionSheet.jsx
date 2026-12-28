@@ -1,6 +1,7 @@
 import { SOLUTION_DEFAULTS } from "../data/projectDefaults.js";
 import { SOLUTIONS } from "../data/solutions.js";
 import { UNIT_CAPACITY } from "../logic/formulas.js";
+import { readRupiah } from "../logic/numbers.js";
 import { MAX_COUNT, MAX_NUMBER } from "../logic/project.js";
 import { useText } from "../text/useText.js";
 import { NumberField } from "./NumberField.jsx";
@@ -17,7 +18,8 @@ export function SolutionSheet({ id, project, onChange, onClose }) {
 
   const field = (key, label, value, change, max = MOST[key] ?? MAX_NUMBER) => {
     const problem = key in MOST || max !== MAX_NUMBER ? fill(t.umum.salahAngkaMaks, { maks: number(max) }) : t.umum.salahAngka;
-    return <NumberField key={key} label={label} value={value} format={(shown) => number(shown, 3)} invalid={problem} check={(typed) => (typed > max ? problem : null)} onChange={change} />;
+    const rupiah = key === "price" ? { read: readRupiah, invalid: t.umum.salahRupiah } : {};
+    return <NumberField key={key} label={label} value={value} format={(shown) => number(shown, 3)} invalid={problem} check={(typed) => (typed > max ? fill(t.umum.salahAngkaMaks, { maks: number(max) }) : null)} onChange={change} {...rupiah} />;
   };
 
   return (

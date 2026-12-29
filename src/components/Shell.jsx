@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { DockSlot } from "../state/dockSlot.js";
 import { useText } from "../text/useText.js";
 import { Dock } from "./Dock.jsx";
-import { Drop, Icon } from "./Icon.jsx";
+import { Icon } from "./Icon.jsx";
 import { Toast } from "./Toast.jsx";
 
 const MENU = [["beranda", "planet"], ["pantau", "calendar"], ["panduan", "boot"]];
@@ -45,7 +45,7 @@ export function Shell({ page, language, onLanguage, notice, isWarning, noticeAct
     <DockSlot value={slot}>
       <button type="button" className="skip" onClick={() => main.current.focus()}>{t.umum.lompat}</button>
       <header className="top">
-        <a className="logo" href="#beranda"><Drop /><span>TIRTA</span></a>
+        <a className="logo" href="#beranda"><img src="./logo.svg" alt="" width="38" height="45" /><span>TIRTA</span></a>
         <Menu page={page} alert={alert} />
         <button type="button" className="language" aria-label={t.umum.gantiBahasa} lang={language === "id" ? "id" : "en"} onClick={() => onLanguage(language === "id" ? "en" : "id")}>
           {language === "id" ? "ID" : "EN"}

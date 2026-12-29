@@ -155,6 +155,7 @@ for (const [width, height] of SIZES) {
       await visit(page, "laporan");
       await expect(page.locator(MAIN)).toBeInViewport({ ratio: 1 });
       await page.locator(".report-files .soft-button").first().click();
+      await page.getByRole("dialog").getByRole("radiogroup").first().getByRole("radio").last().click();
       await fits(`usulan ${language}`);
       await page.keyboard.press("Escape");
       await visit(page, "laporan-bukti");

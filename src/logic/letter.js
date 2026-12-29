@@ -5,11 +5,18 @@ import { totalSize } from "./numbers.js";
 import { hasSamplePrice, planIds } from "./plan.js";
 import { solutionSize } from "./solutionNames.js";
 
-export const READERS = ["sekolah", "rt"];
+export const READERS = ["sekolah", "rt", "lain"];
 export const REQUESTS = ["izin", "dana"];
 
-/** Usulan yang siap dikirim. reader: untuk siapa. request: yang diminta. isSample: masih memakai lahan contoh. */
-export function proposalLetter({ project, name, isSample, reader, request }, tools) {
+/** Baris salam. who: nama atau jabatan yang diketik pengguna kalau penerimanya "lain". */
+export function greeting({ reader, who = "" }, { t, fill }) {
+  const { salam } = t.usulan;
+  if (reader !== "lain") return salam[reader];
+  return who.trim() ? fill(salam.lain, { penerima: who.trim() }) : salam.kosong;
+}
+
+/** Usulan yang siap dikirim. reader dan who: untuk siapa. request: yang diminta. isSample: masih memakai lahan contoh. */
+export function proposalLetter({ project, name, isSample, reader, who, request }, tools) {
   const { t, fill, number, litres } = tools;
   const u = t.usulan;
   const ids = planIds(project);
@@ -26,7 +33,7 @@ export function proposalLetter({ project, name, isSample, reader, request }, too
 
   return [
     isSample && u.tandaContoh,
-    u.salam[reader],
+    greeting({ reader, who }, tools),
     fill(u.masalah, { nama: name, luas: number(totalSize(project.areas), 2), mm: number(project.rain.mm, 1), liter: litres(runoff) }),
     [u.rencana, ...ids.map(line)].join("\n"),
     [

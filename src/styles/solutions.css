@@ -34,7 +34,7 @@
 @media (min-width: 760px) {
   .solutions { display: grid; min-height: min(768px, max(560px, 100dvh - 132px)); padding: 28px 28px 24px; grid-template: "tabs rain" auto "head items" 1fr "block items" auto "note items" auto / minmax(300px, 400px) minmax(0, 1fr); }
   .solutions > .work-steps { grid-area: tabs; }
-  .solutions > .rain-picker { grid-area: rain; justify-self: end; }
+  .solutions > .rain-picker { grid-area: rain; place-self: start end; }
   .solutions > .headline { grid-area: head; padding: calc(64 * var(--u)) 0 24px 28px; }
   .solution-block { grid-area: block; margin-left: 28px; padding: 26px 11px 11px; border: 1.25px solid var(--garis); border-radius: var(--r-blok); background: var(--blok); }
   .limits { width: calc(100% - 38px); margin: 0 19px; }
@@ -67,7 +67,7 @@
 @media (min-width: 1081px) and (max-height: 760px) { .solutions > .headline { padding-top: 40px; } .limits { gap: 14px; } .solution-block .sticky-action { margin-top: 18px; } .solution-items { padding-bottom: 24px; } }
 
 @media (max-width: 759px) {
-  .solutions { --cx: 50%; --cy: 55%; --card: clamp(150px, (var(--room) - 377px) / 2, 174px); }
+  .solutions { --cx: 50%; --cy: 55%; --card: clamp(182px, (var(--room) - 377px) / 2, 190px); }
   .solutions > .headline { padding: 14px 6px 6px; }
   .solutions > .headline .big-number { margin-block: 0; }
   .solutions > .rain-picker { order: 1; margin: 2px 0 12px; }
@@ -82,10 +82,13 @@
   .solution { position: relative; min-height: var(--card); border: 1.25px solid var(--garis); border-radius: 28px; background: rgba(6, 58, 57, 0.45); }
   .solution-open { position: absolute; inset: 0; align-content: end; justify-items: start; padding: 0 0 14px 16px; border-radius: 28px; font: var(--kecil); text-align: left; }
   .solution-open strong { font-size: 15.5px; }
-  .solution-open img { max-width: calc(100% - 52px); height: calc(var(--card) - 70px); object-fit: contain; margin: 0 0 8px; justify-self: start; }
-  .stepper { position: absolute; top: 0; right: 0; flex-direction: column-reverse; height: 122px; width: 46px; border: 0; background: none; pointer-events: none; font: 600 14.5px/1 Outfit, sans-serif; }
+  .solution-open img { max-width: calc(100% - 72px); height: calc(var(--card) - 76px); object-fit: contain; margin: 0 0 8px; justify-self: start; }
+  /* Berjarak sama dari tepi atas dan kanan kartu, dan selesai di atas nama solusinya. */
+  .stepper { position: absolute; top: 10px; right: 10px; flex-direction: column-reverse; height: 112px; width: 44px; border: 0; background: none; pointer-events: none; font: 600 14.5px/1 Outfit, sans-serif; }
   .stepper button { pointer-events: auto; transform: none; }
+  .stepper output { font-size: 13.5px; white-space: nowrap; }
   .solution-note { order: 3; padding: 18px 6px 0; }
 }
 .solutions.is-empty { display: flex; gap: 40px; }
 .solutions.is-empty .empty h1, .empty-title { font: var(--judul-kartu); }
+@media (min-width: 1081px) and (max-width: 1180px) { .stepper { width: 100%; padding: 0 2px; } .stepper output { font-size: 15px; } }

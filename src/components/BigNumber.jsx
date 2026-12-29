@@ -24,7 +24,7 @@ export function BigNumber({ value, format, className = "" }) {
   }, [value, still]);
 
   return (
-    <span className={`big-number ${className}`} style={{ "--chars": format(value).length }}>
+    <span className={`big-number ${format(value).length > 7 ? "is-long" : ""} ${className}`} style={{ "--chars": format(value).length }}>
       <span aria-hidden="true">{format(still ? value : shown)}</span>
       <span className="sr-only">{format(value)}</span>
     </span>

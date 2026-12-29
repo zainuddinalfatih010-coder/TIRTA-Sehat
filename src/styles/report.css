@@ -147,3 +147,6 @@
 @media (max-width: 359px) { .report-card .segments { font-size: 14.5px; } .report-card .segments button { padding: 0 8px; } }
 @media (min-width: 760px) { .is-work .headline-label { max-width: 12.5em; } }
 @media (min-width: 760px) and (max-width: 1080px) { .is-work > .headline.medium .headline-unit { max-width: 8em; font-size: 20px; } }
+/* HP tersempit: air yang ditahan pindah ke bawah nama solusinya. */
+@media (max-width: 379px) { .job { grid-template-columns: minmax(0, 1fr); } .job-held { justify-self: start; } }
+@media (min-width: 760px) and (max-width: 1080px) { .report-note { max-width: 32%; } }

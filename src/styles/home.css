@@ -38,7 +38,7 @@
 @media (max-height: 760px) { .rest-pill { top: 53%; } }
 
 /* Pengguna yang kembali: proyek terakhir, yang perlu dipantau, lalu tombol melanjutkan. */
-.continue-card { display: grid; gap: 4px; padding: 0 16px; color: var(--aqua); font: var(--kecil); }
+.continue-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 0 16px; color: var(--aqua); font: var(--kecil); }
 .continue-card p:first-child { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; min-width: 0; }
 .continue-card strong { overflow: hidden; max-width: 100%; color: var(--putih); font: 600 21px/1.3 Outfit, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
 .saved-mark { display: flex; align-items: center; gap: 6px; }
@@ -51,7 +51,7 @@
 .projects { padding: 48px 20px 40px; }
 .projects h2 { font: var(--judul-kartu); margin-bottom: 14px; }
 .projects ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; margin: 14px 0 20px; }
-.projects li { display: flex; align-items: center; padding-right: 14px; border-radius: var(--r-kotak); background: var(--kertas); }
+.projects li { display: flex; min-width: 0; align-items: center; padding-right: 14px; border-radius: var(--r-kotak); background: var(--kertas); }
 .project-open { flex: 1; min-width: 0; min-height: 84px; padding: 14px 8px 14px 22px; text-align: left; }
 .project-open strong { display: block; overflow: hidden; font-size: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .project-open span { color: var(--tinta-redup); font: var(--kecil); }
@@ -75,6 +75,8 @@
 .projects .soft-button { background: var(--kertas); }
 .projects .field-error { margin-top: 12px; }
 
+/* Nama proyek yang panjang turun baris sebelum mengenai label di planet. */
+@media (min-width: 760px) { .home > .headline .headline-label { max-width: 330px; } }
 @media (max-width: 1080px) and (min-width: 760px) { .home { padding-inline: 32px; } .home-control { width: 330px; } .rest-pill, .rest { display: none; } }
 @media (max-width: 759px) {
   /* Dok menutup layar pertama tepat di bawah tulisan contoh. Daftar proyek menyambung di bawahnya. */
@@ -100,7 +102,7 @@
 /* Laptop pendek: contoh di samping tombol utama, supaya kotaknya tidak menyentuh label di atasnya. */
 @media (min-width: 1081px) and (max-height: 800px) {
   .home .sticky-action { display: flex; align-items: center; }
-  .home .main-button { flex: 1; padding: 6px 18px 6px 22px; gap: 8px; white-space: nowrap; }
-  .home .quiet-button { flex: none; margin: 0; padding: 0 8px 0 12px; font-size: 16px; }
+  .home .main-button { flex: 1; min-width: 0; padding: 6px 14px 6px 18px; gap: 6px; font-size: 18px; white-space: nowrap; }
+  .home .quiet-button { flex: none; margin: 0; padding: 0 6px 0 10px; font-size: 15px; }
 }
 @media (min-width: 1081px) and (max-width: 1320px) and (min-height: 680px) and (max-height: 760px) { .rest-pill { top: 57%; } }

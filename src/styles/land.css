@@ -34,7 +34,7 @@
 .columns ul { position: relative; display: flex; align-items: flex-end; }
 .columns li { flex: 0 0 var(--slot); scroll-snap-align: start; }
 .zone-column { display: flex; align-items: flex-end; width: 100%; padding: 0 2px; pointer-events: auto; }
-.zone-label { flex: 1; display: grid; justify-items: center; border: 1.5px solid transparent; border-radius: 24px; color: var(--aqua); text-align: center; }
+.zone-label { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding-inline: 4px; border: 1.5px solid transparent; border-radius: 24px; color: var(--aqua); text-align: center; }
 .zone-label > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .zone-label strong { color: var(--putih); white-space: nowrap; }
 .zone-column[aria-pressed=true] .zone-label { border-color: var(--aksi); background: rgba(255, 179, 131, 0.16); }
@@ -85,7 +85,7 @@
   .largest::before { width: 42px; }
   .largest::after { right: calc(100% + 38px); }
 }
-@media (min-width: 760px) and (max-width: 1260px) { .land .columns .only-wide:not(strong *) { display: none; } .land .columns .only-narrow { display: inline; } }
+@media (min-width: 760px) and (max-width: 1260px) { .zone-label.is-wide .only-wide { display: none; } .zone-label.is-wide strong { font-size: 20px; } .zone-label.is-long strong { font-size: 16px; } .land .columns .only-wide:not(strong *) { display: none; } .land .columns .only-narrow { display: inline; } }
 @media (min-width: 1180px) {
   .land { grid-template-columns: calc(33.8% - 28px) minmax(0, 1fr) minmax(0, clamp(376px, 30.3vw, 436px)); grid-template-areas: "tabs tabs view" ". head card" ". rain card" ". action card" "list list list"; }
   .land .shares { padding: 0 20px 8px; }
@@ -111,9 +111,14 @@
   .columns { --slot: max(52px, 100cqw / 6); --canvas: calc(196 * var(--u)); --below: calc(43px + 7px - 20 * var(--u)); container-type: inline-size; margin: 0 -4px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; }
   .columns ul { padding-top: 34px; }
   .zone-label.is-long strong { font-size: 10.5px; letter-spacing: -0.02em; }
+  /* Angka ratusan ribu butuh kolom yang lebih lebar. Deretnya digeser ke samping. */
+  .columns:has(.is-wide) { --slot: max(66px, 100cqw / 6); }
+  /* Deret yang bisa digeser berhenti sebelum tombol tambah zona. */
+  .columns:has(.is-wide), .columns:has(li:nth-child(8)) { margin-right: 54px; }
   .zone-column { height: calc(152 * var(--u) + 50px); padding: 0; }
   .zone-label { height: 43px; align-content: center; border-radius: 14px; font: 500 13px/1.15 Outfit, sans-serif; }
   .zone-label strong { font-size: 14.5px; }
+  @media (max-width: 379px) { .zone-label { font-size: 11.5px; } }
   .add-zone-slot { display: none; }
   .largest { left: calc(var(--slot) + 28px); bottom: calc(50px + 122 * var(--u)); }
   .largest::before { width: 24px; }

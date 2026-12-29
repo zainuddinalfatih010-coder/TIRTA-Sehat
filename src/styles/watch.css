@@ -100,12 +100,13 @@
   .site-card img { max-width: 58px; max-height: 54px; }
   .site-card strong { max-width: 100%; font-size: 14.5px; }
   .site-card > span { padding: 0; font: 500 13px/1.2 Outfit, sans-serif; }
-  .site-card .status-icon { position: absolute; top: 5px; right: 5px; width: 20px; height: 20px; }
+  .site-card img { justify-self: start; max-width: calc(100% - 36px); margin-left: 8px; }
+  .site-card .status-icon { position: absolute; top: 7px; right: 7px; width: 20px; height: 20px; }
   .manage-sites button { height: 118px; width: 48px; }
   .watch-note { order: 4; margin: 12px 4px 0; }
 }
 @media (min-width: 760px) and (max-width: 1080px) { .site-card { column-gap: 8px; } .site-card > span { gap: 4px; font-size: 14px; } .site-card .status-icon { width: 18px; height: 18px; } }
-@media (max-width: 359px) { .site-card { padding-inline: 0; } .site-card > span { font-size: 12px; } .site-card strong { font-size: 13.5px; } }
+@media (max-width: 379px) { .site-cards li { flex-basis: calc((100cqw - 24px) / 3.45); } }
 /* Judul selalu di bawah langkah kerja dan kalimat arahnya. */
 @media (min-width: 760px) { .watch { padding-top: max(134 * var(--u), 124px); } }
 @media (max-width: 759px) { .watch > .headline { padding-top: 8px; } }
@@ -167,4 +168,6 @@
 @media (max-width: 759px) and (max-height: 740px) { .watch:has(.week small) .stage { margin-bottom: 14px; } }
 @media (max-width: 759px) { .menu-mark { position: absolute; top: 9px; left: 50%; margin-left: -20px; } }
 @media (min-width: 760px) { .week-1:has(small) { transform: translate(-50%, -18%); } .week-4:has(small) { transform: translate(-70%, -78%); } }
+/* Layar besar: tulisan minggu berada di samping titiknya, jauh dari judul dan deretan tempat. */
+@media (min-width: 1400px) and (min-height: 861px) { .week-1:has(small) { transform: translate(-128%, -150%); } .week-4, .week-4:has(small) { transform: translate(-88%, 110%); } }
 @media (min-width: 760px) and (max-width: 1080px) { .week-2:has(small) { transform: translate(-82%, -10%); } }

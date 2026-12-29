@@ -11,7 +11,7 @@
 
   .home > .headline .big-number { font-size: 68px; }
   .home .planet { width: calc(640 * var(--u)); }
-  .surface-pill { right: 14px; top: -34px; }
+  .surface-pill { right: 14px; top: -20px; }
 
   .land { --u: max(var(--wide) * 0.75, (var(--room) - var(--fixed)) / 152); }
 
@@ -25,6 +25,8 @@
   .carousel-steps { position: absolute; inset: 0 0 auto; height: 100%; pointer-events: none; }
   .carousel-steps button { background: var(--lekuk); pointer-events: auto; }
   .carousel-dots { visibility: hidden; }
+  /* Gelembung tetangga memudar sebelum mengenai panahnya. */
+  .carousel-track { mask-image: linear-gradient(90deg, transparent 54px, #000 84px calc(100% - 84px), transparent calc(100% - 54px)); }
 
   .report-card { gap: 10px; }
   .is-work > .headline { padding: 8px 6px 10px; }
@@ -66,4 +68,5 @@
   .guide-warnings { min-height: 128px; margin: 2px 0 8px; }
   .guide:has(.is-basics) .headline { min-height: calc(240 * var(--u)); }
 }
+@media (max-width: 379px) { .surface-pill { top: -8px; } .home:has(.big-number.is-long) .surface-pill { right: -30px; } }
 @media (max-width: 359px) { .surface-pill { right: 6px; padding: 0 12px; gap: 6px; font-size: 13.5px; } .surface-pill strong { font-size: 15.5px; } }

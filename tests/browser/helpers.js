@@ -74,3 +74,22 @@ export async function printed(page) {
   await expect.poll(() => page.evaluate(() => window.printed)).not.toBe("");
   return page.evaluate(() => window.printed);
 }
+
+/** Mengganti isi proyek yang tersimpan, lalu memuat ulang halaman. */
+export async function fillProject(page, areas, counts = {}, values = {}) {
+  await page.evaluate(([list, solutions, rest]) => new Promise((resolve) => {
+    const opening = indexedDB.open("tirta-sehat");
+    opening.onsuccess = () => {
+      const change = opening.result.transaction("projects", "readwrite");
+      const store = change.objectStore("projects");
+      store.getAll().onsuccess = (event) => {
+        const project = event.target.result.at(-1);
+        project.areas = list.map(([surface, size, c], index) => ({ ...project.areas[0], id: `z${index}`, surface, size, c, name: "" }));
+        for (const [id, count] of Object.entries(solutions)) project.solutions[id].count = count;
+        store.put({ ...project, ...rest });
+      };
+      change.oncomplete = () => { opening.result.close(); resolve(); };
+    };
+  }), [areas, counts, values]);
+  await page.reload();
+}

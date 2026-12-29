@@ -33,6 +33,20 @@ for (const [width, height] of [[1518, 720], [1920, 950], [1366, 650], [820, 1100
   });
 }
 
+test("tombol tidak memakai warna ketuk bawaan browser, dan garis fokus tetap ada", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await withPlan(page);
+  for (const hash of PAGES) {
+    await visit(page, hash);
+    // Firefox tidak punya warna ketuk, jadi nilainya kosong di sana.
+    const colors = await page.evaluate(() => [...document.querySelectorAll("button, a, input, label, select, textarea")].map((element) => getComputedStyle(element).getPropertyValue("-webkit-tap-highlight-color")));
+    expect([...new Set(colors)].filter((color) => color && color !== "rgba(0, 0, 0, 0)"), hash).toEqual([]);
+  }
+  await visit(page, "solusi");
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)).not.toBe("none");
+});
+
 for (const [width, height] of [[1518, 720], [820, 1100], [750, 560], [390, 844], [320, 568]]) {
   test(`${width} x ${height}: tombol tampilan di Lahan dan Paket, 50 mm, dan 100 mm bekerja`, async ({ page }) => {
     await page.setViewportSize({ width, height });

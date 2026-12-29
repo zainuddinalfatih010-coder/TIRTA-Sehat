@@ -1,5 +1,7 @@
 # TIRTA
 
+**[Buka TIRTA](https://zainuddinalfatih010-coder.github.io/TIRTA-Sehat/)**
+
 Web untuk menghitung limpasan air hujan di lahan sekolah atau rumah, membandingkan solusinya, dan memantau jentik setiap minggu. Tersedia dalam Bahasa Indonesia dan Inggris.
 
 > **English:** TIRTA helps students estimate rain runoff on a school or home yard, compare ways to hold or absorb it, and check for mosquito larvae every week. Use the ID/EN button in the menu to switch languages.

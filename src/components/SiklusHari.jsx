@@ -10,8 +10,9 @@ import { useText } from "../text/useText.js";
 const DAYS_PER_SECOND = 26;
 // Gelembung yang lebih jauh dari kamera daripada ini digambar di belakang bendanya.
 const BEHIND = 11;
-// Letak tulisan "Minggu n" dari titiknya, dalam persen bingkai.
-const LABELS = { 1: [-0.5, 7.2], 2: [4, 8], 3: [6.5, -4.5], 4: [-6.2, 0] };
+// Jari-jari gelembung di jarak 1 dari kamera, dalam bagian lebar gambar.
+const BIG = 0.332;
+const SMALL = 0.1945;
 
 async function loadCycle(kind) {
   const [days, bead, hero] = await Promise.all([getDays(), getPicture("gelembung"), getPicture(SITE_KINDS[kind].picture)]);
@@ -71,7 +72,7 @@ function drawCycle(context, { width, height, dt, time, still }, { asset, cycle }
       context.textAlign = "center";
       context.fillText(week.week, cx, cy + radius * 0.36);
     } else if (shown > 0 && week?.state !== "missed" && week?.state !== "next") {
-      const radius = ((big ? 0.332 : 0.1945) * width * bounce(shown)) / depth;
+      const radius = ((big ? BIG : SMALL) * width * bounce(shown)) / depth;
       const side = (radius * 2 * 700) / 576;
       context.globalAlpha = Math.min(1, shown * 2);
       context.drawImage(bead, cx - side / 2, y * height - side / 2 + (cy - y * height), side, side);
@@ -119,8 +120,7 @@ export function SiklusHari({ kind, cycle, name }) {
       <canvas ref={canvas} aria-hidden="true" />
       {spots.map((spot, index) => {
         const week = cycle.weeks[index];
-        const [dx, dy] = LABELS[index + 1];
-        return <span key={week.week} aria-hidden="true" className={`week week-${index + 1} is-${week.state}`} style={{ left: `${spot.x * 100 + dx}%`, top: `${spot.y * 100 + dy}%` }}>{fill(t.pantau.minggu, { n: week.week })}{when(week) && <small>{when(week)}</small>}</span>;
+        return <span key={week.week} aria-hidden="true" className={`week week-${index + 1} is-${week.state}`} style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%`, "--r": `${(BIG / spot.depth) * 100}cqw` }}>{fill(t.pantau.minggu, { n: week.week })}{when(week) && <small>{when(week)}</small>}</span>;
       })}
       <div className={failed ? "fallback" : "sr-only"}>
         {failed && <p>{t.umum.gambarGagal}</p>}

@@ -11,7 +11,7 @@ function block({ title, rows, head, lines }) {
   return `<section><h2>${escape(title)}</h2>${table}${(lines ?? []).map((line) => `<p>${escape(line)}</p>`).join("")}</section>`;
 }
 
-/** Laporan sebagai satu berkas HTML utuh. Semua isian pengguna dibersihkan dulu supaya tidak dibaca sebagai kode. */
+/** Isi laporan yang dicetak jadi PDF. Semua isian pengguna dibersihkan dulu supaya tidak dibaca sebagai kode. */
 export function reportHtml({ language, title, subtitle, blocks, note }) {
   return `<!doctype html>
 <html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(title)}</title><style>${STYLE}</style></head>

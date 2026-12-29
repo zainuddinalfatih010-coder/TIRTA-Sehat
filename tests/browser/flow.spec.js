@@ -1,6 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { download, expectNoSideScroll, installAll, MAIN, visit, watchErrors, withPlan } from "./helpers.js";
+import { download, expectNoSideScroll, installAll, MAIN, printed, visit, watchErrors, withPlan } from "./helpers.js";
 
 test.use({ serviceWorkers: "block", contextOptions: { reducedMotion: "reduce" } });
 
@@ -153,17 +153,12 @@ test("geser gelembung di HP dengan tombol panah", async ({ page }) => {
   await expect(page.getByRole("img", { name: "Paket 3 dari 4" })).toBeVisible();
 });
 
-test("laporan: HTML terunduh, PDF membuka jendela cetak, dan pengingat mengikuti keadaan di Pantau", async ({ page }) => {
-  await page.addInitScript(() => { window.print = () => { window.top.printed = document.body.innerText; }; });
+test("laporan: PDF membuka jendela cetak, dan pengingat mengikuti keadaan di Pantau", async ({ page }) => {
   await withPlan(page);
   await page.getByRole("tab", { name: "Cek" }).click();
   await expect(big(page)).toHaveText("48%");
-  const html = await download(page, () => page.getByRole("button", { name: "HTML" }).click());
-  expect(html.name).toMatch(/^tirta-.*\.html$/);
-  expect(html.text).toContain("5.234 liter");
-  await expect(page.getByRole("button", { name: /ICS/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Unduh PDF" }).click();
-  await expect.poll(() => page.evaluate(() => window.printed ?? "")).toContain("5.234 liter");
+  expect(await printed(page)).toContain("5.234 liter");
+  await expect(page.getByRole("button", { name: /ICS|HTML/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Lengkapi: Pengingat pantau terpasang" }).click();
   await page.getByRole("button", { name: "Alas pot, Perlu Cek" }).click();
   await page.getByRole("button", { name: "Pasang pengingat" }).click();
@@ -241,8 +236,7 @@ test("tangki juga ditanya tutupnya, dan yang ditemukan ditulis di layar serta la
   await expect(word(page)).toHaveText("Tutup");
   await expect(page.locator(".watch-reason")).toContainText("Tutup tidak rapat. Tutup rapat hari ini");
   await expect(page.getByRole("button", { name: "Sudah ditutup" })).toBeVisible();
-  const report = await download(page, () => page.getByRole("button", { name: "Unduh HTML" }).click());
-  expect(report.text).toContain("tutup tidak rapat");
+  expect(await printed(page)).toContain("tutup tidak rapat");
 
   await page.getByRole("button", { name: "Alas pot, Perlu Cek" }).click();
   await page.getByRole("button", { name: "Catat hasil cek" }).click();
@@ -456,8 +450,7 @@ for (const [width, height] of [[1366, 650], [390, 844], [320, 568]]) {
     await page.getByRole("button", { name: "Mulai lagi" }).click();
     await expect(page.getByRole("group", { name: /sepatu/ })).toBeVisible();
     await visit(page, "pantau");
-    const report = await download(page, () => page.getByRole("button", { name: "Unduh HTML" }).click());
-    expect(report.text).toContain("Ada masalah: kuras wadah terbuka dan alas pot");
+    expect(await printed(page)).toContain("Ada masalah: kuras wadah terbuka dan alas pot");
   });
 }
 
@@ -677,8 +670,8 @@ test("bukti: menit sebelum dan sesudah tersimpan, masuk laporan, dan tidak mengu
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/45\s+6 menit/);
   await visit(page, "laporan-cek");
   await expect(big(page)).toHaveText("48%");
-  const html = await download(page, () => page.getByRole("button", { name: "HTML" }).click());
-  for (const part of ["Uji genangan oleh pengguna", "45 menit (1 Desember 2026, Depan kelas, dalam 2,5 cm)", "bukan bukti sebab-akibat", "Sudah terpasang"]) expect(html.text).toContain(part);
+  const report = await printed(page);
+  for (const part of ["Uji genangan oleh pengguna", "45 menit (1 Desember 2026, Depan kelas, dalam 2,5 cm)", "bukan bukti sebab-akibat", "Sudah terpasang"]) expect(report).toContain(part);
   await visit(page, "laporan-bukti");
   await page.getByRole("button", { name: "Ubah: Sesudah dipasang" }).click();
   await sheet.getByRole("button", { name: "Hapus catatan" }).click();

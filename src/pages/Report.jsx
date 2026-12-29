@@ -17,7 +17,6 @@ import { FIELD_TEST } from "../data/fieldTest.js";
 import { SOLUTIONS } from "../data/solutions.js";
 import { waterBalance } from "../logic/balance.js";
 import { toDay } from "../logic/dates.js";
-import { downloadFile, fileName } from "../logic/download.js";
 import { markInstalled, workList } from "../logic/jobs.js";
 import { runoffShare, sizesBySurface } from "../logic/land.js";
 import { planIds, reportChecks } from "../logic/plan.js";
@@ -48,8 +47,7 @@ export function Report({ project, name, isSample, tab, steps, reminder, onUpdate
   const solution = (id) => (id === "well" ? t.solusi.sumurPendek : t.solusi[SOLUTIONS[id].text]);
   const isTest = tab === "sumber" || (tab === "bukti" && ids);
 
-  const html = () => reportHtml(projectReport(project, name, reminder, tools));
-  const pdf = () => printHtml(html()).catch(() => onToast(l.gagal));
+  const pdf = () => printHtml(reportHtml(projectReport(project, name, reminder, tools))).catch(() => onToast(l.gagal));
   const mark = (id, isDone) => {
     const changed = markInstalled(project, id, isDone);
     onUpdate((latest) => markInstalled(latest, id, isDone));
@@ -97,7 +95,6 @@ export function Report({ project, name, isSample, tab, steps, reminder, onUpdate
           {ids && <div className="report-files">
             {tab === "" && <button type="button" className="soft-button" onClick={() => setWriting(true)}>{t.kerja.usulan}</button>}
             <button type="button" className="soft-button" onClick={pdf}>{l.pdf}</button>
-            {tab === "cek" && <button type="button" className="soft-button" onClick={() => downloadFile(fileName(name, "html"), html(), "text/html")}>{l.html}</button>}
           </div>}
         </div>
       </div>

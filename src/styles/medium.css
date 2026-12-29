@@ -1,0 +1,29 @@
+/* Jendela sempit di laptop, misalnya dibagi dua dengan Word. Isinya memakai susunan HP, tetapi lebarnya dibatasi dan di tengah.
+   Menunya tetap di kepala halaman, jadi dok hanya berisi tombol utama. */
+@media (min-width: 560px) and (max-width: 759px) {
+  :root { --dock: calc(var(--action) + 14px + var(--edge)); }
+  #root { --wide: calc(500px / 390); }
+  .page { background: linear-gradient(#0a5452, #064341 55%, #043231); }
+  .panel, .panel.plain { width: 500px; margin-inline: auto; background: none; isolation: isolate; }
+  /* Cahayanya memudar di tepi, supaya batas kolom isi tidak terlihat. */
+  .panel::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(circle calc(620 * var(--glow)) at var(--cx) var(--cy), var(--cahaya), transparent); mask-image: linear-gradient(90deg, transparent, #000 25% 75%, transparent); pointer-events: none; }
+  .page::after { height: calc(var(--dock) + 6px); }
+
+  .page { overflow-x: clip; }
+  .panel .stage { overflow: visible; }
+  .carousel-track, .site-cards { mask-image: linear-gradient(90deg, transparent, #000 40px calc(100% - 40px), transparent); }
+  .site-cards { margin-inline: -28px; padding-inline: 32px; }
+
+  .top { gap: 4px; }
+  .top-menu { display: flex; gap: 2px; }
+  .top-menu a, .top-menu a[aria-current] { min-height: 40px; padding: 0 11px; font-size: 15px; white-space: nowrap; }
+  .bottom-menu { display: none; }
+  .dock:has(.dock-action section:empty) { display: none; }
+
+  .job-pictures button { height: 104px; border-radius: 24px; }
+  .job-pictures img { max-height: 84px; }
+}
+@media (min-width: 560px) and (max-width: 759px) and (max-height: 740px) {
+  .watch { --stage: max(210px, var(--room) - var(--fixed)); }
+  .guide-warnings { min-height: 190px; }
+}

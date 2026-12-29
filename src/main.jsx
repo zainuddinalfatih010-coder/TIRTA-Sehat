@@ -12,6 +12,7 @@ import "./styles/report.css";
 import "./styles/guide.css";
 import "./styles/dock.css";
 import "./styles/short-phone.css";
+import "./styles/medium.css";
 import { App } from "./App.jsx";
 
 createRoot(document.getElementById("root")).render(<StrictMode><App /></StrictMode>);

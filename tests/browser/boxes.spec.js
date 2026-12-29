@@ -56,7 +56,7 @@ for (const [width, height] of SCREENS) {
 }
 
 // Gelembung Pantau digambar di canvas, jadi letaknya dihitung dari data yang sama dengan gambarnya.
-test("tulisan minggu di Pantau tidak menabrak gelembung, tombol, atau tulisan lain", async ({ page }) => {
+for (const [name, days] of [["selesai", [28, 21, 14, 7, 0]], ["belum pernah dicek", []]]) test(`tulisan minggu di Pantau tidak menabrak apa pun, ${name}`, async ({ page }) => {
   test.setTimeout(90000);
   const day = (ago) => { const date = new Date(); date.setDate(date.getDate() - ago); return date.toLocaleDateString("sv"); };
   await page.goto("/#pantau");
@@ -67,31 +67,34 @@ test("tulisan minggu di Pantau tidak menabrak gelembung, tombol, atau tulisan la
       run.objectStore("settings").put([{ id: "a", kind: "well", name: "", checks }], "sites");
       run.oncomplete = () => { request.result.close(); resolve(); };
     };
-  }), [28, 21, 14, 7, 0].map((ago, index) => ({ date: day(ago), larvae: false, puddle: index === 0 })));
+  }), days.map((ago, index) => ({ date: day(ago), larvae: false, puddle: index === 0 })));
   await page.reload();
-  for (const [width, height] of [[1920, 1080], [1366, 768], [1366, 650], [1093, 520], [1024, 768], [820, 1100], [750, 900], [390, 844], [375, 667], [320, 568]]) {
-    await page.setViewportSize({ width, height });
-    await expect(page.locator(".week small")).toHaveCount(4);
-    const found = () => page.evaluate(async () => {
-      const days = (await (await fetch("gambar/hari.json")).json()).filter(([number]) => number >= 7);
-      const frame = document.querySelector(".cycle canvas").getBoundingClientRect();
-      const box = (element) => { const range = document.createRange(); range.selectNodeContents(element); return range.getBoundingClientRect(); };
-      const labels = [...document.querySelectorAll(".week")];
-      const others = [...document.querySelectorAll(".watch :is(button, h1 span, p, .safe-weeks, .watch-status)")].filter((element) => !element.closest(".cycle") && element.checkVisibility());
-      return labels.flatMap((label) => {
-        const a = box(label);
-        const beads = days.filter(([number, x, y, depth]) => {
-          const [cx, cy] = [frame.left + x * frame.width, frame.top + (1 - y) * frame.height];
-          const gap = Math.hypot(Math.max(a.left - cx, 0, cx - a.right), Math.max(a.top - cy, 0, cy - a.bottom));
-          return gap < ((number % 7 === 0 ? 0.332 : 0.1945) * frame.width) / depth;
-        }).map(([number]) => `${label.textContent} x hari ${number - 6}`);
-        const touching = [...others, ...labels.filter((other) => other !== label)].filter((other) => {
-          const b = labels.includes(other) ? box(other) : other.getBoundingClientRect();
-          return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-        }).map((other) => `${label.textContent} x ${other.textContent.slice(0, 20)}`);
-        return [...beads, ...touching];
+  for (const language of ["id", "en"]) {
+    if (language === "en") await page.locator(".language").click();
+    for (const [width, height] of [[1920, 950], [1440, 900], [430, 932], [1920, 1080], [1366, 768], [1366, 650], [1093, 520], [1024, 768], [820, 1100], [750, 900], [390, 844], [375, 667], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      await expect(page.locator(".week small")).toHaveCount(days.length ? 4 : 1);
+      const found = () => page.evaluate(async () => {
+        const days = (await (await fetch("gambar/hari.json")).json()).filter(([number]) => number >= 7);
+        const frame = document.querySelector(".cycle canvas").getBoundingClientRect();
+        const box = (element) => { const range = document.createRange(); range.selectNodeContents(element); return range.getBoundingClientRect(); };
+        const labels = [...document.querySelectorAll(".week")];
+        const others = [...document.querySelectorAll(".watch :is(button, h1 span, p, .safe-weeks, .watch-status)")].filter((element) => !element.closest(".cycle") && element.checkVisibility());
+        return labels.flatMap((label) => {
+          const a = box(label);
+          const beads = days.filter(([number, x, y, depth]) => {
+            const [cx, cy] = [frame.left + x * frame.width, frame.top + (1 - y) * frame.height];
+            const gap = Math.hypot(Math.max(a.left - cx, 0, cx - a.right), Math.max(a.top - cy, 0, cy - a.bottom));
+            return a.left < 0 || a.right > innerWidth || gap < ((number % 7 === 0 ? 0.332 : 0.1945) * frame.width) / depth;
+          }).map(([number]) => `${label.textContent} x hari ${number - 6}`);
+          const touching = [...others, ...labels.filter((other) => other !== label)].filter((other) => {
+            const b = labels.includes(other) ? box(other) : other.getBoundingClientRect();
+            return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          }).map((other) => `${label.textContent} x ${other.textContent.slice(0, 20)}`);
+          return [...beads, ...touching];
+        });
       });
-    });
-    await expect.poll(found, `${width} x ${height}`).toEqual([]);
+      await expect.poll(found, `${language}, ${width} x ${height}`).toEqual([]);
+    }
   }
 });

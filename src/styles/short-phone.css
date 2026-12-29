@@ -63,7 +63,6 @@
   .watch > .headline { padding-top: 4px; }
   .headline.word .big-number { font-size: 48px; }
   .cycle { width: calc(570 * var(--u)); }
-  .week-1:has(small) { transform: translate(-92%, -18%); }
   .site-card, .manage-sites button { height: 99px; }
   .site-card { grid-template-rows: 46px auto auto; }
   .site-card img { max-height: 42px; }

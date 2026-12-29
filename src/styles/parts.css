@@ -1,6 +1,17 @@
 /* Bagian yang dipakai di beberapa halaman. */
-.main-button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 24px; min-height: 58px; padding: 6px 26px 6px 30px; border-radius: var(--r-pil); background: var(--aksi); color: var(--aksi-tinta); font: 600 20px/1.2 Outfit, sans-serif; text-align: left; transition: transform 100ms; }
-.main-button:active, .soft-button:active, .round-button:active { transform: scale(0.97); }
+.main-button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 24px; min-height: 58px; padding: 6px 26px 6px 30px; border-radius: var(--r-pil); background: var(--aksi); color: var(--aksi-tinta); font: 600 20px/1.2 Outfit, sans-serif; text-align: left; }
+
+/* Gerak tombol, sama di semua halaman: membesar sedikit saat disentuh kursor, mengecil saat ditekan.
+   scale tidak menggeser isi lain, dan tidak bentrok dengan transform milik tombolnya. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a.main-button, nav a) { transition: scale 160ms var(--halus); }
+  :where(.main-button .icon) { transition: translate 160ms var(--halus); }
+  @media (hover: hover) {
+    :where(button:not(:disabled), a.main-button, nav a):hover { scale: 1.025; }
+    :where(.main-button:hover .icon) { translate: 4px 0; }
+  }
+  :where(button:not(:disabled), a.main-button, nav a):active { scale: 0.97; }
+}
 
 .big-number { display: block; font: var(--angka-besar); letter-spacing: -0.035em; white-space: nowrap; }
 .headline h1 { font: inherit; }
@@ -11,7 +22,7 @@
 .headline.medium .headline-unit { font-size: 28px; }
 
 .segments { display: flex; width: fit-content; padding: 4px; border-radius: var(--r-pil); background: var(--lekuk); color: var(--aqua); font: 500 17px/1 Outfit, sans-serif; }
-.segments button { min-height: 44px; padding: 0 20px; border-radius: var(--r-pil); white-space: nowrap; transition: transform 100ms; }
+.segments button { min-height: 44px; padding: 0 20px; border-radius: var(--r-pil); white-space: nowrap; }
 .segments [aria-selected=true], .segments [aria-checked=true] { background: var(--cek); color: var(--tinta); }
 .paper .segments { background: var(--kertas-isi); color: var(--tinta); }
 .paper .segments [aria-selected=true] { background: var(--teal); color: var(--putih); }
@@ -38,9 +49,9 @@
 .pill strong { color: var(--putih); font-size: 21px; }
 
 .paper { border-radius: var(--r-kartu); background: var(--kertas); color: var(--tinta); box-shadow: var(--bayang-kartu); }
-.soft-button { min-height: 48px; padding: 8px 22px; border-radius: var(--r-pil); background: var(--kertas-isi); color: var(--tinta); font-weight: 600; transition: transform 100ms; }
+.soft-button { min-height: 48px; padding: 8px 22px; border-radius: var(--r-pil); background: var(--kertas-isi); color: var(--tinta); font-weight: 600; }
 .text-button { min-height: 44px; color: var(--aqua); text-decoration: underline; text-underline-offset: 4px; }
-.round-button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.13); color: var(--putih); transition: transform 100ms; }
+.round-button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.13); color: var(--putih); }
 .round-button:disabled { opacity: 0.35; }
 .round-button.on-paper { background: var(--kertas-isi); color: var(--tinta); }
 
@@ -64,6 +75,11 @@
 .stage { position: absolute; inset: 0; pointer-events: none; }
 .planet { position: absolute; left: var(--cx); top: var(--cy); width: calc(1230 * var(--u)); aspect-ratio: 2200 / 1276; transform: translate(-50%, -50%); }
 .planet::before { content: ""; position: absolute; left: 50%; top: 101%; width: 58%; height: 11%; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(1, 28, 27, 0.75), transparent); }
+/* Gambar ringan selama planetnya dimuat. Di koneksi cepat planetnya siap lebih dulu, jadi gambar ini tidak sempat tampil. */
+.planet-cover { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: cover-in 240ms 300ms backwards, float 7.8s ease-in-out infinite; }
+.planet-cover.is-soft { filter: blur(12px); opacity: 0.75; }
+.planet-cover.is-done { opacity: 0; transition: opacity 300ms 60ms; }
+@keyframes cover-in { from { opacity: 0; } }
 .planet > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: auto; }
 .pointer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .pointer line { stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.5; }

@@ -24,6 +24,7 @@ main:focus { outline: none; }
 
 .top { display: flex; align-items: center; height: 96px; padding: 8px 16px 0; }
 .logo { display: flex; align-items: center; gap: 13px; min-height: 44px; margin-right: auto; color: var(--teal); }
+.logo img { width: auto; height: 46px; }
 .logo span { font: 700 27px/1 Outfit, sans-serif; color: var(--tinta); }
 .top-menu { display: flex; gap: 4px; }
 .top-menu a { display: flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: var(--r-pil); }
@@ -67,6 +68,7 @@ main:focus { outline: none; }
   .top { height: var(--head); padding: 0 20px; }
   .notice { margin-inline: 10px; }
   .logo { gap: 10px; }
+  .logo img { height: 38px; }
   .logo span { font-size: 21px; }
   .top-menu { display: none; }
   .language { min-width: 44px; min-height: 44px; text-align: center; }
@@ -77,3 +79,14 @@ main:focus { outline: none; }
   /* Di Laporan dan Pantau pesannya di atas, supaya tombol di bawah tidak tertutup. */
   main:is(.page-laporan, .page-pantau) ~ .toast-area { top: calc(8px + env(safe-area-inset-top)); bottom: auto; }
 }
+
+/* Hiasan air di dasar panel, senada dengan cincin planet. Selalu di belakang isi. HP tidak memakainya. */
+.waves { display: none; }
+@media (min-width: 760px) {
+  .panel > .waves { position: absolute; z-index: 0; inset: auto 0 0; display: block; height: 110px; overflow: hidden; pointer-events: none; }
+  .waves i { position: absolute; left: 0; bottom: 0; width: calc(100% + 720px); height: 90px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='90' preserveAspectRatio='none'%3E%3Cpath d='M0 34C120 8 240 8 360 34S600 60 720 34V90H0Z' fill='%235fd0c4'/%3E%3C/svg%3E") repeat-x; opacity: 0.13; animation: wave 38s linear infinite; }
+  .waves i + i { height: 90px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='90' preserveAspectRatio='none'%3E%3Cpath d='M0 52C120 30 240 30 360 52S600 74 720 52V90H0Z' fill='%23a9e6df'/%3E%3C/svg%3E"); background-position-x: 260px; opacity: 0.12; animation-duration: 26s; animation-direction: reverse; }
+  .waves ~ * { z-index: 1; }
+  .waves ~ :not(.columns, .side-columns, .sample-bar) { position: relative; }
+}
+@keyframes wave { to { transform: translateX(-720px); } }

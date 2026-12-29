@@ -9,7 +9,7 @@ import { PlanetLahan } from "../components/PlanetLahan.jsx";
 import { Pointer } from "../components/Pointer.jsx";
 import { ProjectList } from "../components/ProjectList.jsx";
 import { RainSlider } from "../components/RainSlider.jsx";
-import { isSample } from "../data/sample.js";
+import { isSample, SAMPLE_LAND } from "../data/sample.js";
 import { SURFACE_IDS, SURFACES } from "../data/surfaces.js";
 import { runoffVolume } from "../logic/formulas.js";
 import { runoffShare, sizesBySurface } from "../logic/land.js";
@@ -48,7 +48,7 @@ export function Home({ project, onStart, onSample, back, list }) {
         <Headline label={title} value={runoff} format={litres} unit={t.beranda.satuan} />
         <Announce text={`${title}: ${litres(runoff)} ${t.beranda.satuan}`} />
         <div className="stage">
-          <PlanetLahan sizes={sizes} share={share} mm={rain} selected={selected} onSelect={setPicked} onFail={() => setFailed(true)}>
+          <PlanetLahan sizes={sizes} share={share} mm={rain} selected={selected} cover={sizes.join(",") === SAMPLE_LAND ? "sharp" : "soft"} onSelect={setPicked} onFail={() => setFailed(true)}>
             {({ surface, rest: restDot }) => (
               <>
                 <Pointer from={LABEL_AT[phone ? "phone" : "laptop"]} to={surface} />

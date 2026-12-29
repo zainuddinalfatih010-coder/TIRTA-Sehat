@@ -232,3 +232,48 @@ test("ketukan ganda di tombol utama tidak melewati layar berikutnya", async ({ p
   await expect(page).toHaveURL(/#laporan$/);
   await expect(page.locator(".job-pictures .is-installed")).toHaveCount(1);
 });
+
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`${width} x ${height}: kartu lahan contoh membuka proyek contoh, dan hilang setelah ada proyek`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const card = page.locator(".sample-card");
+    const box = await card.boundingBox();
+    const text = await page.locator(".projects > p").first().boundingBox();
+    if (width > 759) expect(box.x).toBeGreaterThan(text.x + text.width);
+    else expect(box.y).toBeGreaterThan(text.y);
+    await card.click();
+    await expect(page.locator("h1")).toContainText("10.100");
+    await expect(page).toHaveURL(/#lahan$/);
+    await addLand(page, "Rumah");
+    await visit(page, "beranda");
+    await expect(card).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Buka proyek contoh" })).toBeVisible();
+  });
+}
+
+test("planet punya gambar pembuka selama gambar aslinya belum sampai", async ({ page }) => {
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route("**/bola*.webp", async (route) => { await held; await route.continue(); });
+  await page.goto("/");
+  const cover = page.locator(".planet-cover");
+  await expect(cover).toHaveClass(/is-sharp/);
+  await expect.poll(() => cover.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+  await page.waitForTimeout(500);
+  release();
+  await expect(cover).toHaveClass(/is-done/);
+  await expect(cover).toHaveCSS("opacity", "0");
+});
+
+test.describe("gerak tombol", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+  test("membesar saat disentuh kursor, dan tidak bergerak kalau pengguna meminta gerak dikurangi", async ({ page }) => {
+    await page.goto("/");
+    const button = page.getByRole("button", { name: "Proyek baru" });
+    await button.hover();
+    await expect(button).toHaveCSS("scale", "1.025");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(button).toHaveCSS("scale", "none");
+  });
+});

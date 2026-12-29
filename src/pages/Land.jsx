@@ -10,9 +10,11 @@ import { RainPicker } from "../components/RainPicker.jsx";
 import { Segments } from "../components/Segments.jsx";
 import { ShareBar } from "../components/ShareBar.jsx";
 import { TiangZona } from "../components/TiangZona.jsx";
+import { Waves } from "../components/Waves.jsx";
 import { WorkTabs } from "../components/WorkTabs.jsx";
 import { ZoneCard } from "../components/ZoneCard.jsx";
 import { MAX_AREAS, MAX_TOTAL_SIZE, SURFACE_IDS } from "../data/surfaces.js";
+import { pictureUrl } from "../gambar/assets.js";
 import { runoffVolume } from "../logic/formulas.js";
 import { byRunoff, zoneName } from "../logic/land.js";
 import { totalSize } from "../logic/numbers.js";
@@ -56,6 +58,8 @@ export function Land({ project, name, tab, steps, onOwn, onChange, onRestore, on
     return (
       <section ref={panel} className="panel plain land is-empty">
         <WorkTabs page="lahan" steps={steps} hint={t.lahan.arahMulai} />
+        <Waves />
+        <div className="side-columns" aria-hidden="true"><img src={pictureUrl("tiang-samar")} alt="" /><img src={pictureUrl("tiang-samar")} alt="" /></div>
         <FirstZone onAdd={add} />
         {announce}
       </section>
@@ -64,6 +68,7 @@ export function Land({ project, name, tab, steps, onOwn, onChange, onRestore, on
 
   return (
     <section ref={panel} className={`panel plain land ${onOwn ? "is-sample" : ""}`}>
+      <Waves />
       <WorkTabs page="lahan" steps={steps} hint={areas.length === 1 ? t.lahan.arahLagi : undefined} />
       {onOwn && <p className="sample-bar"><span>{t.umum.lahanContoh}</span><button type="button" onClick={onOwn}>{t.lahan.pakaiLahanku}</button></p>}
       <Segments className="view-tabs" label={t.lahan.tampilan} value={tab} onChange={(id) => go("lahan", id)} options={[{ id: "", label: t.lahan.tabDaftar }, { id: "proporsi", label: t.lahan.tabProporsi }]} />

@@ -19,6 +19,10 @@
 .headline .big-number { margin: 0.09em 0 0.07em -0.05em; }
 .headline-unit { display: block; font: 500 32px/1.2 Outfit, sans-serif; letter-spacing: -0.01em; }
 .headline.medium .big-number { font: var(--angka-sedang); }
+/* Angka jutaan mengecil, supaya tidak mengenai planet dan tidak keluar dari layar. */
+:is(.home, .report) > .headline .big-number.is-long { font-size: calc(min(35vw, 100vw - 540px, 500px) / (var(--chars) * 0.54)); }
+.report > .headline.medium .big-number.is-long { font-size: calc(min(22vw, 310px) / (var(--chars) * 0.54)); }
+@media (max-width: 759px) { :is(.home, .report) > .headline .big-number.is-long.is-long { font-size: min(68px, (min(100vw, 500px) - 48px) / (var(--chars) * 0.54)); } .report > .headline.medium .big-number.is-long.is-long { font-size: calc(min(54vw, 300px) / (var(--chars) * 0.54)); } }
 .headline.medium .headline-unit { font-size: 28px; }
 
 .segments { display: flex; width: fit-content; padding: 4px; border-radius: var(--r-pil); background: var(--lekuk); color: var(--aqua); font: 500 17px/1 Outfit, sans-serif; }
@@ -106,6 +110,7 @@
   .step { flex-direction: column; gap: 3px; font-size: clamp(12.5px, 3.6vw, 14.5px); }
   .step i { width: 20px; height: 20px; font-size: 13px; }
   .step-hint { padding: 7px 6px 0; }
+  @media (max-width: 359px) { .work-tabs button { border-radius: 20px; } .step { font-size: 12px; } }
   .pill { padding: 0 18px; gap: 10px; font: 500 15.5px/40px Outfit, sans-serif; }
   .pill strong { font-size: 18px; }
   .planet { width: calc(506 * var(--u)); }

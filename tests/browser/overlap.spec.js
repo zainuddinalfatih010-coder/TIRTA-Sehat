@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ownLand, visit } from "./helpers.js";
+import { fillProject, ownLand, visit } from "./helpers.js";
 
 test.use({ serviceWorkers: "block", contextOptions: { reducedMotion: "reduce" } });
 
@@ -20,25 +20,6 @@ const LANDS = {
   "enam zona sama besar": same(6),
   "dua puluh zona": same(20),
 };
-
-/** Mengganti isi proyek yang tersimpan, lalu memuat ulang halaman. */
-async function fillProject(page, areas, counts = {}) {
-  await page.evaluate(([list, solutions]) => new Promise((resolve) => {
-    const opening = indexedDB.open("tirta-sehat");
-    opening.onsuccess = () => {
-      const change = opening.result.transaction("projects", "readwrite");
-      const store = change.objectStore("projects");
-      store.getAll().onsuccess = (event) => {
-        const project = event.target.result.at(-1);
-        project.areas = list.map(([surface, size, c], index) => ({ ...project.areas[0], id: `z${index}`, surface, size, c }));
-        for (const [id, count] of Object.entries(solutions)) project.solutions[id].count = count;
-        store.put(project);
-      };
-      change.oncomplete = () => { opening.result.close(); resolve(); };
-    };
-  }), [areas, counts]);
-  await page.reload();
-}
 
 /** Pasangan tulisan, tombol, kartu, tiang, atau gambar yang kotaknya bertumpuk. */
 const overlaps = () => {

@@ -67,9 +67,9 @@ test("ringkasan Pantau: rawan, perlu dicek, jadwal terdekat, selesai", () => {
   expect(line([site("a", [1, true]), site("b"), site("c", [8])])).toEqual({ status: "risky", text: "1 rawan, 2 perlu dicek" });
   expect(line([site("a", [1, true])]).text).toBe("1 tempat rawan");
   expect(line([site("a"), site("b")], ["b"])).toEqual({ status: "due", text: "1 tempat perlu dicek" });
-  expect(line([site("a", [2]), site("b", [4])])).toEqual({ status: "safe", text: "Cek berikutnya dalam 3 hari" });
-  expect(line([site("a", [6])], [], "en").text).toBe("Next check tomorrow");
+  expect(line([site("a", [2]), site("b", [4])])).toEqual({ status: "safe", text: "Cek berikutnya lusa" });
+  expect(line([site("a", [5])], [], "en").text).toBe("Next check tomorrow");
   expect(line([site("a", [21], [14], [7], [0])])).toEqual({ status: "done", text: "Semua pantauan selesai" });
-  expect(line([site("a", [21], [14], [7], [0]), site("b", [5])]).text).toBe("Cek berikutnya lusa");
+  expect(line([site("a", [21], [14], [7], [0]), site("b", [4])]).text).toBe("Cek berikutnya lusa");
   expect([line([]), line([site("a")], ["a"])]).toEqual([null, null]);
 });

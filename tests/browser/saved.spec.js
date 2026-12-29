@@ -200,12 +200,18 @@ test("cadangan membawa catatan Pantau, dan impornya bisa diurungkan", async ({ p
   await expect(page.locator(".toast")).toHaveCount(0);
   await page.getByRole("button", { name: "Kelola Rumah" }).click();
   const backup = await download(page, () => page.getByRole("button", { name: "Unduh cadangan" }).click());
+  // Laporan menyediakan berkas yang sama.
+  await visit(page, "laporan");
+  const fromReport = await download(page, () => page.getByRole("button", { name: "Unduh cadangan JSON" }).click());
+  expect(fromReport.name).toBe(backup.name);
+  expect(JSON.parse(fromReport.text)).toEqual(JSON.parse(backup.text));
+  await visit(page, "beranda");
   const place = await page.evaluate(() => document.querySelector(".continue-card")?.textContent ?? "");
   expect(place).toContain("Rumah");
 
   const other = await (await browser.newContext({ serviceWorkers: "block", reducedMotion: "reduce", locale: "id-ID", baseURL: new URL(page.url()).origin })).newPage();
   await other.goto(page.url());
-  await other.locator("input[type=file]").setInputFiles({ name: backup.name, mimeType: "application/json", buffer: Buffer.from(backup.text) });
+  await other.locator("input[type=file]").setInputFiles({ name: backup.name, mimeType: "application/json", buffer: Buffer.from(fromReport.text) });
   await expect(cards(other)).toHaveCount(1);
   await visit(other, "pantau");
   await expect(other.getByRole("button", { name: /, Membaik$|, Aman$/ })).toHaveCount(1);

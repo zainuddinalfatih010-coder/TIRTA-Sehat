@@ -13,11 +13,16 @@
   .home .planet { width: calc(640 * var(--u)); }
   .surface-pill { right: 14px; top: -20px; }
 
-  .land { --u: max(var(--wide) * 0.75, (var(--room) - var(--fixed)) / 152); }
+  .land > .headline { padding: 2px 6px 4px; }
+  .land { --u: max(var(--wide) * 0.45, (var(--room) - var(--fixed)) / 152); }
 
+  .solutions { --card: clamp(166px, (var(--room) - 377px) / 2, 174px); }
+  .solution-open { padding-bottom: 10px; }
+  .stepper { top: 8px; right: 8px; height: 104px; }
   .solutions > .headline { padding: 6px 6px 2px; }
-  .solutions > .rain-picker { margin: 0 0 8px; }
-  .limits { padding-bottom: 10px; }
+  .solutions > .headline .big-number { font-size: 54px; }
+  .solutions > .rain-picker { margin: 0 0 4px; }
+  .limits { padding-bottom: 7px; }
 
   /* Panah di kiri dan kanan gelembung, bukan di bawahnya. */
   .packages { --u: clamp(var(--wide) * 0.45, (var(--room) - 325px) / 242, var(--wide)); }

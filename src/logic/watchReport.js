@@ -25,11 +25,7 @@ export function watchReport({ sites, fromPlan, waiting = [], rainNotes = [], tod
       next,
     ];
   };
-  const weekOf = ({ state, count, start, end }) => {
-    if (state === "issue") return p.hitungUlang;
-    const range = formatRange({ start, end }, locale);
-    return state === "done" ? `${fill(p.minggu, { n: count })}, ${range}` : range;
-  };
+  const weekOf = ({ week, start, end }) => `${fill(p.minggu, { n: week })}, ${formatRange({ start, end }, locale)}`;
   const weeks = sites.flatMap((site) => weeklyResults(site).map((row) => [name(site), weekOf(row), row.check ? date(row.date) : "-", row.check ? result(row.check) : p.minggu_missed]));
 
   return {

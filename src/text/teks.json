@@ -112,7 +112,7 @@
     "disimpanDiSini": ["Tersimpan di browser ini saja. Kalau data browser dihapus, proyekmu ikut hilang, jadi unduh cadangannya. Catatan Pantau dan Siaga Hujan ikut di dalamnya.", "Saved in this browser only. Clearing browser data deletes your projects, so download a backup. It includes your Watch and after-rain notes."],
     "hapus": ["Hapus {nama}", "Delete {nama}"],
     "ubahNama": ["Ubah nama", "Rename"],
-    "cadangan": ["Unduh cadangan", "Download backup"],
+    "cadangan": ["Unduh cadangan JSON", "Download JSON backup"],
     "dihapus": ["{nama} dihapus.", "{nama} deleted."],
     "ringkas": ["{luas} m², {liter} liter", "{luas} m², {liter} liters"],
     "diimpor": ["{nama} sudah masuk ke proyekmu.", "{nama} was added to your projects."],
@@ -284,7 +284,7 @@
       "lain": ["Isi sendiri", "Someone else"]
     },
     "penerima": ["Nama atau jabatan penerima", "Name or role of the recipient"],
-    "contohPenerima": ["misalnya Ketua takmir masjid", "e.g. Mosque committee chair"],
+    "contohPenerima": ["misalnya pihak yang berwenang", "e.g. the person in charge"],
     "permintaan": {
       "izin": ["Persetujuan", "Approval"],
       "dana": ["Dana", "Funds"]
@@ -503,7 +503,7 @@
     "tiapMinggu": ["Hasil tiap minggu", "Weekly results"],
     "tanggal": ["Tanggal cek", "Check date"],
     "hasil": ["Hasil", "Result"],
-    "artiHitungan": ["Selesai setelah 4 minggu aman. Temuan baru membuat hitungannya mulai lagi, dan minggu yang tidak dicek tidak dihitung.", "Done after 4 safe weeks. A new finding restarts the count, and weeks without a check are not counted."],
+    "artiHitungan": ["Selesai setelah 4 minggu aman. Kalau ada temuan, hitungan amannya kembali ke 0, tetapi minggunya tetap berjalan. Minggu yang tidak dicek tidak dihitung.", "Done after 4 safe weeks. A finding sets the safe count back to 0, but the weeks keep going. Weeks without a check are not counted."],
     "catatanSiaga": ["Catatan Siaga Hujan", "After-rain notes"],
     "siagaSelesai": ["empat langkah selesai", "all four steps done"],
     "belumPasang": ["Belum dipasang", "Not installed yet"],
@@ -540,7 +540,7 @@
     "terakhir": ["Cek terakhir", "Last check"],
     "berikut": ["Cek berikutnya", "Next check"],
     "belumAda": ["belum ada", "none yet"],
-    "siklus": ["Siklus 28 hari {nama}", "28-day cycle for {nama}"],
+    "siklus": ["Empat minggu {nama}", "Four weeks for {nama}"],
     "minggu_done": ["aman, tidak ada temuan", "safe, nothing found"],
     "minggu_issue": ["ada masalah", "problem found"],
     "minggu_missed": ["tidak dicek", "not checked"],
@@ -556,20 +556,18 @@
       "garden": ["Garden", "Garden"]
     },
     "tindakan": {"puddle": ["Kuras hari ini", "Empty it today"], "larvae": ["Kuras dan sikat hari ini", "Empty and scrub it today"], "lid": ["Tutup rapat hari ini", "Close it tightly today"]},
-    "cekUlang": ["{lakukan}, cek ulang sebelum {tanggal}.", "{lakukan}, check again before {tanggal}."],
+    "cekUlang": ["{lakukan}. Cek lagi Minggu {m}, mulai {tanggal}.", "{lakukan}. Check again in Week {m}, from {tanggal}."],
     "cekUlangSekarang": ["{lakukan}, lalu cek ulang.", "{lakukan}, then check again."],
-    "ulangHitung": ["mulai lagi saat aman", "restarts once safe"],
     "takTahu": ["Belum diketahui aman atau tidak.", "Not known to be safe yet."],
     "takTahuLagi": ["Belum diketahui masih aman atau tidak.", "Not known if it is still safe."],
     "mulaiMinggu": ["mulai saat dicek", "starts when checked"],
-    "tercatat": ["Minggu {n} sudah tercatat. Minggu {m} mulai {tanggal}.", "Week {n} is logged. Week {m} starts {tanggal}."],
+    "tercatat": ["Minggu {n} aman. Cek lagi mulai {tanggal}.", "Week {n} is safe. Check again from {tanggal}."],
     "bolehCatat": ["Minggu {n} sudah bisa dicatat.", "Week {n} can be logged now."],
     "siklusNyamuk": ["Telur jadi nyamuk sekitar 7–10 hari.", "An egg becomes a mosquito in about 7–10 days."],
     "ubahCek": ["Ubah hasil cek", "Change the result"],
     "diubah": ["Hasil cek {nama} diubah.", "Result for {nama} changed."],
     "sudahKuras": ["Sudah dikuras", "It is empty now"],
     "sudahTutup": ["Sudah ditutup", "It is closed now"],
-    "hitungUlang": ["hitungan mulai lagi", "count restarts"],
     "mingguKe": ["Minggu", "Week"],
     "sudahDicek": ["{n} dari {total} tempat sudah dicek minggu ini.", "{n} of {total} places checked this week."],
     "cekSemua": ["Cek semua yang kamu punya, hapus yang tidak ada.", "Check every place you have and remove the ones you don't."],
@@ -581,6 +579,6 @@
     "waktunyaCekLain": ["Pengingat: waktunya cek {nama} dan {n} tempat lain.", "Reminder: time to check {nama} and {n} more."],
     "cekSekarang": ["Cek sekarang", "Check now"],
     "adaPengingat": ["ada pengingat", "reminder due"],
-    "mingguMulai": ["Minggu {m} mulai {tanggal}.", "Week {m} starts {tanggal}."]
+    "mingguMulai": ["Cek lagi mulai {tanggal}.", "Check again from {tanggal}."]
   }
 }

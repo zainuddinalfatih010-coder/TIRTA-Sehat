@@ -1,6 +1,5 @@
 /* Lahan. HP: semua bersusun. Laptop: tiang berdiri di lantai panel, tulisan di tengah, kartu di kanan. */
 .land { --cx: 21%; --cy: 55%; }
-.view-link { display: none; }
 .paper-label { color: var(--tinta-redup); font: var(--kecil); }
 .sheet-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .soft-button.strong { background: var(--teal); color: var(--putih); }
@@ -96,16 +95,17 @@
 
 @media (max-width: 759px) {
   /* Tiang menyesuaikan tinggi yang tersisa, supaya kartu zonanya utuh di atas dok. */
-  .land { --cx: 30%; --cy: 48%; --u: clamp(var(--wide) * 0.62, (var(--room) - var(--fixed)) / 152, var(--wide)); --fixed: 500px; }
-  .land.is-sample { --fixed: 535px; }
-  .view-tabs { display: none; }
+  .land { --cx: 30%; --cy: 48%; --u: clamp(var(--wide) * 0.54, (var(--room) - var(--fixed)) / 152, var(--wide)); --fixed: 560px; }
+  .land.is-sample { --fixed: 595px; }
+  /* Daftar dan Proporsi sebaris penuh di atas tiang, selalu tampil berdua. */
+  .land > .view-tabs { order: 2; width: 100%; margin-top: 8px; font-size: 15px; }
+  .land > .view-tabs button { flex: 1; }
   .rain-picker { font-size: clamp(14px, 4vw, 15.5px); }
   .rain-picker button { padding: 0 clamp(7px, 2.9vw, 14px); }
-  .land > .headline { padding: 14px 6px 8px; }
+  .land > .headline { padding: 8px 6px 6px; }
   .land > .headline .big-number { margin-block: 0; }
-  .view-link { order: 1; align-self: flex-end; display: flex; align-items: center; min-height: 44px; margin-bottom: -48px; padding: 0 clamp(8px, 3vw, 14px); border: 1.25px solid var(--garis); border-radius: var(--r-pil); font-size: clamp(14px, 4vw, 15.5px); z-index: 1; }
   .land > .work-steps, .land > .headline { order: 0; }
-  .land-rain { order: 2; margin-right: clamp(74px, 23vw, 92px); overflow-x: auto; scrollbar-width: none; border-radius: var(--r-pil); }
+  .land-rain { order: 1; overflow-x: auto; scrollbar-width: none; border-radius: var(--r-pil); }
   .columns, .shares { order: 3; }
   .zone-card { order: 4; margin-top: 10px; padding: 10px 12px 12px; }
   .columns { --slot: max(52px, 100cqw / 6); --canvas: calc(196 * var(--u)); --below: calc(43px + 7px - 20 * var(--u)); container-type: inline-size; margin: 0 -4px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; }

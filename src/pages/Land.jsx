@@ -49,7 +49,6 @@ export function Land({ project, name, tab, steps, onOwn, onChange, onRestore, on
 
   const runoff = runoffVolume(rain.mm, areas);
   const title = fill(t.lahan.judul, { nama: name, luas: number(totalSize(areas), 1) });
-  const other = tab === "proporsi" ? "" : "proporsi";
   const list = { areas: sorted, all: areas, selected: area?.id, onSelect: setPicked, onAdd: openAdd };
 
   const announce = <Announce text={`${litres(runoff)} ${t.lahan.satuan}`} />;
@@ -72,7 +71,6 @@ export function Land({ project, name, tab, steps, onOwn, onChange, onRestore, on
       <WorkTabs page="lahan" steps={steps} hint={areas.length === 1 ? t.lahan.arahLagi : undefined} />
       {onOwn && <p className="sample-bar"><span>{t.umum.lahanContoh}</span><button type="button" onClick={onOwn}>{t.lahan.pakaiLahanku}</button></p>}
       <Segments className="view-tabs" label={t.lahan.tampilan} value={tab} onChange={(id) => go("lahan", id)} options={[{ id: "", label: t.lahan.tabDaftar }, { id: "proporsi", label: t.lahan.tabProporsi }]} />
-      <a className="view-link" href={other ? "#lahan-proporsi" : "#lahan"}>{other ? t.lahan.tabProporsi : t.lahan.tabDaftar}</a>
       <Headline size="medium" label={title} value={runoff} format={litres} unit={t.lahan.satuan} />
       {announce}
       <div className="land-rain"><RainPicker rain={rain} withOther onChange={(next) => onChange({ ...project, rain: next })} /></div>

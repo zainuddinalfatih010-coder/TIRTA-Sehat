@@ -20,6 +20,12 @@
   .bottom-menu { display: none; }
   .dock:has(.dock-action section:empty) { display: none; }
 
+  /* Cukup lebar untuk hujan di kiri dan Daftar, Proporsi di kanan. */
+  .land { --fixed: 500px; }
+  .land.is-sample { --fixed: 535px; }
+  .land > .view-tabs { order: 1; align-self: flex-end; width: auto; margin: 0 0 -52px; z-index: 1; }
+  .land-rain { margin-right: 200px; }
+
   .job-pictures button { height: 104px; border-radius: 24px; }
   .job-pictures img { max-height: 84px; }
 }

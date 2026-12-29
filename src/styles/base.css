@@ -16,6 +16,9 @@ strong { font-weight: 600; }
 .top :focus-visible, .projects :focus-visible, .paper :focus-visible, .sheet :focus-visible, .main-button:focus-visible { outline-color: var(--tinta); }
 main:focus { outline: none; }
 
+/* Browser HP memberi kotak biru saat tombol diketuk. TIRTA punya gerak tekannya sendiri, dan garis fokus papan ketik tetap ada. */
+html { -webkit-tap-highlight-color: transparent; }
+
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; z-index: 10; top: 8px; left: 8px; padding: 12px 20px; border-radius: var(--r-pil); background: var(--teal); color: var(--putih); transform: translateY(-200%); }
 .skip:focus { transform: none; }

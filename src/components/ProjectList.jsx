@@ -6,6 +6,7 @@ import { runoffVolume } from "../logic/formulas.js";
 import { totalSize } from "../logic/numbers.js";
 import { readBackup } from "../logic/backup.js";
 import { agoText } from "../logic/recent.js";
+import { PHONE, useMedia } from "../state/useMedia.js";
 import { useNow } from "../state/useNow.js";
 import { useText } from "../text/useText.js";
 import { Icon } from "./Icon.jsx";
@@ -17,6 +18,7 @@ export function ProjectList({ projects, onOpen, onNew, onSample, watch, onChange
   const tools = useText();
   const { t, fill, number, litres } = tools;
   const now = useNow();
+  const phone = useMedia(PHONE);
   const [sheet, setSheet] = useState(null);
   const [error, setError] = useState(false);
   const file = useRef(null);
@@ -41,15 +43,38 @@ export function ProjectList({ projects, onOpen, onNew, onSample, watch, onChange
   };
 
   const isEmpty = projects.length === 0;
+  const isPanel = isEmpty && !phone;
+  const picture = pictureUrl("tiang-contoh");
+  const facts = fill(t.beranda.ringkas, { luas: number(SAMPLE_FACTS.size), liter: number(SAMPLE_FACTS.litres) });
+  const intro = <><h2 id="projects-title">{t.beranda.proyek}</h2>{isEmpty && <p>{t.beranda.kosong}</p>}</>;
+  const actions = (
+    <>
+      <div className="project-actions">
+        {isPanel && <button type="button" className="sample-open" onClick={onSample}><span>{t.beranda.proyekContoh}</span><Icon name="arrow" size={20} /></button>}
+        <button type="button" className="soft-button" onClick={() => setSheet("new")}>{t.beranda.proyekBaru}</button>
+        {!isEmpty && <button type="button" className="soft-button" onClick={onSample}>{t.beranda.proyekContoh}</button>}
+        <button type="button" className="soft-button" onClick={() => file.current.click()}>{t.beranda.impor}</button>
+        <input ref={file} type="file" accept=".json,application/json" hidden onChange={importFile} aria-label={t.beranda.impor} />
+      </div>
+      <p className="field-error" role="alert">{error && t.beranda.imporGagal}</p>
+    </>
+  );
 
   return (
     <section className={`projects ${isEmpty ? "is-empty" : ""}`} aria-labelledby="projects-title">
-      <h2 id="projects-title">{t.beranda.proyek}</h2>
-      {isEmpty && <p>{t.beranda.kosong}</p>}
-      {isEmpty && (
+      {isPanel ? (
+        <div className="empty-panel">
+          <div>{intro}{actions}</div>
+          <figure>
+            <img src={picture} width="760" height="330" alt="" loading="lazy" />
+            <figcaption><strong>{t.beranda.lahanContoh}</strong>{facts}</figcaption>
+          </figure>
+        </div>
+      ) : intro}
+      {isEmpty && !isPanel && (
         <button type="button" className="sample-card" onClick={onSample}>
-          <img src={pictureUrl("tiang-contoh")} width="760" height="330" alt="" loading="lazy" />
-          <span className="sample-text"><strong>{t.beranda.lahanContoh}</strong><span>{fill(t.beranda.ringkas, { luas: number(SAMPLE_FACTS.size), liter: number(SAMPLE_FACTS.litres) })}</span></span>
+          <img src={picture} width="760" height="330" alt="" loading="lazy" />
+          <span className="sample-text"><strong>{t.beranda.lahanContoh}</strong><span>{facts}</span></span>
           <span className="sample-open">{t.beranda.proyekContoh}<Icon name="arrow" size={20} /></span>
         </button>
       )}
@@ -66,13 +91,7 @@ export function ProjectList({ projects, onOpen, onNew, onSample, watch, onChange
         ))}
       </ul>}
       {!isEmpty && <p className="project-note">{t.beranda.disimpanDiSini}</p>}
-      <div className="project-actions">
-        <button type="button" className="soft-button" onClick={() => setSheet("new")}>{t.beranda.proyekBaru}</button>
-        {!isEmpty && <button type="button" className="soft-button" onClick={onSample}>{t.beranda.proyekContoh}</button>}
-        <button type="button" className="soft-button" onClick={() => file.current.click()}>{t.beranda.impor}</button>
-        <input ref={file} type="file" accept=".json,application/json" hidden onChange={importFile} aria-label={t.beranda.impor} />
-      </div>
-      <p className="field-error" role="alert">{error && t.beranda.imporGagal}</p>
+      {!isPanel && actions}
 
       {sheet === "new" && <NameSheet title={t.beranda.proyekBaru} action={t.beranda.mulai} onSave={onNew} onClose={() => setSheet(null)} />}
       {managed && (

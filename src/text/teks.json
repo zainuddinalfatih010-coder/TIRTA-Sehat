@@ -343,7 +343,6 @@
     "rekomendasi": ["Rekomendasi utama", "Main recommendation"],
     "utama": ["Pantau lahanku", "Watch my land"],
     "pdf": ["Unduh PDF", "Download PDF"],
-    "html": ["HTML", "HTML"],
     "batas": ["Perkiraan, tetap perlu cek lapangan", "An estimate. A site check is still needed"],
     "uji": ["Uji biopori, MA Permata", "Biopore test, MA Permata"],
     "ujiSatuan": ["menit", "minutes"],
@@ -513,7 +512,6 @@
     "kuras": ["Kuras", "Empty it"],
     "tutupRapat": ["Tutup", "Close it"],
     "pengingat": ["Pasang pengingat", "Set a reminder"],
-    "html": ["Unduh HTML", "HTML file"],
     "tambah": ["Tambah tempat", "Add a place"],
     "kosong": ["Tambah tempat pertama yang mau dipantau.", "Add the first place to watch."],
     "tempat": {

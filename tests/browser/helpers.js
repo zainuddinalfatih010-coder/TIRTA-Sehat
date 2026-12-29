@@ -65,3 +65,12 @@ export async function download(page, click) {
   for await (const chunk of await file.createReadStream()) chunks.push(chunk);
   return { name: file.suggestedFilename(), text: Buffer.concat(chunks).toString("utf8") };
 }
+
+/** Menekan Unduh PDF tanpa membuka jendela cetak, lalu menjawab isi laporannya. */
+export async function printed(page) {
+  await page.addInitScript(() => { window.print = () => { window.top.printed = document.body.innerText; }; });
+  await page.evaluate(() => { window.printed = ""; });
+  await page.getByRole("button", { name: "Unduh PDF" }).click();
+  await expect.poll(() => page.evaluate(() => window.printed)).not.toBe("");
+  return page.evaluate(() => window.printed);
+}

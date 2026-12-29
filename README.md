@@ -20,7 +20,7 @@ Setelah hujan, orang tahu halamannya tergenang, tetapi jarang tahu **berapa lite
 | Lahan | Zona menurut permukaannya, luas dan koefisien C, limpasan tiap zona |
 | Solusi | Tangki, sumur resapan, rain garden, dan biopori, dengan batas biaya dan lahan |
 | Paket | Semua gabungan solusi dibandingkan menurut biaya, lahan, dan sisa air |
-| Laporan | Daftar kerja yang menurunkan angka limpasan tiap kali satu solusi terpasang, usulan untuk dikirim lewat WhatsApp, bukti menit genangan sebelum dan sesudah, pemeriksaan, sumber, dan unduhan PDF atau HTML |
+| Laporan | Daftar kerja yang menurunkan angka limpasan tiap kali satu solusi terpasang, usulan untuk dikirim lewat WhatsApp, bukti menit genangan sebelum dan sesudah, pemeriksaan, sumber, dan unduhan PDF |
 | Pantau Bebas Jentik | Tempat dari rencana menunggu sampai dipasang, lalu dicek seminggu sekali sampai empat minggu aman. Tiap minggu punya rentang tanggal. Ada status, pengingat yang muncul saat TIRTA dibuka, dan laporan PDF |
 | Panduan Siaga | Empat langkah setelah hujan, tiap langkah dijawab Aman atau Ada masalah, dengan hasil yang bisa dicetak, serta syarat aman tiap solusi |
 

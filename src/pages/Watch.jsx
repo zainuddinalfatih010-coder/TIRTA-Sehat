@@ -14,7 +14,6 @@ import { StatusIcon } from "../components/Status.jsx";
 import { WorkTabs } from "../components/WorkTabs.jsx";
 import { STATUS_KEYS } from "../data/sites.js";
 import { addDays, formatDay, toDay } from "../logic/dates.js";
-import { downloadFile, fileName } from "../logic/download.js";
 import { actionFor, statusReason } from "../logic/findings.js";
 import { hasReminder } from "../logic/reminders.js";
 import { printHtml, reportHtml } from "../logic/reportFile.js";
@@ -137,7 +136,6 @@ export function Watch({ steps, sites, fromPlan, waiting, rainNotes, first, onSho
         {!asking && <div className="watch-links">
           {!phone && pdfButton}
           {!isLater && !isDone && <button type="button" className="watch-remind" aria-pressed={reminds} onClick={remind}><Icon name={reminds ? "check" : "calendar"} /><span>{reminds ? t.pantau.pengingatAktif : t.pantau.pengingat}</span></button>}
-          <button type="button" className="watch-html" onClick={() => downloadFile(fileName("pantau", "html"), report(), "text/html")}>{t.pantau.html}</button>
         </div>}
       </div>
       {fromPlan.includes(site.id) && <p className="watch-plan"><strong>{t.pantau.dariRencana}. {t.panduan.alasan}:</strong> {t.panduan[`a_${site.kind}`]}</p>}

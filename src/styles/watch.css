@@ -123,9 +123,8 @@
 @media (min-width: 760px) {
   .watch-progress { margin: 6px 0 0 1px; }
   .watch-links { grid-template-columns: auto auto; justify-content: start; column-gap: 22px; }
-  .watch-links button:not(.watch-pdf, .watch-html) { grid-column: 1 / -1; grid-row: 2; }
+  .watch-links button:not(.watch-pdf) { grid-column: 1 / -1; grid-row: 2; }
   .watch-pdf { color: var(--putih); font-weight: 600; }
-  .watch-html { text-decoration: underline; text-underline-offset: 4px; }
 }
 @media (max-width: 759px) {
   .watch { --fixed: 402px; }
@@ -147,7 +146,7 @@
   .watch-actions { width: 244px; }
   .watch-actions .main-button { width: 234px; padding: 6px 18px 6px 22px; font-size: 18px; }
   .watch-links { column-gap: 14px; }
-  .watch-html, .watch-pdf { white-space: nowrap; }
+  .watch-pdf { white-space: nowrap; }
   .watch-reason { max-width: 226px; }
   .watch-actions .answer { gap: 8px; }
   .watch-actions .answer .main-button { padding: 6px 8px; font-size: 16px; }

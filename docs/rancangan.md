@@ -126,7 +126,7 @@ Tiap minggu ditulis dengan rentang tanggalnya, persis seperti hitungannya: Mingg
 
 Status "Perlu Cek" berarti belum diketahui aman atau tidak. Kalimat di bawahnya menyebut alasannya: telur menjadi nyamuk dalam sekitar 7 sampai 10 hari.
 
-Tiap langkah **Siaga Hujan** dijawab Aman atau Ada masalah. Setelah keempatnya dijawab, layarnya menulis yang harus dikerjakan, hasilnya disimpan sebagai catatan bertanggal, lalu mengarah ke Pantau. Catatannya masuk laporan Pantau, bersama hasil tiap minggu. Laporannya bisa diunduh sebagai PDF atau HTML.
+Tiap langkah **Siaga Hujan** dijawab Aman atau Ada masalah. Setelah keempatnya dijawab, layarnya menulis yang harus dikerjakan, hasilnya disimpan sebagai catatan bertanggal, lalu mengarah ke Pantau. Catatannya masuk laporan Pantau, bersama hasil tiap minggu. Laporannya diunduh sebagai PDF lewat jendela cetak browser.
 
 Pengingat dipasang untuk tiap tempat (`logic/reminders.js`). Web tanpa server tidak bisa mengirim notifikasi saat ditutup, jadi pengingatnya muncul saat TIRTA dibuka: pesan di Beranda dan tanda di menu Pantau. Setelah dicek, pengingatnya pindah ke jadwal berikutnya.
 

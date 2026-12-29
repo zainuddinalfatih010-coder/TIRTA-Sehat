@@ -560,7 +560,7 @@
     "cekUlangSekarang": ["{lakukan}, lalu cek ulang.", "{lakukan}, then check again."],
     "takTahu": ["Belum diketahui aman atau tidak.", "Not known to be safe yet."],
     "takTahuLagi": ["Belum diketahui masih aman atau tidak.", "Not known if it is still safe."],
-    "mulaiMinggu": ["mulai saat dicek", "starts when checked"],
+    "mulaiMinggu": ["mulai saat dicek", "first check"],
     "tercatat": ["Minggu {n} aman. Cek lagi mulai {tanggal}.", "Week {n} is safe. Check again from {tanggal}."],
     "bolehCatat": ["Minggu {n} sudah bisa dicatat.", "Week {n} can be logged now."],
     "siklusNyamuk": ["Telur jadi nyamuk sekitar 7–10 hari.", "An egg becomes a mosquito in about 7–10 days."],

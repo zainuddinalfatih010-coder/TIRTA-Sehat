@@ -39,6 +39,8 @@
 .sheet .segments [aria-checked=true] { background: var(--teal); color: var(--putih); }
 .letter-choice .segments { width: 100%; }
 .letter-choice .segments button { flex: 1 1 auto; }
+@media (max-width: 379px) { .letter-choice .segments { font-size: 14px; } .letter-choice .segments button { padding: 0 6px; } }
+@media (max-width: 339px) { .letter-choice .segments { font-size: 13px; } .letter-choice .segments button { padding: 0 4px; } }
 .letter-text textarea { display: block; width: 100%; margin-top: 4px; padding: 0; border: 0; outline: 0; background: none; color: var(--tinta); font: 500 16px/1.45 Outfit, sans-serif; resize: vertical; }
 .letter-note { color: var(--tinta-redup); font: var(--kecil); }
 .facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0 12px; border-top: 1.25px solid var(--kertas-garis); }

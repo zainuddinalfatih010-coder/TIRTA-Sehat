@@ -209,5 +209,5 @@
 /* Angka panjang, misalnya jutaan liter, mengecil supaya tidak menyentuh kartu di sebelahnya. */
 @media (min-width: 760px) {
   .land > .headline { container-type: inline-size; }
-  .land > .headline .big-number { font-size: min(clamp(62px, 8.5vw, 122px), 96cqw / (var(--chars) * 0.54)); }
+  .land > .headline .big-number { font-size: min(clamp(62px, 8.5vw, 122px), 16dvh, 96cqw / (var(--chars) * 0.54)); }
 }

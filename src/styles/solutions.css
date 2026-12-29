@@ -52,7 +52,9 @@
   .solution-garden { --w: 254; }
   .solution-biopore { --w: 184; }
   .stepper { width: min(174px, 100% - 8px); height: 53px; margin-top: 14px; padding: 0 3px; }
-  .stepper output { font-size: 20px; white-space: nowrap; }
+  .stepper output { font-size: 20px; line-height: 1.05; text-align: center; }
+  .solutions > .headline { container-type: inline-size; }
+  .solutions > .headline .big-number { font-size: min(clamp(62px, 8.5vw, 122px), 96cqw / (var(--chars) * 0.54)); }
 }
 @media (min-width: 760px) and (max-width: 1080px) {
   .solutions { grid-template: "tabs tabs" auto "head block" auto "rain block" auto "note block" auto "items items" 1fr / 1fr 1fr; }

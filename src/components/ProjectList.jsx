@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { SAMPLE_FACTS } from "../data/sample.js";
+import { pictureUrl } from "../gambar/assets.js";
 import { downloadProject } from "../logic/download.js";
 import { runoffVolume } from "../logic/formulas.js";
 import { totalSize } from "../logic/numbers.js";
@@ -38,11 +40,20 @@ export function ProjectList({ projects, onOpen, onNew, onSample, watch, onChange
     onToast(fill(t.beranda.dihapus, { nama: name }), () => onRestore(project));
   };
 
+  const isEmpty = projects.length === 0;
+
   return (
-    <section className="projects" aria-labelledby="projects-title">
+    <section className={`projects ${isEmpty ? "is-empty" : ""}`} aria-labelledby="projects-title">
       <h2 id="projects-title">{t.beranda.proyek}</h2>
-      {projects.length === 0 && <p>{t.beranda.kosong}</p>}
-      <ul>
+      {isEmpty && <p>{t.beranda.kosong}</p>}
+      {isEmpty && (
+        <button type="button" className="sample-card" onClick={onSample}>
+          <img src={pictureUrl("tiang-contoh")} width="760" height="330" alt="" loading="lazy" />
+          <span className="sample-text"><strong>{t.beranda.lahanContoh}</strong><span>{fill(t.beranda.ringkas, { luas: number(SAMPLE_FACTS.size), liter: number(SAMPLE_FACTS.litres) })}</span></span>
+          <span className="sample-open">{t.beranda.proyekContoh}<Icon name="arrow" size={20} /></span>
+        </button>
+      )}
+      {!isEmpty && <ul>
         {projects.map(({ project, name, step }) => (
           <li key={project.id}>
             <button type="button" className="project-open" onClick={() => onOpen(project.id, step)}>
@@ -53,11 +64,11 @@ export function ProjectList({ projects, onOpen, onNew, onSample, watch, onChange
             <button type="button" className="round-button on-paper" aria-label={fill(t.beranda.kelola, { nama: name })} onClick={() => setSheet(project.id)}><Icon name="down" size={20} /></button>
           </li>
         ))}
-      </ul>
-      {projects.length > 0 && <p className="project-note">{t.beranda.disimpanDiSini}</p>}
+      </ul>}
+      {!isEmpty && <p className="project-note">{t.beranda.disimpanDiSini}</p>}
       <div className="project-actions">
         <button type="button" className="soft-button" onClick={() => setSheet("new")}>{t.beranda.proyekBaru}</button>
-        <button type="button" className="soft-button" onClick={onSample}>{t.beranda.proyekContoh}</button>
+        {!isEmpty && <button type="button" className="soft-button" onClick={onSample}>{t.beranda.proyekContoh}</button>}
         <button type="button" className="soft-button" onClick={() => file.current.click()}>{t.beranda.impor}</button>
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={importFile} aria-label={t.beranda.impor} />
       </div>

@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState, useEffect } from "react";
+import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import { bounce, glide } from "../gambar/animator.js";
-import { getPlanet } from "../gambar/assets.js";
+import { getPlanet, pictureUrl } from "../gambar/assets.js";
 import { useAnimator } from "../gambar/useAnimator.js";
 import { useAsset } from "../gambar/useAsset.js";
 import { PHONE, useMedia } from "../state/useMedia.js";
@@ -8,6 +8,8 @@ import { PHONE, useMedia } from "../state/useMedia.js";
 // Ukuran bingkai tempat gambar planet dibuat.
 const FRAME = { width: 2200, height: 1276 };
 const RING_SPEED = 4;
+// Gambar pembuka baru tampil kalau planetnya belum siap setelah selama ini, dalam milidetik. Sama dengan jeda di parts.css.
+const COVER_AFTER = 300;
 
 function drawPlanet(context, { width, height, dt, time, still }, { engine, share, mm, selected }, memory) {
   memory.enter = still ? 1 : Math.min(1, memory.enter + dt / 0.7);
@@ -37,12 +39,18 @@ function restPoint(ring, share) {
 
 /**
  * Planet lahan. sizes: luas enam permukaan. share: bagian hujan yang mengalir. from: panjang cincin saat dibuka.
+ * cover: gambar pembuka selama planetnya dimuat. "sharp" kalau lahannya sama dengan lahan contoh, "soft" (dikaburkan) kalau bukan.
  * children(points) menggambar label; points berisi titik permukaan terpilih dan titik sisa hujan.
  */
-export function PlanetLahan({ sizes, share, mm, selected = null, onSelect, from = 0, onFail, children }) {
+export function PlanetLahan({ sizes, share, mm, selected = null, onSelect, from = 0, cover, onFail, children }) {
   const { asset, failed } = useAsset(getPlanet, useMedia(PHONE) ? 640 : 800);
   const land = sizes.join(",");
   const [ready, setReady] = useState(null);
+  const opening = useRef(null);
+  const [openedAt] = useState(() => performance.now());
+  const seen = useRef(false);
+  const goal = useRef(null);
+  useEffect(() => { goal.current = { share, mm, sharp: cover === "sharp" }; });
 
   useEffect(() => { if (failed) onFail?.(); }, [failed, onFail]);
 
@@ -52,12 +60,19 @@ export function PlanetLahan({ sizes, share, mm, selected = null, onSelect, from 
     const timer = setTimeout(() => {
       if (asset.land !== land) { asset.engine.setLand(land.split(",").map(Number)); asset.land = land; asset.selected = null; }
       if (selected !== null && asset.selected !== selected) { asset.engine.select(selected); asset.selected = selected; }
-      setReady({ asset, land, centers: asset.engine.centers });
+      setReady((before) => {
+        if (!before) seen.current = opening.current?.naturalWidth > 0 && performance.now() - openedAt > COVER_AFTER;
+        return { asset, land, centers: asset.engine.centers, seen: seen.current };
+      });
     }, 0);
     return () => clearTimeout(timer);
-  }, [asset, land, selected]);
+  }, [asset, land, selected, openedAt]);
 
-  const start = useCallback(() => ({ enter: 0, share: from, mm: 0, glow: 0, selected: null }), [from]);
+  const start = useCallback(() => {
+    // Kalau gambar pembuka sempat terlihat, planetnya melanjutkan dari sana, bukan masuk dari awal.
+    const { share: full, mm: rain, sharp } = goal.current;
+    return seen.current ? { enter: sharp ? 1 : 0, share: full, mm: rain, glow: 1, selected: null } : { enter: 0, share: from, mm: 0, glow: 0, selected: null };
+  }, [from]);
   const canvas = useAnimator(ready !== null, drawPlanet, { engine: ready?.asset.engine, share, mm, selected }, start);
 
   const points = useMemo(() => {
@@ -82,6 +97,7 @@ export function PlanetLahan({ sizes, share, mm, selected = null, onSelect, from 
 
   return (
     <div className="planet">
+      {cover && !failed && (!ready || ready.seen) && <img ref={opening} className={`planet-cover float is-${cover} ${ready ? "is-done" : ""}`} src={pictureUrl("planet-awal")} alt="" fetchPriority="high" />}
       <canvas ref={canvas} className="float" aria-hidden="true" onClick={onClick} />
       {children?.(points)}
     </div>

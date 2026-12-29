@@ -1,11 +1,12 @@
 import { expect, test } from "vitest";
-import { sampleProject } from "../../src/data/sample.js";
+import { SAMPLE_FACTS, SAMPLE_LAND, sampleProject } from "../../src/data/sample.js";
 import { SURFACE_IDS } from "../../src/data/surfaces.js";
 import { waterBalance } from "../../src/logic/balance.js";
 import { bubbleRadii, niceTicks, scale } from "../../src/logic/bubbles.js";
 import { listPackages, mainPackages } from "../../src/logic/compare.js";
 import { runoffVolume } from "../../src/logic/formulas.js";
 import { byRunoff, runoffShare, sizesBySurface, zoneName } from "../../src/logic/land.js";
+import { totalSize } from "../../src/logic/numbers.js";
 import { newArea } from "../../src/logic/project.js";
 import { startingSites, siteName } from "../../src/logic/sites.js";
 import { textTools } from "../../src/text/textTools.js";
@@ -14,6 +15,8 @@ const { t } = textTools("id");
 const sample = sampleProject();
 
 test("lahan contoh 300 m² menghasilkan 10.100 dan 20.200 liter", () => {
+  expect(SAMPLE_FACTS).toEqual({ size: totalSize(sample.areas), litres: Math.round(runoffVolume(50, sample.areas) * 1000) });
+  expect(SAMPLE_LAND).toBe(sizesBySurface(sample.areas).join(","));
   expect(runoffVolume(50, sample.areas) * 1000).toBeCloseTo(10_100, 6);
   expect(runoffVolume(100, sample.areas) * 1000).toBeCloseTo(20_200, 6);
   expect(sizesBySurface(sample.areas)).toEqual([120, 60, 50, 40, 20, 10]);

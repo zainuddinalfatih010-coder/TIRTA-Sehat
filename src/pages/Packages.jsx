@@ -8,6 +8,7 @@ import { PackageChart } from "../components/PackageChart.jsx";
 import { PackageTable } from "../components/PackageTable.jsx";
 import { RainPicker } from "../components/RainPicker.jsx";
 import { Segments } from "../components/Segments.jsx";
+import { Waves } from "../components/Waves.jsx";
 import { WorkTabs } from "../components/WorkTabs.jsx";
 import { listPackages, mainPackages } from "../logic/compare.js";
 import { packageName } from "../logic/solutionNames.js";
@@ -24,6 +25,7 @@ export function Packages({ project, tab, steps, onChange, onPlan }) {
   if (packages.length === 0) {
     return (
       <section className="panel plain packages is-empty">
+        <Waves />
         <WorkTabs page="paket" steps={steps} />
         <div className="empty"><h1 className="empty-title">{project.areas.length > 0 ? t.paket.kosong : t.solusi.kosong}</h1><DockAction><MainButton onClick={() => go(project.areas.length > 0 ? "solusi" : "lahan")}>{project.areas.length > 0 ? t.paket.keSolusi : t.solusi.keLahan}</MainButton></DockAction></div>
       </section>
@@ -45,6 +47,7 @@ export function Packages({ project, tab, steps, onChange, onPlan }) {
 
   return (
     <section className={`panel plain packages ${list ? "is-list" : "is-chart"}`}>
+      <Waves />
       <WorkTabs page="paket" steps={steps} />
       <RainPicker rain={project.rain} onChange={(rain) => onChange({ ...project, rain })} />
       <Segments className="view-tabs" label={t.paket.tampilan} value={tab} onChange={(id) => go("paket", id)} options={[{ id: "", label: t.paket.grafik }, { id: "daftar", label: t.paket.daftar }]} />

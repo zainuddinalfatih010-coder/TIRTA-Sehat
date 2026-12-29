@@ -24,7 +24,9 @@
   .dock-action section:empty { display: none; }
   .dock .main-button { min-height: 56px; padding: 6px 20px 6px 24px; animation: page-in 240ms var(--halus); }
   .dock .main-button > span { animation: page-in 320ms var(--halus); }
-  .dock .main-button:active { transform: scale(0.985); }
+  /* Tombolnya selebar dok, jadi membesar akan memotong tepinya. */
+  .dock .main-button:hover { scale: none; }
+  .dock .main-button:active { scale: 0.985; }
   /* Garis fokus di dalam tombol, supaya tidak terpotong tepi dok. */
   .dock :focus-visible { outline-color: var(--putih); outline-offset: -5px; }
   .dock .main-button:focus-visible { outline-color: var(--aksi-tinta); outline-offset: -7px; border-radius: var(--r-pil); }

@@ -7,6 +7,7 @@ import { MainButton } from "../components/MainButton.jsx";
 import { RainPicker } from "../components/RainPicker.jsx";
 import { SolutionItem } from "../components/SolutionItem.jsx";
 import { SolutionSheet } from "../components/SolutionSheet.jsx";
+import { Waves } from "../components/Waves.jsx";
 import { WorkTabs } from "../components/WorkTabs.jsx";
 import { SOLUTION_IDS, SOLUTIONS } from "../data/solutions.js";
 import { waterBalance } from "../logic/balance.js";
@@ -34,6 +35,7 @@ export function Solutions({ project, steps, onChange }) {
   if (project.areas.length === 0) {
     return (
       <section className="panel plain solutions is-empty">
+        <Waves />
         <WorkTabs page="solusi" steps={steps} />
         <div className="empty"><h1>{t.solusi.kosong}</h1><DockAction><MainButton onClick={() => go("lahan")}>{t.solusi.keLahan}</MainButton></DockAction></div>
       </section>

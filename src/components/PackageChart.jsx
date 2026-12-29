@@ -8,6 +8,8 @@ import { StatusIcon } from "./Status.jsx";
 const SIZE = { width: 1368, height: 768 };
 // right dipakai kalau tidak ada paket "semua solusi" di ujung kanan, supaya gelembung terpilih tidak tertutup tombol.
 const PLOT = { left: 254, right: 914, rightWithFull: 1214, top: 264, bottom: 528, costs: 714 };
+// Nama gelembung pindah ke atasnya kalau gelembung lain yang lebih rendah terlalu dekat dan akan menutupinya.
+const NAME_SPACE = 140;
 const percent = (x, y) => ({ left: `${(x / SIZE.width) * 100}%`, top: `${(y / SIZE.height) * 100}%` });
 
 /** Grafik gelembung: mendatar biaya, tegak liter sisa. main: paket yang digambar besar. overText: tanda lewat batas. */
@@ -22,6 +24,7 @@ export function PackageChart({ packages, main, selected, onSelect, overText }) {
   const spots = packages.map((pack) => ({ ...pack, x: xOf(pack.cost), y: yOf(pack.left) }));
   const big = main.map((pack) => spots.find((spot) => spot.id === pack.id));
   const radii = bubbleRadii(big, selected.id);
+  const nameAbove = (spot) => big.some((other, index) => other !== spot && other.y > spot.y && Math.abs(other.x - spot.x) < radii[index] + NAME_SPACE);
   const full = spots.find((spot) => spot.id === fullPack?.id);
   const path = [...big, ...(full ? [full] : [])].sort((a, b) => a.cost - b.cost);
   const name = (pack) => packageName(pack.ids, t);
@@ -49,7 +52,7 @@ export function PackageChart({ packages, main, selected, onSelect, overText }) {
         <button key={spot.id} type="button" className="bubble" aria-pressed={spot.id === selected.id} aria-label={label(spot)} onClick={() => onSelect(spot.id)}
           style={{ ...percent(spot.x, spot.y), "--r": radii[index], "--delay": `${index * 90}ms` }}>
           <PackageBubble ids={spot.ids} />
-          {spot.id !== selected.id && <span className="bubble-name" aria-hidden="true"><strong>{name(spot)}</strong>{litres(spot.left)} L</span>}
+          {spot.id !== selected.id && <span className={`bubble-name ${nameAbove(spot) ? "is-above" : ""}`} aria-hidden="true"><strong>{name(spot)}</strong>{litres(spot.left)} L</span>}
         </button>
       ))}
       {[...new Map([...big, ...(full ? [full] : [])].map((spot) => [spot.cost, spot])).values()].map((spot) => (

@@ -118,11 +118,11 @@ Hasil cek dicatat dengan menjawab Ya atau Tidak: masih ada genangan, ada jentik,
 Pantauan punya akhir, dihitung di `logic/rounds.js`:
 
 - **Selesai setelah empat minggu aman.** Beberapa cek di minggu yang sama dihitung sekali. Cek boleh sehari lebih awal, jadi hari ke-6 sampai ke-12 masuk minggu berikutnya.
-- **Temuan baru** membuat hitungan kembali ke 0. **Minggu yang tidak dicek** tidak dihitung aman, tetapi tidak menghapus minggu aman sebelumnya.
+- **Temuan baru** membuat hitungan aman kembali ke 0, tetapi nomor minggunya tetap berjalan. **Minggu yang tidak dicek** tidak dihitung aman, tetapi tidak menghapus minggu aman sebelumnya.
 - **Sudah kering di minggu ke-2 atau ke-3** tetap dicek, karena telur menjadi nyamuk dewasa dalam sekitar 7 sampai 10 hari (CDC).
 - Setelah selesai, pengguna memilih berhenti atau lanjut. Tempat yang berhenti tetap ada di daftar dan laporan, dan bisa dipantau lagi dari 0.
 
-Tiap minggu ditulis dengan rentang tanggalnya, persis seperti hitungannya: Minggu 1 mulai di hari cek aman pertama, dan cek berikutnya boleh sehari lebih awal dari 7 hari. Minggu berikutnya baru menyala saat rentangnya mulai. Cek lagi di minggu yang sama hanya mengubah hasil, jadi minggunya tidak bisa maju dengan mengetuk berkali-kali. Kalau ada temuan, hitungannya kembali ke Minggu 1.
+Tiap minggu ditulis dengan rentang tanggalnya, persis seperti hitungannya: Minggu 1 mulai di hari cek pertama, aman atau rawan, dan cek berikutnya boleh sehari lebih awal dari 7 hari. Minggu berikutnya baru menyala saat rentangnya mulai. Cek lagi di minggu yang sama hanya mengubah hasil, jadi minggunya tidak bisa maju dengan mengetuk berkali-kali. Kalau ada temuan di Minggu 1, cek berikutnya tetap Minggu 2. Kalau perlu lebih dari empat minggu, lingkarannya bergeser dengan nomor aslinya, misalnya Minggu 2 sampai 5. Judul, keterangan, lingkaran, Beranda, pengingat, dan PDF memakai tanggal cek yang sama.
 
 Status "Perlu Cek" berarti belum diketahui aman atau tidak. Kalimat di bawahnya menyebut alasannya: telur menjadi nyamuk dalam sekitar 7 sampai 10 hari.
 

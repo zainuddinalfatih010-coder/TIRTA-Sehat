@@ -162,6 +162,8 @@ test("Beranda menyebut yang perlu dipantau dan membuka tempat yang paling mendes
   await expect(page.getByRole("button", { name: "Talang, Rawan" })).toHaveAttribute("aria-pressed", "true");
   await visit(page, "beranda");
   await put([{ id: "a", kind: "pot", days: [-6] }, { id: "b", kind: "gutter", days: [0] }]);
+  await expect(line).toHaveText("Cek berikutnya hari ini");
+  await put([{ id: "a", kind: "pot", days: [-5] }, { id: "b", kind: "gutter", days: [0] }]);
   await expect(line).toHaveText("Cek berikutnya besok");
   await put([{ id: "a", kind: "pot", days: [-21, -14, -7, 0] }]);
   await expect(line).toHaveText("Semua pantauan selesai");

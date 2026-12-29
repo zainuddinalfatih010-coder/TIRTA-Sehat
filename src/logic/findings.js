@@ -1,6 +1,6 @@
-import { addDays, formatDay } from "./dates.js";
+import { formatDay } from "./dates.js";
 import { problemsOf } from "./monitor.js";
-import { clearedIssue, waitOf, weekState } from "./rounds.js";
+import { clearedIssue, weekState } from "./rounds.js";
 
 /** Pertanyaan saat mencatat hasil cek. Tutup hanya ditanyakan untuk tangki. */
 export const questionsFor = (kind) => (kind === "tank" ? ["puddle", "larvae", "lid"] : ["puddle", "larvae"]);
@@ -24,17 +24,15 @@ export function actionFor(check) {
 export function statusReason({ site, status, today, t, fill, locale }) {
   if (status === "done" || status === "waiting") return "";
   const p = t.pantau;
-  const short = (day) => formatDay(day, locale, { day: "numeric", month: "short" });
+  const { count, week, isLogged, next } = weekState(site, today);
+  const values = { n: week, m: next?.week ?? 1, tanggal: next ? formatDay(next.start, locale, { day: "numeric", month: "long" }) : "" };
   if (status === "risky") {
     const last = [...site.checks].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
-    const wait = waitOf(site, today);
-    return `${findingsText(last, t)}. ${fill(wait <= 0 ? p.cekUlangSekarang : p.cekUlang, { lakukan: p.tindakan[actionFor(last)], tanggal: short(addDays(today, wait)) })}`;
+    return `${findingsText(last, t)}. ${fill(next && next.start > today ? p.cekUlang : p.cekUlangSekarang, { lakukan: p.tindakan[actionFor(last)], ...values })}`;
   }
-  const { count, isLogged, next } = weekState(site, today);
   if (status === "due") return `${count > 0 ? p.takTahuLagi : p.takTahu} ${p.siklusNyamuk}`;
   const issue = clearedIssue(site);
-  const values = { n: count, m: count + 1, tanggal: isLogged ? short(next.start) : "" };
-  const can = fill(p.bolehCatat, { n: count + 1 });
+  const can = fill(p.bolehCatat, { n: values.m });
   if (!issue) return isLogged ? fill(p.tercatat, values) : can;
   const found = problemsOf(issue);
   return `${p.sudah[found.length === 1 ? found[0] : "semua"]}. ${isLogged ? fill(p.mingguMulai, values) : can} ${p.siklusNyamuk}`;

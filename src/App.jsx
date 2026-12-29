@@ -143,7 +143,7 @@ function Pages({ app }) {
         {page === "lahan" && <Land {...work} onOwn={isPlainSample(project) ? () => openOwn() : null} onRestore={restoreZone} />}
         {page === "solusi" && <Solutions {...work} />}
         {page === "paket" && <Packages key={project.id} {...work} onPlan={choosePlan} />}
-        {page === "laporan" && <Report key={project.id} {...work} isSample={isPlainSample(project)} onUpdate={(change) => app.changeProject(project.id, change)} reminder={data.sites.some(hasReminder)} />}
+        {page === "laporan" && <Report key={project.id} {...work} isSample={isPlainSample(project)} onUpdate={(change) => app.changeProject(project.id, change)} reminder={data.sites.some(hasReminder)} watch={{ sites: data.sites, rainNotes: data.rainNotes }} />}
         {page === "pantau" && <Watch steps={steps} sites={data.sites} rainNotes={data.rainNotes} fromPlan={idsWhere(isFromPlan)} waiting={idsWhere(isWaiting)} first={wanted} onShown={forgetWanted} onOpenJobs={openJobs} onSites={app.changeSites} onToast={show} />}
         {page === "panduan" && <Guide tab={tab} steps={data.steps} onSteps={changeSteps} onToast={show} />}
       </Shell>

@@ -56,11 +56,11 @@ test("yang ditemukan disebut, juga untuk catatan lama", () => {
   const checks = [{ date: "2026-12-27", larvae: false, puddle: false }, { date: "2026-12-20", larvae: false, puddle: true }];
   expect(siteStatus(checks, today)).toBe("improving");
   const reason = (site, status, day = today) => statusReason({ site, status, today: day, t, fill, locale: "id-ID" });
-  expect(reason({ checks }, "improving")).toBe("Sudah kering. Minggu 2 mulai 2 Jan. Telur jadi nyamuk sekitar 7–10 hari.");
+  expect(reason({ checks }, "improving")).toBe("Sudah kering. Cek lagi mulai 2 Januari. Telur jadi nyamuk sekitar 7–10 hari.");
   expect(reason({ checks: [] }, "due")).toBe("Belum diketahui aman atau tidak. Telur jadi nyamuk sekitar 7–10 hari.");
   expect(reason({ checks }, "due", "2027-01-05")).toBe("Belum diketahui masih aman atau tidak. Telur jadi nyamuk sekitar 7–10 hari.");
   const larvae = { checks: [{ date: today, larvae: true, puddle: true }] };
-  expect(reason(larvae, "risky")).toBe("Masih ada genangan, ada jentik. Kuras dan sikat hari ini, cek ulang sebelum 4 Jan.");
+  expect(reason(larvae, "risky")).toBe("Masih ada genangan, ada jentik. Kuras dan sikat hari ini. Cek lagi Minggu 2, mulai 3 Januari.");
   expect(reason(larvae, "risky", "2027-01-20")).toMatch(/lalu cek ulang\.$/);
   expect(reason({ checks: [{ date: today, puddle: false, larvae: false, lid: false }] }, "risky")).toMatch(/^Tutup tidak rapat\. Tutup rapat hari ini/);
 });

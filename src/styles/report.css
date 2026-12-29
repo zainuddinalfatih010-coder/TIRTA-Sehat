@@ -47,6 +47,7 @@
 .facts dt { color: var(--tinta-redup); }
 .facts dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 .report-actions { display: grid; gap: 12px; margin-top: auto; }
+.report-backup { justify-self: center; margin-top: 4px; font-size: 15.5px; }
 .report-files { display: flex; flex-wrap: wrap; gap: 8px; }
 .report-files .soft-button { flex: 1 1 auto; padding-inline: 12px; white-space: nowrap; }
 .paper-note { padding: 18px 22px; border-radius: var(--r-kotak); background: #dcebe5; }

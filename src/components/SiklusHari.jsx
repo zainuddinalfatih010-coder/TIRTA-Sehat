@@ -15,7 +15,10 @@ const LABELS = { 1: [-0.5, 7.2], 2: [4, 8], 3: [6.5, -4.5], 4: [-6.2, 0] };
 
 async function loadCycle(kind) {
   const [days, bead, hero] = await Promise.all([getDays(), getPicture("gelembung"), getPicture(SITE_KINDS[kind].picture)]);
-  return { days, bead, hero, kind: SITE_KINDS[kind] };
+  // Data gambarnya menaruh tanda minggu di hari ke-7, 14, 21, dan 28. Enam hari sebelum tanda pertama tidak dipakai,
+  // supaya jalurnya mulai di minggu pertama, menuju minggu berikutnya, dan tidak menyambung dari minggu keempat.
+  const path = days.filter(({ day }) => day >= 7).map((day) => ({ ...day, day: day.day - 6 }));
+  return { days: path, bead, hero, kind: SITE_KINDS[kind] };
 }
 
 function drawSign(context, x, y, radius, state) {
@@ -46,7 +49,7 @@ function drawCycle(context, { width, height, dt, time, still }, { asset, cycle }
     const shown = Math.min(1, Math.max(0, memory.day - day + 1));
     const cx = x * width;
     const cy = y * height + (still ? 0 : Math.sin(time * 1.4 + day * 0.7) * width * 0.0016);
-    const week = big ? cycle.weeks[day / 7 - 1] : null;
+    const week = big ? cycle.weeks[(day - 1) / 7] : null;
     if (week?.state === "issue") {
       context.globalAlpha = memory.enter;
       drawSign(context, cx, cy, width * 0.024, "issue");
@@ -67,7 +70,7 @@ function drawCycle(context, { width, height, dt, time, still }, { asset, cycle }
       context.font = `700 ${radius}px Outfit, sans-serif`;
       context.textAlign = "center";
       context.fillText(week.week, cx, cy + radius * 0.36);
-    } else if (shown > 0) {
+    } else if (shown > 0 && week?.state !== "missed" && week?.state !== "next") {
       const radius = ((big ? 0.332 : 0.1945) * width * bounce(shown)) / depth;
       const side = (radius * 2 * 700) / 576;
       context.globalAlpha = Math.min(1, shown * 2);
@@ -103,15 +106,12 @@ function drawCycle(context, { width, height, dt, time, still }, { asset, cycle }
 
 const start = () => ({ enter: 0, day: 0 });
 
-/** 28 gelembung untuk empat minggu, mengelilingi tempat yang dipantau. Di bawah tiap minggu ada rentang tanggalnya. Sebelum hitungannya mulai, Minggu 1 menyebut kapan mulainya. */
+/** Gelembung hari dari minggu pertama ke minggu keempat, mengelilingi tempat yang dipantau. Di tiap minggu ada rentang tanggalnya. Sebelum cek pertama, Minggu 1 menyebut kapan mulainya. */
 export function SiklusHari({ kind, cycle, name }) {
   const { t, fill, locale } = useText();
   const { asset, failed } = useAsset(loadCycle, kind);
   const canvas = useAnimator(asset !== null, drawCycle, { asset, cycle }, start);
-  const when = ({ week, state, start, end }) => {
-    if (start) return formatRange({ start, end }, locale);
-    return week === 1 ? (state === "issue" ? t.pantau.ulangHitung : t.pantau.mulaiMinggu) : null;
-  };
+  const when = ({ week, start, end }) => (start ? formatRange({ start, end }, locale) : week === 1 ? t.pantau.mulaiMinggu : null);
   const spots = useMemo(() => asset?.days.filter((day) => day.big) ?? [], [asset]);
 
   return (
@@ -119,8 +119,8 @@ export function SiklusHari({ kind, cycle, name }) {
       <canvas ref={canvas} aria-hidden="true" />
       {spots.map((spot, index) => {
         const week = cycle.weeks[index];
-        const [dx, dy] = LABELS[week.week];
-        return <span key={week.week} aria-hidden="true" className={`week week-${week.week} is-${week.state}`} style={{ left: `${spot.x * 100 + dx}%`, top: `${spot.y * 100 + dy}%` }}>{fill(t.pantau.minggu, { n: week.week })}{when(week) && <small>{when(week)}</small>}</span>;
+        const [dx, dy] = LABELS[index + 1];
+        return <span key={week.week} aria-hidden="true" className={`week week-${index + 1} is-${week.state}`} style={{ left: `${spot.x * 100 + dx}%`, top: `${spot.y * 100 + dy}%` }}>{fill(t.pantau.minggu, { n: week.week })}{when(week) && <small>{when(week)}</small>}</span>;
       })}
       <div className={failed ? "fallback" : "sr-only"}>
         {failed && <p>{t.umum.gambarGagal}</p>}

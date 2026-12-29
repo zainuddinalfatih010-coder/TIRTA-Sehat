@@ -17,6 +17,7 @@ import { FIELD_TEST } from "../data/fieldTest.js";
 import { SOLUTIONS } from "../data/solutions.js";
 import { waterBalance } from "../logic/balance.js";
 import { toDay } from "../logic/dates.js";
+import { downloadProject } from "../logic/download.js";
 import { markInstalled, workList } from "../logic/jobs.js";
 import { runoffShare, sizesBySurface } from "../logic/land.js";
 import { planIds, reportChecks } from "../logic/plan.js";
@@ -26,8 +27,8 @@ import { printHtml, reportHtml } from "../logic/reportFile.js";
 import { go } from "../state/useRoute.js";
 import { useText } from "../text/useText.js";
 
-/** onUpdate(ubah) menerima fungsi yang mengubah proyek terbaru, supaya Urungkan tidak menimpa perubahan lain. */
-export function Report({ project, name, isSample, tab, steps, reminder, onUpdate, onToast }) {
+/** watch: catatan Pantau dan Siaga Hujan, ikut di cadangan JSON. onUpdate(ubah) menerima fungsi yang mengubah proyek terbaru, supaya Urungkan tidak menimpa perubahan lain. */
+export function Report({ project, name, isSample, tab, steps, reminder, watch, onUpdate, onToast }) {
   const tools = useText();
   const { t, fill, number, litres } = tools;
   const l = t.laporan;
@@ -97,6 +98,7 @@ export function Report({ project, name, isSample, tab, steps, reminder, onUpdate
             <button type="button" className="soft-button" onClick={pdf}>{l.pdf}</button>
           </div>}
         </div>
+        {project.areas.length > 0 && <button type="button" className="link-button report-backup" onClick={() => downloadProject(project, name, watch)}>{t.beranda.cadangan}</button>}
       </div>
       {writing && <LetterSheet project={project} name={name} isSample={isSample} draft={draft ?? {}} onDraft={setDraft} onClose={() => setWriting(false)} />}
       {measuring && (

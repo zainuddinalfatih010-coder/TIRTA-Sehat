@@ -373,7 +373,7 @@ test("cek berulang di hari yang sama mengubah hasil, dan minggu berikutnya belum
   await page.getByRole("button", { name: "Catat hasil cek" }).click();
   await answer(page, ["Masih ada genangan?", "Tidak"], ["Ada jentik?", "Tidak"]);
   for (let count = 0; count < 2; count += 1) {
-    await expect(page.locator(".watch-reason")).toHaveText(/^Minggu 1 sudah tercatat\. Minggu 2 mulai \d+ \S+\.$/);
+    await expect(page.locator(".watch-reason")).toHaveText(/^Minggu 1 aman\. Cek lagi mulai \d+ \S+\.$/);
     await expect(page.locator(".safe-weeks")).toHaveText("1 dari 4 minggu aman");
     await expect(page.locator(".week.is-now")).toHaveCount(0);
     await expect(page.locator(".week small")).toHaveCount(4);
@@ -383,7 +383,10 @@ test("cek berulang di hari yang sama mengubah hasil, dan minggu berikutnya belum
   }
   await page.getByRole("button", { name: "Ubah hasil cek" }).click();
   await answer(page, ["Masih ada genangan?", "Ya"], ["Ada jentik?", "Tidak"]);
-  await expect(page.locator(".week.is-issue")).toHaveText("Minggu 1mulai lagi saat aman");
+  await expect(page.locator(".week.is-issue")).toHaveText(/^Minggu 1\d+/);
+  // Temuan tidak menahan jadwal: Minggu 2 tetap punya tanggal, sama dengan yang tertulis di keterangannya.
+  await expect(page.locator(".watch-reason")).toHaveText(/Kuras hari ini\. Cek lagi Minggu 2, mulai \d+ \S+\.$/);
+  await expect(page.locator(".week-2")).toHaveText(/^Minggu 2\d+/);
   await expect(page.locator(".week.is-now")).toHaveCount(0);
   await page.getByRole("button", { name: "Urungkan" }).click();
   await expect(page.locator(".safe-weeks")).toHaveText("1 dari 4 minggu aman");
@@ -651,8 +654,8 @@ test("usulan: penerima bisa diisi sendiri tanpa menghapus tulisan pengguna", asy
   await sheet.getByRole("radio", { name: "Isi sendiri" }).click();
   await expect(text).toHaveValue(/Yth\. Bapak\/Ibu,\n/);
   const who = sheet.getByLabel("Nama atau jabatan penerima");
-  await who.fill("Ketua takmir masjid");
-  await expect(text).toHaveValue(/Yth\. Ketua takmir masjid,\n/);
+  await who.fill("Pihak yang berwenang");
+  await expect(text).toHaveValue(/Yth\. Pihak yang berwenang,\n/);
   await text.fill(`${await text.inputValue()}\nSalam dari kelas kami.`);
   await who.fill("Bu Lurah");
   await expect(text).toHaveValue(/Yth\. Bu Lurah,\n[\s\S]*Salam dari kelas kami\.$/);

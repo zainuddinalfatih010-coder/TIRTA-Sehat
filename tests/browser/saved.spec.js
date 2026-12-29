@@ -242,15 +242,18 @@ test("ketukan ganda di tombol utama tidak melewati layar berikutnya", async ({ p
 });
 
 for (const [width, height] of [[1440, 900], [390, 844]]) {
-  test(`${width} x ${height}: kartu lahan contoh membuka proyek contoh, dan hilang setelah ada proyek`, async ({ page }) => {
+  test(`${width} x ${height}: lahan contoh di Beranda membuka proyek contoh, dan hilang setelah ada proyek`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    const card = page.locator(".sample-card");
+    const wide = width > 759;
+    const card = page.locator(wide ? ".empty-panel" : ".sample-card");
     const box = await card.boundingBox();
-    const text = await page.locator(".projects > p").first().boundingBox();
-    if (width > 759) expect(box.x).toBeGreaterThan(text.x + text.width);
-    else expect(box.y).toBeGreaterThan(text.y);
-    await card.click();
+    if (wide) {
+      const above = await page.locator(".panel.home").boundingBox();
+      expect(Math.abs(box.x - above.x)).toBeLessThan(1);
+      expect(Math.abs(box.width - above.width)).toBeLessThan(1);
+    } else expect(box.y).toBeGreaterThan((await page.locator(".projects > p").first().boundingBox()).y);
+    await (wide ? page.getByRole("button", { name: "Buka proyek contoh" }) : card).click();
     await expect(page.locator("h1")).toContainText("10.100");
     await expect(page).toHaveURL(/#lahan$/);
     await addLand(page, "Rumah");

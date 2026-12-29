@@ -33,10 +33,20 @@ for (const [width, height] of [[1518, 720], [1920, 950], [1366, 650], [820, 1100
   });
 }
 
-for (const [width, height] of [[1518, 720], [820, 1100], [390, 844]]) {
-  test(`${width} x ${height}: tombol Grafik, Daftar, 50 mm, dan 100 mm di Paket bekerja`, async ({ page }) => {
+for (const [width, height] of [[1518, 720], [820, 1100], [750, 560], [390, 844], [320, 568]]) {
+  test(`${width} x ${height}: tombol tampilan di Lahan dan Paket, 50 mm, dan 100 mm bekerja`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/#paket");
+    await page.goto("/#lahan");
+    for (const [name, hash] of [["Proporsi", "lahan-proporsi"], ["Daftar", "lahan"]]) {
+      const tabs = page.locator(".land .view-tabs button");
+      await expect(tabs).toHaveText(["Daftar", "Proporsi"]);
+      await expect(tabs.nth(0)).toBeVisible();
+      await expect(tabs.nth(1)).toBeVisible();
+      await tabs.filter({ hasText: name }).click();
+      await expect(page).toHaveURL(new RegExp(`#${hash}$`));
+      await expect(tabs.filter({ hasText: name })).toHaveAttribute("aria-selected", "true");
+    }
+    await visit(page, "paket");
     await page.locator(".view-tabs button", { hasText: "Daftar" }).click();
     await expect(page).toHaveURL(/#paket-daftar$/);
     await page.locator(".view-tabs button", { hasText: "Grafik" }).click();

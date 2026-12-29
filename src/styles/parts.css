@@ -20,7 +20,8 @@
 .headline-unit { display: block; font: 500 32px/1.2 Outfit, sans-serif; letter-spacing: -0.01em; }
 .headline.medium .big-number { font: var(--angka-sedang); }
 /* Angka jutaan mengecil, supaya tidak mengenai planet dan tidak keluar dari layar. */
-:is(.home, .report) > .headline .big-number.is-long { font-size: calc(min(35vw, 100vw - 540px, 500px) / (var(--chars) * 0.54)); }
+:is(.home, .report) > .headline .big-number.is-long { font-size: calc(min(35vw, 500px) / (var(--chars) * 0.54)); }
+@media (min-width: 760px) and (max-width: 1080px) { .home > .headline .big-number.is-long.is-long { font-size: calc(26vw / (var(--chars) * 0.54)); } }
 .report > .headline.medium .big-number.is-long { font-size: calc(min(22vw, 310px) / (var(--chars) * 0.54)); }
 @media (max-width: 759px) { :is(.home, .report) > .headline .big-number.is-long.is-long { font-size: min(68px, (min(100vw, 500px) - 48px) / (var(--chars) * 0.54)); } .report > .headline.medium .big-number.is-long.is-long { font-size: calc(min(54vw, 300px) / (var(--chars) * 0.54)); } }
 .headline.medium .headline-unit { font-size: 28px; }

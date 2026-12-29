@@ -116,7 +116,8 @@
     "dihapus": ["{nama} dihapus.", "{nama} deleted."],
     "ringkas": ["{luas} m², {liter} liter", "{luas} m², {liter} liters"],
     "diimpor": ["{nama} sudah masuk ke proyekmu.", "{nama} was added to your projects."],
-    "kelola": ["Kelola {nama}", "Manage {nama}"]
+    "kelola": ["Kelola {nama}", "Manage {nama}"],
+    "lahanContoh": ["Lahan contoh", "Sample land"]
   },
   "lahan": {
     "judul": ["{nama}, {luas} m²", "{nama}, {luas} m²"],
@@ -276,11 +277,14 @@
   "usulan": {
     "judul": ["Usulan siap kirim", "Proposal ready to send"],
     "untuk": ["Untuk", "For"],
-    "minta_label": ["Yang diminta", "What you ask for"],
+    "minta_label": ["Permintaan", "Request"],
     "pembaca": {
       "sekolah": ["Kepala sekolah", "Principal"],
-      "rt": ["Ketua RT", "RT head"]
+      "rt": ["Ketua RT", "RT head"],
+      "lain": ["Isi sendiri", "Someone else"]
     },
+    "penerima": ["Nama atau jabatan penerima", "Name or role of the recipient"],
+    "contohPenerima": ["misalnya Ketua takmir masjid", "e.g. Mosque committee chair"],
     "permintaan": {
       "izin": ["Persetujuan", "Approval"],
       "dana": ["Dana", "Funds"]
@@ -295,7 +299,9 @@
     "tandaContoh": ["CONTOH: angka di pesan ini dari lahan contoh TIRTA, bukan lahan sungguhan.", "SAMPLE: the figures in this message come from TIRTA's sample land, not a real place."],
     "salam": {
       "sekolah": ["Yth. Bapak/Ibu Kepala Sekolah,", "Dear Principal,"],
-      "rt": ["Yth. Bapak/Ibu Ketua RT,", "Dear RT head,"]
+      "rt": ["Yth. Bapak/Ibu Ketua RT,", "Dear RT head,"],
+      "lain": ["Yth. {penerima},", "Dear {penerima},"],
+      "kosong": ["Yth. Bapak/Ibu,", "Dear Sir or Madam,"]
     },
     "masalah": ["Saat hujan {mm} mm, {nama} seluas {luas} m² mengalirkan sekitar {liter} liter air. Kami ingin menguranginya supaya tidak menjadi genangan.", "In {mm} mm of rain, {nama} ({luas} m²) sheds about {liter} liters of water. We want to reduce it so it does not turn into puddles."],
     "rencana": ["Rencana kami:", "Our plan:"],

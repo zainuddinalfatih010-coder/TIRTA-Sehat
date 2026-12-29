@@ -642,6 +642,26 @@ test("usulan: isinya mengikuti pilihan, bisa diubah, dan dibuka di WhatsApp tanp
   await expect(text).toHaveValue("Halo & salam, 50% lebih kering?");
 });
 
+test("usulan: penerima bisa diisi sendiri tanpa menghapus tulisan pengguna", async ({ page }) => {
+  await withPlan(page);
+  await page.getByRole("button", { name: "Kirim usulan" }).click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByRole("radiogroup", { name: "Permintaan" })).toBeVisible();
+  const text = sheet.getByLabel("Isi pesan, boleh diubah");
+  await sheet.getByRole("radio", { name: "Isi sendiri" }).click();
+  await expect(text).toHaveValue(/Yth\. Bapak\/Ibu,\n/);
+  const who = sheet.getByLabel("Nama atau jabatan penerima");
+  await who.fill("Ketua takmir masjid");
+  await expect(text).toHaveValue(/Yth\. Ketua takmir masjid,\n/);
+  await text.fill(`${await text.inputValue()}\nSalam dari kelas kami.`);
+  await who.fill("Bu Lurah");
+  await expect(text).toHaveValue(/Yth\. Bu Lurah,\n[\s\S]*Salam dari kelas kami\.$/);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Kirim usulan" }).click();
+  await expect(who).toHaveValue("Bu Lurah");
+  await expect(text).toHaveValue(/Yth\. Bu Lurah,\n[\s\S]*Salam dari kelas kami\.$/);
+});
+
 test("bukti: menit sebelum dan sesudah tersimpan, masuk laporan, dan tidak mengubah hitungan", async ({ page }) => {
   await withPlan(page);
   await page.getByRole("link", { name: /Ukur genangan dulu/ }).click();

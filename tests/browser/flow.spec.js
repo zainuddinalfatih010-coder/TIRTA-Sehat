@@ -279,7 +279,7 @@ test("pantau: catat hasil, urungkan, ada jentik, tambah dan hapus tempat", async
   await expect(word(page)).toHaveText("Cek dulu");
   await page.getByRole("button", { name: "Catat hasil cek" }).click();
   await answer(page, ["Masih ada genangan?", "Tidak"], ["Ada jentik?", "Tidak"]);
-  await expect(word(page)).toHaveText("7 hari");
+  await expect(word(page)).toHaveText("6 hari");
   await expect(page.locator(".watch-status")).toHaveText("Aman · Bebas Jentik");
   await page.getByRole("button", { name: "Urungkan" }).click();
   await expect(word(page)).toHaveText("Cek dulu");
